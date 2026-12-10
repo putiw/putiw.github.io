@@ -5032,3 +5032,41 @@ changed vs eb407cc: m-kits, kitpack, tapall, tank1, yourtank, m-tank, greyreason
 | m-games | ok | 6 | PASS 22 games moment checks |
 | layout | warn | 95 | 3 things overflow |
 | land-life | ok | 18 | all passed |
+
+## 11 Dec (shrimp-v2, BUILD 2026-12-10T23:56-v2e): two bugs, the new-player review, the map (`claude/shrimp-newplayer-review-11dec.md`)
+
+One commit per item on `shrimp-v2`. Calls made without asking (Puti asleep) are marked (call).
+
+**A1 Grandma's face after Start over: not reproduced.** Chromium, 390: a clean first load, Start over from Settings on day 10 and on a year-7 save, New game on the game-over card, and the old page in the moment before the reload all show the 56 px face on the Grandma's tank card. The face is a CSS background on `#milestone-face`, shown whenever the open card is `intro`; nothing is fetched. No WebKit here (the browser download is blocked), so iOS was not tried. `shrimp-fresh` now checks the face on a new game and after Start over (passes on d1a63f3 too, so it locks, it does not prove a fix). (call) No blind change to the game.
+
+**A2 Out of money never ended.** Reproduced on the average bot's year-3 save (1 rack, 3 barns, income AED 4,519 a day, spend 6,913), cash set to AED -1M, Grandma, neighbors, bank and the man at the market used: the card came back every 7 days, 30 times in 200 days, each time with Sell something. Selling everything was worth AED 73,651. `brokeNow` was right (shrimp and kits do not cover it); the card offered a sale that could not fix it.
+- Now: `brokeAssets` adds shrimp, kits in stock, farms and packing lines at their half-price Sell. Sell something shows only when that covers the debt, with the line "Your 4 farms sell back for AED 49,772, shrimp and kits in stock for AED 23,879. You owe AED 53,742. You have a week." When it does not, Declare bankruptcy is on the card whatever the debt, and alone once nobody lends, with "Nobody is left to borrow from. Selling everything you have brings AED 73,651, you owe AED 1M."
+- (call) Sell something still sells nothing itself, the player sells by hand in the week. (call) The man at the market can still lend again after he has collected; he takes a farm each time, so it ends.
+- Same save, same policy after: 1 card, bankruptcy, the ending. With loans left: save, coop, then solvent (2 cards in 720 days, as before).
+- Bots: strong 2,476 → 2,476, kind 4,367 → 4,367, average Earth 7,140 → 7,140. No bot day moved.
+- Check: `shrimp-balance` "11 Dec A2" (fails on d1a63f3: no `brokeAssets`), the card looked at in the browser at 390 (two taps end the game).
+
+**B New player, first tap to the kits card.** `tests/shrimp-newplayer.cjs` (new): the strong bot's hands, real taps on cards and spotlights, the fastest speed allowed (4x cycling, 2x with shrimp). A game day is 2.4 s at 1x, 1.2 s at 2x, 0.6 s at 4x.
+
+| what | game day | play time, fastest speed | at 1x |
+|---|---|---|---|
+| test kit, bottle, first dose | 0 | 8 s | 8 s |
+| tank cycled (27 days) | 27 | 23 s | 1 min 5 s |
+| first shrimp bought | 28 | 27 s | |
+| first babies card | 51 | 55 s | 2 min |
+| the third floor (5 shrimp, AED 15) | 90 | 1 min 51 s | 3 min 30 s |
+| first sale card | 112 | 2 min 23 s | 4 min 30 s |
+| Ads tab | 115 | 2 min 29 s | |
+| The girl next door | 151 | 3 min 15 s | |
+| health check card | 211 | 4 min 41 s | |
+| kits card (200 sold) | 238 | 5 min 21 s | 9 min 30 s |
+
+This is a player who does the right thing the second it is possible. The bots' average first kit is day 301 to 314, about 6 min 40 s at 2x and 12 min at 1x. A second run with a player who taps whatever looks tappable (the gray Dose while the card says Wait): 9 doses in, ammonia at 12.65 ppm, the bottle empty, KH used up, the tank cycled on day 56 (1 min 33 s) instead of 27.
+
+Quiet stretches (no card, spotlight, note, new thing or glowing button), longest first: 43 s (days 152 to 188, 141 → 304 shrimp, sold 50 → 85, AED 225 → 341), 23 s (days 92 to 111, before the first sale, Sell gray "ready in 8 d", AED 56 → 51), 20 s (days 191 to 208), 18 s (days 34 to 49, 10 shrimp and no number moving in 7 of 10 samples). Never a moment with nothing to tap. Pictures in `shots/`.
+
+Built (small, inside the rules): Buy another bottle no longer shows on a cycled tank (it was the only button on "Cycled! Now clean the water" after an empty bottle); it comes back with the maintenance dose. Check in `shrimp-balance`.
+
+Not built, options with their cost, in the handoff: the tank changing as it cycles, Dose held during Wait, something to afford before the first sale, an earlier first buyer, a faster cycle on a second game.
+
+**C The map.** C1: every waiting badge sits 16 px above its point (`.mp-up`); on the UAE alone it covered the hub and the rings, with the Gulf open it covered the hub too. C2: your mall stores as 3 px green dots, read from `G.emp.stores`: a region lights its country points in list order by the share of its store goal, Abu Dhabi and Dubai by the hub, none without stores, no taps of their own. Checks in `m-v2` under `e16` (three, all fail on d1a63f3). Looked at as Chromium pictures at 390 and 360: one store, four regions in year 6 (5 dots), nine regions in year 9 (122 dots). (call) The other candidates were not built and no stills were made.
