@@ -1498,4 +1498,6 @@ if(h.money<0)throw Error('selling what the card listed must clear the debt');
 var k=readyGame();k.day=50;k.money=-50000;k.emp.gpLoan={amt:1,paid:0};k.emp.shark={owe:1,lent:1,deal:1,fix:1,next:1e9,due:1e9};
 var o2=brokeOpts(k).map(function(o){return o[2];});if(o2.indexOf('sell')>=0||o2.indexOf('bankrupt')<0)throw Error('before any farm, with nothing to sell: '+o2);
 `);
+if(!html.includes("$('btn-bottle2').hidden=!(o.bottle&&o.doses<=0&&(!cyc||!$('btn-maintain').hidden))"))throw Error('11 Dec B: Buy another bottle must hide once the tank is cycled, until the maintenance dose shows');
+console.log('PASS 11 Dec B: no Buy another bottle on a cycled tank until the maintenance dose needs it');
 console.log(count+' focused balance and migration checks passed');
