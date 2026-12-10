@@ -6730,9 +6730,9 @@ function drawLine(ctx,v,t){var W=ctx.canvas.width,H=ctx.canvas.height,g=H-5,C={i
  for(i=0;i<3;i++){for(c=0;c<v.crates[i];c++){ctx.fillStyle=C.crate;ctx.fillRect(sx[i]-9,g-3-c*4,5,3);ctx.fillStyle=C.ink;ctx.fillRect(sx[i]-9,g-1-c*4,5,1);}
   ctx.fillStyle=C.green;ctx.fillRect(sx[i],g-10,9,10);ctx.fillStyle=C.ink;ctx.fillRect(sx[i]-1,g-12,11,2);ctx.fillStyle=C.paper;ctx.fillRect(sx[i]+3,g-7,3,3);}
  ctx.fillStyle=C.red;ctx.fillRect(W-8,g-5,5,5);ctx.fillStyle=C.ink;ctx.fillRect(W-9,g-7,7,2);
- var seg=[[1,sx[0],v.bred,C.red],[sx[0]+9,sx[1],v.bred,C.red],[sx[1]+9,sx[2],v.packed,C.crate],[sx[2]+9,W-9,v.sold,C.crate]];
- seg.forEach(function(s){var r=s[2];if(!(r>0))return;var n=1+Math.min(3,Math.floor(Math.log(1+r)/Math.LN10)),len=s[1]-s[0],sp=4+3*Math.log(1+r)/Math.LN10;ctx.fillStyle=s[3];
-  for(var k=0;k<n;k++){var x=s[0]+((t*sp+k*len/n)%len);ctx.fillRect(Math.floor(x),g+2,2,2);}});}
+ /* 10 Dec B6 (Puti: what are the small moving squares, the spacing is irregular). They were 2 px dots under the floor, 1 to 4 a stretch by the rate, each stretch at its own speed and spacing, red for shrimp and brown for kits. Now one belt under the floor from the first station to the home: the same crate as the piles, one every LN_PITCH px, one speed, and a stretch carries crates only while its rate is above 0. Nothing moves left of the first station. */
+ var x0=sx[0]+9,x1=W-9,L=x1-x0,k,n=Math.floor(L/LN_PITCH);if(L>0)for(k=0;k<n;k++){var x=Math.floor(x0+((t*LN_SPEED+k*L/n)%L)),r=x<sx[1]?v.bred:x<sx[2]?v.packed:v.sold;if(!(r>0)||x+5>x1)continue;ctx.fillStyle=C.crate;ctx.fillRect(x,g+1,5,3);ctx.fillStyle=C.ink;ctx.fillRect(x,g+3,5,1);}}
+var LN_PITCH=15,LN_SPEED=6;
 function lineTick(now){requestAnimationFrame(lineTick);var cv=$('ln-cv'),c=$('c-line');if(!cv||!LN.v||document.hidden||!c||c.hidden||c.classList.contains('shut'))return;
  if(now-LN.last<66)return;var dt=Math.min(0.25,(now-LN.last)/1000);LN.last=now;var r=cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
  if(typeof speed==='number'&&speed>0)LN.t+=dt;drawLine(cv.getContext('2d'),LN.v,LN.t);}

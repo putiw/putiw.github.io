@@ -34,6 +34,13 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
   const t0=await g.js(()=>LN.t);await g.page.waitForTimeout(500);const t1=await g.js(()=>LN.t);await g.js(()=>{speed=1;});await g.page.waitForTimeout(600);const t2=await g.js(()=>{speed=0;return LN.t;});
   M.check('M2 dots stand still while paused',t1===t0,{t0,t1});M.check('M2 dots move while the clock runs',t2>t1,{t1,t2});
   {const h0=(await g.rect('#c-line')).h;await g.page.click('#c-line .hd h2');await g.page.waitForTimeout(250);const h1=(await g.rect('#c-line')).h;M.check('M2 the card collapses',h1<h0-60,{h0,h1});await g.page.click('#c-line .hd h2');await g.page.waitForTimeout(250);}
+  {const r=await g.js(()=>{var out=[];[0,0.37,1.9,7.3].forEach(function(t){var cv=document.createElement('canvas');cv.width=119;cv.height=28;var c=cv.getContext('2d');drawLine(c,{bred:9,packed:1,sold:1,crates:[2,1,3]},t);var gy=28-5,d=c.getImageData(0,gy+1,119,1).data,xs=[],x;
+      for(x=0;x<119;x++){var on=d[x*4]===0xa9&&d[x*4+1]===0x82&&d[x*4+2]===0x4f,prev=x>0&&d[(x-1)*4]===0xa9&&d[(x-1)*4+1]===0x82;if(on&&!prev)xs.push(x);}
+      var below=c.getImageData(0,gy+1,119,4).data,red=0;for(var i=0;i<below.length;i+=4)if(below[i]===0xbf&&below[i+1]===0x3a)red++;
+      var gaps=xs.slice(1).map(function(v,i){return v-xs[i];});out.push({xs:xs,gaps:gaps,red:red,first:Math.round(119*0.15)-4+9});});
+     var cv2=document.createElement('canvas');cv2.width=119;cv2.height=28;var c2=cv2.getContext('2d');drawLine(c2,{bred:0,packed:0,sold:0,crates:[0,0,0]},1);var e=c2.getImageData(0,24,119,4).data,any=0;for(var j=0;j<e.length;j+=4)if(e[j+3]&&e[j]===0xa9)any++;return {a:out,idle:any};});
+   M.check('10 Dec B6 the line: one belt of crates under the floor, evenly spaced (gaps within 2 px of each other), none left of the first station, no red dots',r.a.every(o=>o.xs.length>=4&&o.red===0&&o.xs[0]>=o.first&&Math.max(...o.gaps)-Math.min(...o.gaps.filter(g=>g<28))<=2),r.a);
+   M.check('10 Dec B6 nothing moves on the belt while nothing is bred, packed or sold',r.idle===0,r.idle);}
   M.check('M2 canvas height fixed at 84',Math.abs((await g.rect('#ln-cv')).h-84)<1);
   M.check('M2 the kit price slider sits in The line',await g.js(()=>$('kit-pricerow').parentNode.id==='ln-price'&&$('kit-pricerow').checkVisibility()));
   await g.load(A('first kit'));await g.tab('emp');M.check('M2 the fixed first-50 price stays on the Kits card',await g.js(()=>$('kit-pricerow').parentNode.id!=='ln-price'));
