@@ -19,8 +19,8 @@ var CSS='.rm{overflow:hidden;margin:2px -12px 8px;background:#275d78;position:re
 '.rm .entering .rm-pin,.rm .rm-pins.entering .rm-pin{animation:rm-in 230ms 380ms both}'+
 '.rm .rm-hub{fill:#fff1c4;stroke:#633c38;stroke-width:.65}'+
 '.rm .rm-ring{fill:none;stroke:#fff1c4;stroke-width:.45;transform-origin:201.2px 92.1px;animation:rm-hubr 2500ms ease-out infinite}'+
-/* 10 Dec E16 (Puti: before the Gulf opens the map feels static): three slow rings from the UAE, like a stone in water, only while the UAE is the one open region (.rm-solo). Small (22 px of the 311 px sprite), the map's own light sea blue, paused off screen with everything else, invisible with reduced motion. */'.rm .rm-rip{display:none}.rm.rm-solo .rm-rip{display:block}.rm .rm-rp{fill:none;stroke:#aaf5ff;stroke-width:.55;opacity:0;animation:rm-rip 5400ms cubic-bezier(.2,.6,.4,1) infinite}'+
-'@keyframes rm-rip{0%{r:2px;opacity:.8}100%{r:22px;opacity:0}}'+
+/* 10 Dec E16 (Puti: before the Gulf opens the map feels static): three slow rings from the UAE, like a stone in water, only while the UAE is the one open region (.rm-solo). Small (22 px of the 311 px sprite), the hub's own cream, paused off screen with everything else, invisible with reduced motion. */'.rm .rm-rip{display:none}.rm.rm-solo .rm-rip{display:block}.rm .rm-rp{fill:none;stroke:#fff1c4;stroke-width:.9;opacity:0;animation:rm-rip 5400ms cubic-bezier(.2,.6,.4,1) infinite}'+
+'@keyframes rm-rip{0%{r:2px;opacity:.9}70%{opacity:.35}100%{r:22px;opacity:0}}'+
 '.rm .rm-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'+
 '.rm.paused *{animation-play-state:paused!important}'+
 /* v2 M5: tint by the share of homes with a tank, lane dots by kits shipped, a crate stack at the hub */
