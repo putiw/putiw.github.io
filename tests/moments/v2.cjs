@@ -537,4 +537,15 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
    M.check('v2b 14 '+w+': the forecast on a shop row shows whole (wraps under the row, nothing cut)',r.length>=1&&r.every(x=>!x.cut&&!x.over&&x.t>60),r);}
   await g.page.setViewportSize({width:390,height:844});
  }
+ // ---- 10 Dec C8: before kits, a tap on the header cash opens the Excel course offer every time (fails on eb407cc: renderFin closed it on its first render) ----
+ if(on('c8')){
+  await g.js(()=>{G=newGame();migrate(G);G.progress.queue=[];var T=G.tanks[0];T.had=1;T.cycled=1;T.cycledAt=0;T.pop=[{n:20,age:120,g:60}];['kit','market','up','sell','look','excel500'].forEach(function(k){G.ob[k]=1;});G.day=280;G.stats.sold=120;G.stats.born=200;G.stats.earned=400;G.money=520;window.spotlight=function(){};if(SPOT){SPOT.ready=1;spotClose();SPOT=null;}$('spot').hidden=true;$('milestone-card').hidden=true;cache={};speed=0;render();});
+  const tapCash=async()=>{await g.js(()=>{/* the made-up save would queue the first-babies and first-sale cards: mark them seen */var p=ensureProgress(G),c=milestoneConditions(G);Object.keys(c).forEach(function(k){if(c[k])p.seen[k]=true;});p.queue=[];p.wait=[];p.soon=[];$('milestone-card').hidden=true;$('after').hidden=true;cache={};render();for(var i=0;i<6;i++){if(SPOT&&SPOT.on){SPOT.ready=1;spotClose();}SPOTQ.length=0;SPOT=null;$('spot').hidden=true;spotWatch();}if(SPOT&&SPOT.on){SPOT.ready=1;spotClose();}SPOTQ.length=0;SPOT=null;$('spot').hidden=true;});await g.page.waitForTimeout(150);const r=await g.rect('#b-money');await g.page.mouse.click(r.x+r.w/2,r.y+r.h/2);await g.page.waitForTimeout(900);return g.js(()=>({sheet:$('finsheet').checkVisibility(),offer:$('excelcard').checkVisibility(),btn:$('btn-excel').checkVisibility()&&$('btn-excel').innerText,kits:kitsOpen(G),excel:!!G.excel}));};
+  for(let i=1;i<=3;i++){const r=await tapCash();M.check('10 Dec C8 tap '+i+' on the cash before kits: the Excel course offer is up and stays up',r.sheet&&r.offer&&/Excel course · AED 100/.test(r.btn||'')&&!r.kits&&!r.excel,r);
+   await g.js(()=>{var b=document.querySelector('[data-act="fs-close"]');if(b&&b.checkVisibility())b.click();});await g.page.waitForTimeout(300);M.check('10 Dec C8 Close closes it ('+i+')',!(await g.js(()=>$('finsheet').checkVisibility())));}
+  await tapCash();await g.js(()=>$('btn-excel').click());await g.page.waitForTimeout(600);
+  {const r=await g.js(()=>({excel:!!G.excel,sheet:$('finsheet').checkVisibility(),offer:$('excelcard').checkVisibility(),cards:[...document.querySelectorAll('#fs-body>.card')].filter(c=>c.checkVisibility()).length}));
+   M.check('10 Dec C8 the course bought: the Money sheet shows its cards',r.excel&&r.sheet&&!r.offer&&r.cards>=1,r);await g.js(()=>{var b=document.querySelector('[data-act="fs-close"]');if(b&&b.checkVisibility())b.click();});await g.page.waitForTimeout(300);
+   const r2=await tapCash();M.check('10 Dec C8 after the course a tap on the cash opens the Money sheet',r2.sheet&&!r2.offer,r2);await g.js(()=>{var b=document.querySelector('[data-act="fs-close"]');if(b&&b.checkVisibility())b.click();});}
+ }
  await g.close();M.done('v2');})();

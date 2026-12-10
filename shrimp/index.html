@@ -6096,7 +6096,7 @@ function renderStats(){var sc=$('statcard'),pre=!finOpen(G);sc.hidden=pre;if(pre
   if(m3)h+='<h3 class="end-ch">'+x[1]+': '+f(a)+' → '+f(b)+' in '+(dn-P[0][0])+' days</h3><p class="st-x2">'+x[1]+un+', by day, last 3 months</p>'+statLin(P,col,x[2],1);
   else h+='<h3 class="end-ch">'+x[1]+': '+f(a)+' → '+f(b)+' in '+yrs+' years</h3><p class="st-x2">'+x[1]+(x[5]?', log scale':un)+', by game year</p>'+(x[5]?endLine(P,col,x[5]===2?10:1,'var(--accent)',[],k==='cash'?'AED ':''):statLin(P,col,x[2]));}
  $('st-sel').innerHTML=h;}
-function renderFin(){if(!FS)return;if(!finOpen(G)){closeFin();return;}renderStats();factFin();
+function renderFin(){if(!FS)return;if(!finOpen(G)){/* 10 Dec C8 (Puti: the AED 500 message, then pressing money shows nothing): the sheet open on the Excel course offer was closed here by its first render, so a tap on the cash before kits never showed anything */if(!excelOffer(G))closeFin();return;}renderStats();factFin();
   var fc=$('fincard');fc.hidden=!G.excel;var fk=Math.floor(G.day);if(G.excel&&fk!==cache.fink){cache.fink=fk;updateFinance();}
   updateConsult();
   var L=wageLines(G),tot=L.reduce(function(t,l){return t+l[1];},0);setT('wage-sum','AED '+big(Math.round(tot))+'/d');
