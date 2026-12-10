@@ -1470,4 +1470,8 @@ check('10 Dec C10 (Puti): every out of money option pays the amount on its butto
 var k=readyGame();k.money=-1e6;k.emp.dues=[{u:k.day+200,s:0.1,k:'x'}];k.me.sent=500;if(kindGift(k)!==kindLoanAmt(k))throw Error('Grandma\\'s crypto gift is the size of the bank\\'s loan: '+kindGift(k)+' v '+kindLoanAmt(k));
 var m0=k.money,body=kindBody(k);kindPick(k,0);if(Math.round(k.money-m0)!==kindGift(Object.assign(readyGame(),{}))&&!(k.money-m0>=1e6))throw Error('the gift covers the debt');
 `);
+check('10 Dec C11 (Puti): the logistics investor card says it is money laundering, with her two labels',`
+var m=MILESTONES.wash_offer;if(m.choices[0][0]!=='Wash his money and take a cut'||m.choices[1][0]!=='I will not take that money')throw Error(m.choices.map(function(c){return c[0];}).join(' / '));
+if(!/his cash going through your books/.test(m.body)||!/money laundering/.test(m.body))throw Error('the body says whose cash it is');
+`);
 console.log(count+' focused balance and migration checks passed');
