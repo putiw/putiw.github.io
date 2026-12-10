@@ -4933,3 +4933,102 @@ Tests (human human-360, 99a8a12, 2026-12-10 13:46 UTC, 4.7 min, 2 at once): 2 su
 |---|---|---|---|
 | human | ok | 283 | all ok |
 | human-360 | ok | 281 | all ok |
+
+## fixlist 10 Dec (shrimp-v2, BUILD 2026-12-10T18:30-v2d): Puti's 16 items from her phone playthrough of v2
+
+Task doc `claude/shrimp-fixlist-10dec.md`. One commit per item on top of eb407cc (v2c), each with its check. New lines are drafts: project doc `claude/shrimp-fixlist-10dec-new-text.md`.
+
+**A. Early game**
+- A1 homes count: one home per 10 home-bred shrimp sold loose through Trade (`G.stats.loose`, `LOOSE_HOME` 10, `looseHomes`), in `homesShown` only (header line, Homes picture, goal bar). Counted in `doSell` (not its culls) and the pet shop order; never `cullPick`, the jar's 5, or farm shrimp. `G.humans` untouched. Old saves start from `sold - jarSold`. Check in `shrimp-balance`.
+- A2 kits without the second tank: `kitsOpen` no longer needs 2 tanks or `t2Born`. Both room rules run on the three bots, seeds 7, 11, 23 (kits unlocked / first kit / first farm / ending / win or Earth day):
+
+| bot seed | eb407cc | 60 L stocked | no room rule (kept) |
+|---|---|---|---|
+| strong 7 | 243 / 248 / 349 / empire_dictator / 2476 | same | same |
+| strong 11 | 245 / 250 / 350 / empire_dictator / 3197 | same | same |
+| strong 23 | 238 / 243 / 352 / empire_dictator / 2926 | same | same |
+| kind 7 | 243 / 248 / 363 / question_lucky / 4367 | same | same |
+| kind 11 | 238 / 243 / 349 / question_lucky / 4324 | same | same |
+| kind 23 | 245 / 250 / 344 / question_lucky / 4358 | same | same |
+| avg 7 | 335 / 365 / 841 / network_life / 7308 | 316 / 369 / 897 / network_life / 7308 | 302 / 308 / 813 / question_prof / 7140 |
+| avg 11 | 337 / 366 / 897 / network_life / 7224 | 316 / 367 / 897 / network_life / 7224 | 309 / 314 / 897 / network_life / 6944 |
+| avg 23 | 335 / 369 / 897 / network_life / 7280 | 316 / 367 / 813 / question_prof / 7364 | 295 / 301 / 757 / question_prof / 7224 |
+
+  With 60 L kept the first kit stayed where it was (365 to 369), so by the list's own rule `KIT_ROOM` is 0: 200 home-bred sold opens kits. The strong bots already had the room and did not move. The average bot's first kit is 52 to 68 days sooner, its Earth day 0.8% to 3.9% sooner, and its ending changes on seeds 7 and 23 (network_life → question_prof). Her 5% rule was waived for this item. Texts fixed: the kit lock line, the More tanks card, the idea line (off while `KIT_ROOM` is 0), `shrimp-human`'s order check (kits not before 200 sold), AGENTS Known gaps.
+
+**B. Homes and The line**
+- B3 Homes ? is one line, and only the scale reached adds its own (`HOMES_HELP`).
+- B4 no count under the Homes picture; the scale's name is in the card header (`#hm-sum`).
+- B5 the street: the differing black was the roof, an ink block 1 to 4 px thick on walls that were all 12 px. Now 3 to 8 floors a building from `G.hseed` (`homesFloors`, 200 windows in all) and one 1 px roof line each.
+- B6 The line's moving squares were 2 px dots under the floor, 1 to 4 a stretch by the rate, each stretch at its own speed and spacing, red for shrimp and brown for kits. Now one belt of the pile's crate, one every 15 px at one speed, from the first station to the home; a stretch carries crates only while its rate is above 0.
+- B7 Bred was shrimp a day, Packed and Ordered kits a day. All three now read kits/d; Bred is shrimp over 8 with "N shrimp/d" under it. The ? says so.
+
+**C. Cards and text**
+- C8 the AED 500 message, then nothing on a tap of the cash: `renderFin` closed the sheet whenever `finOpen` was false, so the Excel course offer shut on its first render. Fails on eb407cc (`V2_ONLY=c8 MOMENT_HTML=<eb407cc index.html>`), three taps in a row pass now, and the Money sheet after the course.
+- C9 "Shrimp fight club" on the card title, the Your time pick and the day bar; the broke option and the investor card say "the Shrimp fight club".
+- C10 out of money: `brokeAmt` / `brokeOwe`, one source for the button, its line and the pick. No option paid something other than its button before; what was off: three options showed no amount, the neighbors' loan was the debt + 2,000 (the most cash of all early, the least late), washing the debt + 1,000, the bank and market lines did not say what comes back, and `kindGift` was the debt plus months of income (AED 702M for a debt of AED 1M at a million owners, the bank's loan for the same hole was AED 12M). A bug made while fixing it and caught by the table: the market loan's owed amount read the debt after the cash had landed.
+
+| option | AED 300 short, before a farm | AED 20k short, first farm | AED 1.03M short, a million owners |
+|---|---|---|---|
+| Grandma's envelope (3x what you sent, 200 sent here) | 600 / 600 / 0 | 600 / 600 / 0 | 600 / 600 / 0 |
+| Grandma's retirement money (under 5k only) | 800 / 800 / 800 | not offered | not offered |
+| Neighbors and the co-op | 830 / 830 / 830 in 6 months | 22,500 / 22,500 / 22,500 | 1.13M / 1.13M / 1.13M |
+| Bank loan | not offered yet | 30,000 / 30,000 / 36,000 (1,800 x 20) | 1.54M / 1.54M / 1.85M (92,460 x 20) |
+| Man at the market | 1,360 / 1,360 / 1,768 in 2 months | 25,000 / 25,000 / 32,500 | 1.23M / 1.23M / 1.6M |
+| Wash money | 1,330 / 1,330 / 0, AED 750 a day starts | 23,000 / 23,000 / 0, AED 750 a day | 1.13M / 1.13M / 0, AED 2.5M a day |
+| Kind rescue, bank at 1% (5 years) | 318 / 318 / 334 | 20,903 / 20,903 / 21,948 | 12.3M / 12.3M / 12.9M |
+| Kind rescue, Grandma's crypto | 318 / 318 / 0 (was 318) | 20,903 / 20,903 / 0 (was 131,197) | 12.3M / 12.3M / 0 (was 702M) |
+
+  Cells are shown / paid / owed. Sell and bankruptcy pay nothing.
+- C11 the logistics investor: her two labels, and one sentence that it is his cash through your books, money laundering.
+- C12 the loading dock favor: "You are scared to think what he’s loading there at night."
+- C13 Nona's posts: the Friday post at AED 360 a month (the sim still pays AED 12 a day), asked as a quarter of her pay.
+
+**D, E**
+- D14 board game day: first 1 June at least a year after kits open (`G.emp.kitsDay`), then every second year (`bgFirstYear`, `bgYearOn`, `BG_AFTER`, `BG_EVERY`); `BG_FROM` is gone. Old saves: see AGENTS. `shrimp-boardgames` moved to 2028, 2030, 2032.
+- E15 the land shows no info text at the bottom on entry (the walk line and the two bird lines; the ? has both). Source on `shrimp-proto` 86b17de, `home.html` rebuilt with `python3 build.py --game`, the fresh build equalled the game copy before the edit.
+- E16 the map: three slow rings from the UAE while it is the only open region, `region-map.js` only.
+
+Checks: `shrimp-balance` 176 → 182, `tests/moments/v2.cjs` (m2, m4, b1, b9 updated; new c8, e16), `shrimp-land-life`, `shrimp-boardgames`, `shrimp-human` (order check). v2b 12's hashes of `drawLine` and `drawHomes` were moved on purpose. The new average run buys mall stores without ever having a small shop or the online shop, so its saves have stores with no Shops reveal flag; two v2 checks set the flag.
+
+Not done: the new lines are not yet in `claude/shrimp-v2-new-text.md` itself (their own doc instead). Not looked at on a phone. `feature`, `human`, `monkey`, `spotlights`, `stable` not run; `changed` below.
+
+Tests (changed, b8d4f67, 2026-12-10 14:41 UTC, 11.0 min, 2 at once): 33 suites, 0 failed, 1 warn, 0 skipped.
+
+changed vs eb407cc: m-kits, kitpack, tapall, tank1, yourtank, m-tank, greyreason, fresh, cardlag, m-cards, m-health, endcards, bot-cards, projtabs, m-you, tight, m-v2, boardgames, m-games, layout, strong, kind, avg, land-life (all tabs)
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | - | cached, game unchanged: WIN 2476 |
+| kind | ok | - | cached, game unchanged: WIN 4367 |
+| avg | ok | - | cached, game unchanged: earth 7140 |
+| balance | ok | 7 | 182 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 7 | 3230 gate checks on 319 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| m-kits | ok | 50 | PASS 292 kits moment checks |
+| kitpack | ok | 5 | kit packing checks passed |
+| tapall | ok | 514 | PASS 137 taps 100 ms after a render all changed the save (151 repeats skipped) (38 stages: |
+| tank1 | ok | 29 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| m-tank | ok | 12 | PASS 9 tank moment checks |
+| greyreason | ok | 168 | PASS (168 s) 499 grey buttons all say why, 147 dotted titles all open, 278 snapshots |
+| fresh | ok | 3 | all ok |
+| cardlag | ok | 1 |  avg: true but never shown by day 7140: party1 (day 435, dropped), party2 (day 2688, dropp |
+| m-cards | ok | 36 | PASS 40 cards moment checks |
+| m-health | ok | 7 | PASS 10 health moment checks |
+| endcards | ok | 20 | 50 ending card checks passed |
+| bot-cards | ok | 0 |  |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| m-you | ok | 4 | PASS 9 you moment checks |
+| tight | ok | 140 | 0 findings |
+| m-v2 | ok | 109 | PASS 245 v2 moment checks |
+| boardgames | ok | 24 | board game checks passed |
+| m-games | ok | 6 | PASS 22 games moment checks |
+| layout | warn | 95 | 3 things overflow |
+| land-life | ok | 18 | all passed |

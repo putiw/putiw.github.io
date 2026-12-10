@@ -123,7 +123,7 @@ const CH_AREAS=[
   ['games','game games gomoku reversi bg gm stale',['boardgames','m-games'],[]],
   ['ear','ear',['ear'],[]],
   ['space','space voy voyage launch planet earthline',['space','space-search'],[]],
-  ['endings','end ending endings win won sell kindend broke',['endcards','fresh'],[]],
+  ['endings','end ending endings win won sell kindend broke kind gift',['endcards','fresh'],[]],
   ['saves','migrate new reset save load fresh dev',['fresh'],[]],
   ['core','header alert alerts notes notice gauge gauges vital vitals overview chart charts after controls init reveal progression busy tab anchor',CH_CORE_SUITES,['all']],
   ['clock','tick rollover',['cardlag','m-cards','m-health','tank1'],[]],
