@@ -11,7 +11,7 @@
 //  - one ? opened every ~10 s: the help must sit right under or right over its button (fail if more than 16 px away);
 //  - every card, note, news banner and spotlight shown, with the day. An intro or chapter card must not show before
 //    its condition (milestoneConditions) was ever true, and not more than 60 game days and 150 s of play after (Pass 265, the queue at the 10-35 s gap);
-//  - Puti's opening order: Ads not before 10 sales, kits not before tank 2's first baby, no speed hint on the speed
+//  - Puti's opening order: Ads not before 10 sales, kits not before 200 sold and 60 L stocked (10 Dec A2, was tank 2's first baby), no speed hint on the speed
 //    you're already at.
 // Part 2: a text dump of everything shown (cards, ?, banners, toasts, button labels) with a state line, written to
 // os.tmpdir()/shrimp-human-text.txt. Before a deploy, read it against its state lines and list anything not true then.
@@ -81,7 +81,7 @@ const fails=[];const fail=(k,m)=>{fails.push(k+': '+m);};
   if(look.empty>4)fail('header','empty space '+look.empty+' px under its content on day '+look.day+' (rows '+look.rows+')');
   look.gaps.forEach(g=>fail('gap','day '+look.day+' '+ui.tab+': '+g));look.over.forEach(o=>fail('tankview','day '+look.day+': '+o+' overlaps the tank'));
   if(look.ads&&look.sold<10)fail('order','Ads tab shown on day '+look.day+' with '+look.sold+' sales');
-  if(look.kits&&!look.t2)fail('order','Kits tab before tank 2’s first baby, day '+look.day);
+  if(look.kits&&look.sold<200)fail('order','Kits tab before 200 sold, day '+look.day+', sold '+look.sold);
   if(look.sp>0&&look.pulseAt.some(s=>s<=look.sp))fail('order','speed hint pulses '+look.pulseAt.join(',')+'x while running at '+look.sp+'x, day '+look.day);
   for(const t of look.btns)await say('button',t);
   // one ? every ~10 s: it must open right by its button

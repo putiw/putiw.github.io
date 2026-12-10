@@ -417,7 +417,7 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
      var a=newTank(0),b=newTank(1);a.pop=[{age:100,n:30,g:50}];a.clutches=[{due:99,f:5,g:50}];b.seeded=1;b.clutches=[];moveShrimp(s,a,b,10);o.eggs=b.clutches.length;return o;});
    M.check('v2b 9 KIT_UNLOCK 200, KIT_ROOM 60 and tank prices unchanged',r.unlock===200&&r.room===60&&r.cost==='0,150,150',r);
    M.check('v2b 9 tank 2 still needs the cash for its feeder and water changer (the tried change is reverted)',r.gear===310&&r.noGear===false&&r.withGear===true,r);
-   M.check('v2b 9 kits still wait for tank 2\'s first baby',r.before===false&&r.after===true&&r.vol>=60,r);
+   M.check('10 Dec A2 kits no longer wait for tank 2\'s first baby (60 L stocked and 200 sold open them)',r.before===true&&r.after===true&&r.vol>=60,r);
    M.check('v2b 9 moved shrimp carry no clutches into a seeded tank (the tried change is reverted)',r.eggs===0,r);}
  }
  // ---- v2b 11: Rethink the goal on the ten-year card ----

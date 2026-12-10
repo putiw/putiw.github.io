@@ -281,10 +281,12 @@ check('police year: loose farm shrimp sell by hand, inside weekly buyers (Pass 1
 var g=readyGame();g.emp.farms.hatch=1;g.emp.rawShrimp=500;g.emp.nosale=g.day+100;if(!banSale(g))throw Error('ban sale on');var d=demandLeft(g),r=sellAll(g,true);if(r.count<1||r.count>d)throw Error('within buyers '+r.count+' '+d);
 var m=g.money;sellAll(g,false);var q=banSell(g,false,demandLeft(g));if(g.emp.rawShrimp>=500)throw Error('raw shrimp sold');g.emp.nosale=g.day-1;if(banSale(g))throw Error('ends with the ban');
 `);
-check('kits need babies in tank 2 and room (1 Nov, Pass 190)',`
-var g=readyGame();g.stats.sold=KIT_UNLOCK;var t=g.tanks[0];t.had=1;t.vol=80;t.volTier=2;t.pop=[{age:100,n:20,g:60}];if(kitsOpen(g))throw Error('One 80 L tank should not open kits');
-var t2=newTank(1);t2.had=1;t2.pop=[{age:100,n:20,g:60}];g.tanks.push(t2);if(kitsOpen(g))throw Error('Kits wait for tank 2 babies');t2.clutches=[{due:0,f:1,g:60}];stepGame(g);if(!g.stats.t2Born)throw Error('tank 2 birth not marked');if(!kitsOpen(g))throw Error('A second tank with babies and 80 L stocked should open kits');
-t.vol=20;t.volTier=0;t2.vol=20;if(kitsOpen(g))throw Error('Kits still need some room');
+check('10 Dec A2 (Puti): kits open at 200 home-bred sold and 60 L of stocked tanks, no second tank and no tank 2 baby (was Pass 190)',`
+var g=readyGame();g.stats.sold=KIT_UNLOCK;var t=g.tanks[0];t.had=1;t.vol=80;t.volTier=2;t.pop=[{age:100,n:20,g:60}];if(g.tanks.length!==1||!kitsOpen(g))throw Error('One stocked 80 L tank opens kits');
+t.vol=40;t.volTier=1;if(kitsOpen(g))throw Error('Kits still need 60 L stocked');
+var t2=newTank(1);t2.had=1;t2.pop=[{age:100,n:20,g:60}];g.tanks.push(t2);if(g.stats.t2Born)throw Error('setup');if(!kitsOpen(g))throw Error('40 L + 20 L stocked opens kits with no tank 2 baby');
+t2.pop=[];if(kitsOpen(g))throw Error('An empty tank is not room');t2.pop=[{age:100,n:20,g:60}];g.stats.sold=KIT_UNLOCK-1;if(kitsOpen(g))throw Error('Kits still need 200 sold');
+if(KIT_UNLOCK!==200||KIT_ROOM!==60)throw Error('gates '+KIT_UNLOCK+' '+KIT_ROOM);
 `);
 check('hired salespeople sell surplus without an extra toggle',`
 var g=readyGame();g.stats.sold=5;g.money=5000;var t=g.tanks[0];t.had=1;t.pop=[{age:120,n:60,g:60},{age:30,n:20,g:60}];t.set.keepL=20/t.vol;
