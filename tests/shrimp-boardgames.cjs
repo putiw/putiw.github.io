@@ -11,7 +11,7 @@ const {chromium}=require('playwright');const path=require('path');
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());
  await p.goto('file://'+path.join(__dirname,'../shrimp/index.html'));await p.waitForTimeout(500);
  await p.evaluate(()=>{localStorage.clear();G=newGame();G.name='Test';G.progress.seen.intro=true;G.progress.queue=[];G.tanks[0].had=1;G.tanks[0].cycledAt=0;G.money=30000;window.spotlight=function(){};G.me.on=1;
-  Object.keys(MILESTONES).forEach(function(k){G.progress.seen[k]=true;});G.progress.wait=[];G.progress.soon=[];bgOf(G).f=0;G.day=bgJ1(2028)-0.5;G.progress.v2=G.progress.v3=1;render();});
+  Object.keys(MILESTONES).forEach(function(k){G.progress.seen[k]=true;});G.progress.wait=[];G.progress.soon=[];bgOf(G).f=0;G.emp.kitsOpened=1;G.emp.kitsDay=0;/* 10 Dec D14: kits open on day 0, so the first board game day is 1 June 2028, then 2030, 2032 */G.day=bgJ1(2028)-0.5;G.progress.v2=G.progress.v3=1;render();});
  // reach 1 June: the card shows and the clock stops
  await p.evaluate(()=>{for(var i=0;i<4&&!bgHold(G);i++)stepGame(G,0);render();});
  let st=await p.evaluate(()=>({hold:bgHold(G),card:!document.getElementById('bg-card').hidden,never:!!document.querySelector('[data-v="never"]'),day:G.day}));
@@ -64,14 +64,14 @@ const {chromium}=require('playwright');const path=require('path');
  console.log('reversi random moves questioned',rs.asked,'of',rs.moves);if(rs.asked>rs.moves*0.45||rs.asked<1)/* Pass 282: random play misses corners a lot, a missed corner is asked */throw Error('reversi question rate '+JSON.stringify(rs));
  await p.click('#bg-x');
  // second year: Never show this again; next June has no card but the You tab row
- st=await p.evaluate(()=>{G.day=bgJ1(2029)-0.5;for(var i=0;i<4&&!bgHold(G);i++)stepGame(G,0);render();var nv=!!document.querySelector('[data-v="never"]');document.querySelector('[data-v="never"]')&&document.querySelector('[data-v="never"]').click();G.day=bgJ1(2030)-0.5;for(var j=0;j<4;j++)stepGame(G,0);render();return {nv,never:bgOf(G).never,hold:bgHold(G),row:!document.getElementById('me-bgc').hidden,card:!document.getElementById('bg-card').hidden};});
+ st=await p.evaluate(()=>{G.day=bgJ1(2030)-0.5;for(var i=0;i<4&&!bgHold(G);i++)stepGame(G,0);render();var nv=!!document.querySelector('[data-v="never"]');document.querySelector('[data-v="never"]')&&document.querySelector('[data-v="never"]').click();G.day=bgJ1(2032)-0.5;for(var j=0;j<4;j++)stepGame(G,0);render();return {nv,never:bgOf(G).never,hold:bgHold(G),row:!document.getElementById('me-bgc').hidden,card:!document.getElementById('bg-card').hidden};});
  if(!st.nv||!st.never||st.hold||!st.row||st.card)throw Error('never '+JSON.stringify(st));
  if(!(await p.evaluate(()=>bgOf(G).n>=2)))throw Error('finished games not counted');
  // Pass 281 (Puti, 6 Nov): card text and buttons, no card at 40x, Grandma's level follows the streak, no Undo, zoom, no stone count, 10 s before a story card
- st=await p.evaluate(()=>{var B=bgOf(G);B.never=0;G.money=8000;G.day=bgJ1(2031)-0.5;for(var i=0;i<4&&!bgHold(G);i++)stepGame(G,0);render();var t=document.getElementById('bg-cb').textContent,bs=[].map.call(document.querySelectorAll('#bg-cbtn .btn'),function(b){return {t:b.textContent,p:b.classList.contains('primary'),fs:getComputedStyle(b).fontSize};});return {t:t,bs:bs};});
+ st=await p.evaluate(()=>{var B=bgOf(G);B.never=0;G.money=8000;G.day=bgJ1(2034)-0.5;for(var i=0;i<4&&!bgHold(G);i++)stepGame(G,0);render();var t=document.getElementById('bg-cb').textContent,bs=[].map.call(document.querySelectorAll('#bg-cbtn .btn'),function(b){return {t:b.textContent,p:b.classList.contains('primary'),fs:getComputedStyle(b).fontSize};});return {t:t,bs:bs};});
  if(!/Grandma used to participate/.test(st.t)||/1 June|half your cash/.test(st.t)||!/AED 4,000/.test(st.t))throw Error('card text '+st.t);
  if(st.bs.slice(0,3).map(b=>b.t).join()!=='Play Gomoku,Play Reversi,Play both'||st.bs.some(b=>b.p)||new Set(st.bs.map(b=>b.fs)).size!==1)throw Error('card buttons '+JSON.stringify(st.bs));
- st=await p.evaluate(()=>{bgNoCard(G,0);G.emp.hard=G.emp.hard||{};var o=G.emp.hard.open;G.emp.hard.open=1;G.day=bgJ1(2032)-0.5;for(var i=0;i<8;i++)stepGame(G,0);var h=bgHold(G);G.emp.hard.open=o;render();return {h:h,row:!!bgNow(G)};});
+ st=await p.evaluate(()=>{bgNoCard(G,0);G.emp.hard=G.emp.hard||{};var o=G.emp.hard.open;G.emp.hard.open=1;G.day=bgJ1(2036)-0.5;for(var i=0;i<8;i++)stepGame(G,0);var h=bgHold(G);G.emp.hard.open=o;render();return {h:h,row:!!bgNow(G)};});
  if(st.h||!st.row)throw Error('card at 40x '+JSON.stringify(st));
  st=await p.evaluate(()=>{var B=bgOf(G);B.gl='balanced';B.gw=B.gL=0;var a=[bgGmEnd(G,'win'),bgGmEnd(G,'win'),bgGmEnd(G,'loss'),bgGmEnd(G,'win'),bgGmEnd(G,'loss'),bgGmEnd(G,'loss')];return a.join();});
  if(st!=='balanced,hard,hard,hard,hard,balanced')throw Error('grandma level '+st);

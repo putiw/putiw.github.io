@@ -1340,8 +1340,8 @@ var g=readyGame();g.humans=1e9;g.money=1e12;var C=coinOf(g);C.on=1;C.coins=1e8;C
 C.price=20;var got=coinSell(g,q/2);b=coinBook(g);if(!b.sold||Math.abs(b.real-(got-b.avg*Math.floor(q/2)))>1)throw Error('realized '+b.real);if(Math.abs(b.all-(got+C.treasury*C.price-1e6))>1)throw Error('all time');
 var h=readyGame();h.progress.seen.c_bonus=true;if(CARDS3.c_bonus.cond(h))throw Error('bonus again after seen');var k=readyGame();k.story.bird={bonus:2};if(CARDS3.c_bonus.cond(k))throw Error('bonus again after pick');
 `);
-check('Pass 277/278: board game day opens 1 June 2028 (no farm needed), one game each a year, prize rule, level streak, forfeit',`
-if(BG_FROM!==2028)throw Error('second June from a 20 Oct 2026 start is 2028, got '+BG_FROM);var g=newGame();g.money=50000;var J1=bgJ1(2027);var dj=bgDate(J1);if(dj.getMonth()!==5||dj.getDate()!==1)throw Error('J1 '+dj);
+check('10 Dec D14 (Puti): board game day first comes the first 1 June a year or more after kits open, then every second year; Pass 277/278 no farm needed, one game each, prize rule, level streak, forfeit',`
+if(typeof BG_FROM!=='undefined'||BG_AFTER!==365||BG_EVERY!==2)throw Error('board game day constants');var g=newGame();g.money=50000;g.emp.kitsOpened=1;g.emp.kitsDay=bgJ1(2027)-364;/* kits open 364 days before 1 June 2027: that June is a day short of a year */if(bgFirstYear(g)!==2028)throw Error('a day short of a year waits for the next June: '+bgFirstYear(g));g.emp.kitsDay=bgJ1(2027)-365;if(bgFirstYear(g)!==2027)throw Error('exactly a year: '+bgFirstYear(g));var nk=newGame();nk.me.on=1;nk.progress.seen.me_intro=true;nk.day=bgJ1(2030);bgDay(nk);if(bgNow(nk)||bgFirstYear(nk)!==null)throw Error('no board game day before kits open');g.emp.kitsDay=bgJ1(2027)-200;var J1=bgJ1(2027);var dj=bgDate(J1);if(dj.getMonth()!==5||dj.getDate()!==1)throw Error('J1 '+dj);
 g.day=J1;bgDay(g);if(bgNow(g)||bgHold(g))throw Error('not in the first June');
 var J2=bgJ1(2028);g.day=J2;bgDay(g);if(bgNow(g))throw Error('Pass 286: waits for free time');g.me.on=1;g.progress.seen.me_intro=true;g.progress.soon=[];g.progress.wait=[];g.progress.queue=[];g.me.bg=null;g.day=J2-1;bgDay(g);if(bgNow(g))throw Error('May');g.day=J2;bgDay(g);var B=bgOf(g);if(farmBuilt(g)||!bgNow(g)||B.pop!==2028||!bgHold(g)||B.first!==2028)throw Error('opens 1 June 2028 without a farm');
 if(bgCanNever(g))throw Error('no Never in the first year');
@@ -1351,9 +1351,10 @@ if(bgPrize({money:4001})!==2001)throw Error('half prize');/* Pass 281: the year'
 if(B.lv!=='hard')throw Error('two wins make it hard');if(bgLeft(g).length)throw Error('both played');
 g.money=-500;if(bgPrize(g)!==1000)throw Error('minimum');g.money=1;if(bgPrize(g)!==1000)throw Error('min small');
 g.day=J2+30;bgDay(g);if(bgNow(g))throw Error('July closes it');
-var J3=bgJ1(2029);g.day=J3+3;bgDay(g);if(!bgNow(g)||B.pop!==2029)throw Error('2029, opens on a later June day too');if(!bgCanNever(g))throw Error('Never from year two');bgNoCard(g,1);if(!B.never||bgHold(g))throw Error('never');
-bgEnter(g,'gomoku');bgEnd(g,'gomoku','loss');bgEnter(g,'reversi');var s=JSON.parse(JSON.stringify(g));migrate(s);if(s.me.bg.y[2029].reversi!=='loss')throw Error('open game in a save is a loss');if(s.me.bg.lv!=='balanced')throw Error('two losses back to balanced '+s.me.bg.lv);
-var J4=bgJ1(2030);s.day=J4;bgDay(s);if(!bgNow(s)||bgHold(s))throw Error('never: open without the card');
+var Jo=bgJ1(2029);g.day=Jo+3;bgDay(g);if(bgNow(g)||bgHold(g)||B.y[2029])throw Error('every second year: nothing in June 2029, no You tab row either');var J3=bgJ1(2030);g.day=J3+3;bgDay(g);if(!bgNow(g)||B.pop!==2030)throw Error('2030, opens on a later June day too');if(!bgCanNever(g))throw Error('Never from year two');bgNoCard(g,1);if(!B.never||bgHold(g))throw Error('never');
+bgEnter(g,'gomoku');bgEnd(g,'gomoku','loss');bgEnter(g,'reversi');var s=JSON.parse(JSON.stringify(g));migrate(s);if(s.me.bg.y[2030].reversi!=='loss')throw Error('open game in a save is a loss');if(s.me.bg.lv!=='balanced')throw Error('two losses back to balanced '+s.me.bg.lv);
+var J4=bgJ1(2032);s.day=J4-366;bgDay(s);if(bgNow(s))throw Error('2031 is an off year');s.day=J4;bgDay(s);if(!bgNow(s)||bgHold(s))throw Error('never: open without the card');
+var o=newGame();o.emp.kitsOpened=1;o.day=900;migrate(o);if(o.emp.kitsDay!==900)throw Error('old save past kits counts its year from today: '+o.emp.kitsDay);var o2=newGame();o2.emp.kitsOpened=1;o2.day=2000;o2.me.bg={y:{2028:{d:590}},first:2028,pop:null,never:0,lv:'balanced',w:0,l:0,q:0,gl:'balanced'};migrate(o2);if(bgFirstYear(o2)!==2028||!bgYearOn(o2,2032)||bgYearOn(o2,2031))throw Error('a save that had a board game day keeps its first year, every second year from it');
 `);
 check('Pass 279: crisis options earn every day, fund ends the war, Grandma unreachable, the two ending lines',`
 var g=readyGame();g.emp.hard={open:1,goal:'home',picks:{},goalOk:1,day:0};g.humans=4.1e9;g.money=1e15;g.day=2000;
