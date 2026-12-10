@@ -3451,7 +3451,7 @@ var KIND_WHY={strain:'you switched the farm to a hardier line so the shrimp ship
 function brokeNow(G){return G.money<0&&G.money+sellAll(G,true).revenue+G.kits.stock*G.kitPrice*0.5<0&&G.day>5&&!G.emp.won&&!G.emp.ended&&G.day>=(G.emp.brokeSnooze||0);}
 function kindBroke(G){return brokeNow(G)&&kindCost(G).d>0;}
 function kindMonths(G){return clamp(Math.ceil(kindCost(G).d/30),1,12);}
-function kindGift(G){return Math.round(debtOf(G)+kindMonths(G)*30*Math.max(incRef(G),fixedOverhead(G)));}
+function kindGift(G){return kindLoanAmt(G);}/* 10 Dec C10: Grandma's gift covers the same hole as the bank's loan (the debt and the overhead of the days the kind answer still costs). It was the debt plus months of income: AED 702M for a debt of AED 1M at a million owners, against a loan of AED 12M. */
 function kindLoanAmt(G){return Math.round(debtOf(G)+clamp(kindCost(G).d,30,365)*fixedOverhead(G)*1.1);}
 var KIND_YEARS=[1,5,10];
 function kindOpts(G){var M=G.me;if(M&&(M.sent||0)>0)return [['Take it','She says not to tell anyone at the club. You pay off the debt and keep the rest.','gp']];
@@ -3463,23 +3463,26 @@ function kindPick(G,i){var E=G.emp,o=kindOpts(G)[i],now=Math.floor(G.day);if(!o)
 function kindLoanDay(G){var L=G.emp.kindLoan,now=Math.floor(G.day);if(!L||L.left<=0||now<L.next)return;L.next=now+30;var p=Math.min(L.pay,L.left);pay(G,p,'debt');L.left-=p;if(L.left<=0.5){L.left=0;log(G,'Paid back the shrimp bank');}}
 function kindBody(G){var k=kindCost(G),M=G.me;if(M&&(M.sent||0)>0)return 'The bank account is below zero. Grandma calls. Her friend from the dance class told her to put the money you sent her into crypto. It went to the moon. She wants you to have '+fmtA(kindGift(G))+'.';
  return 'The bank account is below zero. The owner of a small bank keeps shrimp at home. He read that '+(KIND_WHY[k.k]||'you did right by your shrimp')+'. He’ll lend you '+fmtA(kindLoanAmt(G))+' at 1% a year, paid back monthly.';}
-function brokeOpts(G){var E=G.emp,d=debtOf(G),o=[],inc=dayIncome(G);
- var sent=G.me&&G.me.sent||0;if(sent>0&&!E.gpSaved&&!(G.me.landQ))o.push(['Grandma comes over with an envelope','She never spent the money you sent her. She put every dirham in a gold fund at the bank, and now it’s '+fmtA(sent*3)+'. “It was always yours,” she says.','save']);
- if(!E.gpLoan&&d<5000)o.push(['Take Grandma’s retirement money','She sends it the same day without asking. She cancels her trip to see Turkey.','gp']);
- if(!E.coopLoan&&(pd(G,'coop')||(E.heart||0)>=4))o.push(['Ask the neighbors and the co-op','A loan with no interest, due in six months. They’ll ask you for a favor one day.','coop']);
- if(!E.bank&&(G.kits.sold>=100||inc>200))o.push(['Bank loan, '+fmtA(Math.max(d*1.5,5000)),'Paid back monthly with interest. Miss three payments and the bank takes '+(farmBuilt(G)?'a farm':'your van')+'.','bank']);
- var fb=farmBuilt(G);if(!E.shark)o.push(['Borrow from a man at the market, '+fmtA(d*1.2+1000),'Cash tonight. Pay back 30% more in two months, or they come for '+(fb?'a farm':'your shrimp')+'.','shark']);
- if(!dirtyOn(G)&&!E.turned&&(((G.me&&G.me.cnt.fight)||0)>0||E.sharkUsed))o.push(['Wash money for someone','The debt is gone by tomorrow. Someone from the Shrimp fight club will be in touch.','wash']);
+/* 10 Dec C10 (Puti: make sure the values are right for each one): one place for what each option pays (brokeAmt) and what it leaves owed (brokeOwe), read by the button, the line under it and the pick. Each scales with the debt: Grandma the debt + 500 (only under AED 5k), the neighbors 1.1x + 500 with no interest (was the debt + 2,000, the most cash early and nothing late), the bank 1.5x (AED 5k at least) and 1.2x of that back over 20 months, the man at the market 1.2x + 1,000 and 1.3x of that back in two months, washing 1.1x + 1,000 (was the debt + 1,000). */
+function brokeAmt(G,id){var d=debtOf(G);return Math.round(id==='save'?((G.me&&G.me.sent)||0)*3:id==='gp'?d+500:id==='coop'?d*1.1+500:id==='bank'?Math.max(d*1.5,5000):id==='shark'?d*1.2+1000:id==='wash'?d*1.1+1000:0);}
+function brokeOwe(G,id){var a=brokeAmt(G,id);return Math.round(id==='gp'||id==='coop'?a:id==='bank'?a*1.2:id==='shark'?a*1.3:0);}
+function brokeOpts(G){var E=G.emp,d=debtOf(G),o=[],inc=dayIncome(G),A=function(id){return fmtA(brokeAmt(G,id));};
+ var sent=G.me&&G.me.sent||0;if(sent>0&&!E.gpSaved&&!(G.me.landQ))o.push(['Grandma comes over with an envelope, '+A('save'),'She never spent the money you sent her. She put every dirham in a gold fund at the bank, and now it’s '+A('save')+'. “It was always yours,” she says.','save']);
+ if(!E.gpLoan&&d<5000)o.push(['Take Grandma’s retirement money, '+A('gp'),'She sends it the same day without asking. She cancels her trip to see Turkey.','gp']);
+ if(!E.coopLoan&&(pd(G,'coop')||(E.heart||0)>=4))o.push(['Ask the neighbors and the co-op, '+A('coop'),'A loan with no interest, '+fmtA(brokeOwe(G,'coop'))+' due in six months. They’ll ask you for a favor one day.','coop']);
+ if(!E.bank&&(G.kits.sold>=100||inc>200))o.push(['Bank loan, '+A('bank'),fmtA(brokeOwe(G,'bank')/20)+' a month for 20 months. Miss three payments and the bank takes '+(farmBuilt(G)?'a farm':'your van')+'.','bank']);
+ var fb=farmBuilt(G);if(!E.shark)o.push(['Borrow from a man at the market, '+A('shark'),'Cash tonight. Pay back '+fmtA(brokeOwe(G,'shark'))+' in two months, or they come for '+(fb?'a farm':'your shrimp')+'.','shark']);
+ if(!dirtyOn(G)&&!E.turned&&(((G.me&&G.me.cnt.fight)||0)>0||E.sharkUsed))o.push(['Wash money for someone, '+A('wash'),'The debt is gone by tomorrow. Someone from the Shrimp fight club will be in touch.','wash']);
  o.push(fb?['Sell something myself','Farms sell back in Gear, shops close for some money back in Ads. You have a week.','sell']:['Sell shrimp myself','Sell on the Trade tab, the pet shop always buys. You have a week.','sell']);
  if(d>Math.max(1500,365*inc*0.25))o.push(['Declare bankruptcy, the game ends here','The bank takes what’s left. You see your ending.','bankrupt']);
  return o;}
 function brokePick(G,i){var E=G.emp,o=brokeOpts(G)[i];if(!o)return false;var id=o[2],d=debtOf(G),now=Math.floor(G.day);delete ensureProgress(G).seen.broke;E.brokeSnooze=now+7;
- if(id==='save'){var sv=(G.me.sent||0)*3;earn(G,sv,'loans');E.gpSaved=sv;trAdd(G,{risk:-.3});if(G.me.hist)G.me.hist.push('Grandma gave back everything you ever sent her, three times over. She had been saving it for you.');log(G,'Grandma gave you '+fmtA(sv)+', everything you sent her, saved and grown');}
- if(id==='gp'){var a=d+500;earn(G,a,'loans');E.gpLoan={amt:a,paid:0};if(G.me)G.me.gp.noSea=1;trAdd(G,{risk:-.3});}
- if(id==='coop'){var c=d+2000;earn(G,c,'loans');E.coopLoan={amt:c,due:now+180};trAdd(G,{means:.5,care:-.5});}
- if(id==='bank'){var b=Math.max(d*1.5,5000);earn(G,b,'loans');E.bank={left:b*1.2,pay:b*1.2/20,miss:0,next:now+30};trAdd(G,{risk:-.5});}
- if(id==='shark'){var s=Math.round(d*1.2+1000);earn(G,s,'loans');E.shark={owe:Math.round(s*1.3),lent:s,deal:1,fix:1,next:now+90,due:now+60};E.sharkUsed=1;trAdd(G,{means:-.5,risk:1});log(G,'A man at the market lent you '+fmtA(s)+'. He wants '+fmtA(E.shark.owe)+' back within two months');}
- if(id==='wash'){earn(G,d+1000,'loans');startWash(G);}
+ if(id==='save'){var sv=brokeAmt(G,'save');earn(G,sv,'loans');E.gpSaved=sv;trAdd(G,{risk:-.3});if(G.me.hist)G.me.hist.push('Grandma gave back everything you ever sent her, three times over. She had been saving it for you.');log(G,'Grandma gave you '+fmtA(sv)+', everything you sent her, saved and grown');}
+ if(id==='gp'){var a=brokeAmt(G,'gp');earn(G,a,'loans');E.gpLoan={amt:a,paid:0};if(G.me)G.me.gp.noSea=1;trAdd(G,{risk:-.3});}
+ if(id==='coop'){var c=brokeAmt(G,'coop');earn(G,c,'loans');E.coopLoan={amt:c,due:now+180};trAdd(G,{means:.5,care:-.5});}
+ if(id==='bank'){var b=brokeAmt(G,'bank'),bo=brokeOwe(G,'bank');earn(G,b,'loans');E.bank={left:bo,pay:bo/20,miss:0,next:now+30};trAdd(G,{risk:-.5});}
+ if(id==='shark'){var s=brokeAmt(G,'shark'),so=brokeOwe(G,'shark');/* read before the cash lands, the debt is 0 after */earn(G,s,'loans');E.shark={owe:so,lent:s,deal:1,fix:1,next:now+90,due:now+60};E.sharkUsed=1;trAdd(G,{means:-.5,risk:1});log(G,'A man at the market lent you '+fmtA(s)+'. He wants '+fmtA(E.shark.owe)+' back within two months');}
+ if(id==='wash'){earn(G,brokeAmt(G,'wash'),'loans');startWash(G);}
  if(id==='sell')trAdd(G,{risk:-.5,drive:-.3});
  if(id==='bankrupt')endGame(G,fallKind(G));
  return true;}

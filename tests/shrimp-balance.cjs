@@ -1451,4 +1451,23 @@ if(MILESTONES.fight_invite.title!=='Shrimp fight club'||a.name!=='Shrimp fight c
 if(!/the Shrimp fight club/.test(MILESTONES.wash_offer.body))throw Error('the investor card names it too');
 `);
 {if(/Fight night|from fight night/.test(html.split('// ==SIM-START==')[1]))throw Error('10 Dec C9: a player text still says fight night');}
+check('10 Dec C10 (Puti): every out of money option pays the amount on its button and owes what its line says, at three sizes of debt; amounts scale with the debt',`
+[300,20000,2e6].forEach(function(debt){
+ var mk=function(){var g=readyGame();g.money=-debt;g.me.sent=200;g.me.cnt=g.me.cnt||{};g.me.cnt.fight=1;g.emp.heart=5;g.kits.sold=200;return g;};
+ var num=function(t){var m=/AED ([\\d,.]+)([kMBT]?)/.exec(t);if(!m)return null;return parseFloat(m[1].replace(/,/g,''))*({k:1e3,M:1e6,B:1e9,T:1e12}[m[2]]||1);},near=function(a,b){return Math.abs(a-b)<=Math.max(1,Math.abs(b)*0.006);};
+ var ids=brokeOpts(mk()).map(function(o){return o[2];}),seen={};
+ ids.forEach(function(id,i){var g=mk(),o=brokeOpts(g)[i],shown=num(o[0]),want=brokeAmt(g,id),owe=brokeOwe(g,id),m0=g.money;if(id==='bankrupt')return;brokePick(g,i);var got=g.money-m0,E=g.emp;seen[id]=got;
+  if(id==='sell'){if(got!==0)throw Error('sell pays nothing');return;}
+  if(!near(shown,want)||!near(got,want))throw Error(id+' at '+debt+': button '+shown+', paid '+got+', brokeAmt '+want);
+  var left=id==='gp'?E.gpLoan.amt:id==='coop'?E.coopLoan.amt:id==='bank'?E.bank.left:id==='shark'?E.shark.owe:0;if(!near(left,owe))throw Error(id+' at '+debt+': owed '+left+', brokeOwe '+owe);
+  if(id==='coop'&&(num(o[1])==null||!near(num(o[1]),owe)))throw Error('the neighbors line says what is due: '+o[1]);
+  if(id==='bank'&&(!near(num(o[1]),owe/20)||!near(E.bank.pay,owe/20)))throw Error('the bank line says the monthly payment: '+o[1]);
+  if(id==='shark'&&!near(num(o[1]),owe))throw Error('the market line says what he wants back: '+o[1]);
+  if(id!=='save'&&got<debt)throw Error(id+' does not cover the debt');});
+ if(debt<5000){if(!(seen.gp<seen.coop&&seen.coop<seen.wash&&seen.wash<seen.shark))throw Error('small debt order '+JSON.stringify(seen));if(seen.gp!==debt+500)throw Error('Grandma '+seen.gp);}
+ else{if(seen.gp!=null)throw Error('Grandma only under AED 5k');if(!(seen.coop<seen.wash&&seen.wash<seen.shark&&seen.shark<seen.bank))throw Error('order '+JSON.stringify(seen));if(seen.coop>debt*1.11+500)throw Error('the neighbors lend about the debt');}
+});
+var k=readyGame();k.money=-1e6;k.emp.dues=[{u:k.day+200,s:0.1,k:'x'}];k.me.sent=500;if(kindGift(k)!==kindLoanAmt(k))throw Error('Grandma\\'s crypto gift is the size of the bank\\'s loan: '+kindGift(k)+' v '+kindLoanAmt(k));
+var m0=k.money,body=kindBody(k);kindPick(k,0);if(Math.round(k.money-m0)!==kindGift(Object.assign(readyGame(),{}))&&!(k.money-m0>=1e6))throw Error('the gift covers the debt');
+`);
 console.log(count+' focused balance and migration checks passed');
