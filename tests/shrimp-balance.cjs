@@ -1433,4 +1433,14 @@ var sv=JSON.parse(JSON.stringify(g));delete sv.emp.coin.hw;migrate(sv);sv.day+=1
 `);
 {const rc=html.split('function renderCoin(){')[1].split('function renderChapters')[0];if(/class="pump"/.test(rc)||/coinChart\(\{hist:PP\.h\}/.test(rc))throw Error('Pass 309 (Puti): the pump replaces the coin card chart again');if(!/coinChart\(G,C\)/.test(rc)||!/pump-kv/.test(rc))throw Error('Pass 309: coin card chart or the pump lines are gone');
  const cc=html.split('function coinChart(G,C){')[1].split('function plRow')[0];if(/days ago|since the pump/.test(cc)||!/xTicks\(/.test(cc)||!/data-act="coin-rg"/.test(cc)||!/var COIN_RG='all'/.test(html))throw Error('Pass 309 (Puti): coin chart needs the All time / Last 3 months switch, All time first, xTicks labels');}
+check('10 Dec A1 (Puti): a home per 10 home-bred shrimp sold loose through Trade, in the homes count only; culls and the jar never count; G.humans untouched',`
+if(LOOSE_HOME!==10)throw Error('LOOSE_HOME '+LOOSE_HOME);
+var g=readyGame(),T=g.tanks[0];T.cycled=1;T.set.keepL=0.2;T.set.cull=0;T.pop=[{n:64,age:120,g:60}];var h0=g.humans,n0=homesShown(g);doSell(g,T);
+var s=g.stats.sold;if(!(s>=10))throw Error('test setup sold '+s);if(g.stats.loose!==s)throw Error('loose '+g.stats.loose+' of sold '+s);
+if(homesShown(g)!==n0+Math.floor(s/10))throw Error('homes '+n0+' -> '+homesShown(g)+' after '+s+' sold');if(g.humans!==h0)throw Error('G.humans moved');
+var l0=g.stats.loose;T.pop=[{n:10,age:120,g:30},{n:10,age:120,g:70}];cullPick(g,T,[{age:120,g:30},{age:120,g:70}]);if(g.stats.loose!==l0)throw Error('a cull counted as a loose sale');
+T.pop=[{n:40,age:120,g:60}];g.stats.bornDay=1;g.day=60;if(typeof jarSell==='function'){jarSell(g);if(g.stats.jarSold&&g.stats.loose!==l0)throw Error('the jar counted as a loose sale');}
+var before=homesShown(g);g.humans+=7;if(homesShown(g)!==before+7)throw Error('kits add on top, the count never steps down');
+var o=readyGame();o.stats.sold=125;o.stats.jarSold=5;delete o.stats.loose;migrate(o);if(o.stats.loose!==120||looseHomes(o)!==12)throw Error('old save loose '+o.stats.loose);
+`);
 console.log(count+' focused balance and migration checks passed');
