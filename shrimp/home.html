@@ -3678,9 +3678,9 @@ function updateStat(force){var el=$('lstat');if(!el)return;var l=LS(),html='',eg
   else if(L.tool==='mow')html='Walk over the grass to cut it. Hold and drag to steer.';
   else if(L.tool==='grain')html=S.stage>=3?'Throw grain, step back. Tap a chicken while it pecks.':'Tap the ground to throw grain.';
   else if(L.tool==='rod')html='Tap the stream or the lake to cast.';
-  else if(!l.seen.walk)html='Tap where Millie should go. Tap things to use them.';
+  /* 10 Dec E15 (Puti): no info text at the bottom on entry. The walk line and the two bird lines are gone from here; the land's ? says both (Walk, Birds). Lines about something that is there now (a full trap, eggs, an empty feeder, a fish on the line) stay. */
   else{var fe=l.objs.filter(function(o){return o.k==='feeder'||o.k==='wfeeder';}),empty=fe.length&&fe.every(function(o){return (o.s||0)<0.05;}),ready=trapsOn().some(trapReady),eg=l.eggs.length;
-    html=me&&me.sit?'Tap a bird to watch it.':ready?'Something’s in the trap.':eg?plural(eg,'egg')+' in the coop.':empty?'The feeder’s empty. Tap it to fill.':!Object.keys(S.book.birds||{}).length?(stageHas('bench')?'Sit on the bench and birds come close. Tap one to watch it.':'Keep still and birds come closer. Tap one to watch it.'):'';}
+    html=me&&me.sit?'Tap a bird to watch it.':ready?'Something’s in the trap.':eg?plural(eg,'egg')+' in the coop.':empty?'The feeder’s empty. Tap it to fill.':'';}
   if(el._h===html)return;el._h=html;el.innerHTML=html;
   var sb=el.querySelector('[data-sell]');if(sb)sb.onclick=function(){earn(eggsN*EGG_AED,'eggs');l.basket={};sfx('coin');toast('Sold '+plural(eggsN,'egg')+' for '+fmtA(eggsN*EGG_AED)+'.');updateStat(true);save();};
   var gb=el.querySelector('[data-gm]');if(gb)gb.onclick=function(){l.basket={};toast('Grandma got '+plural(eggsN,'egg')+'. She’s making steamed egg.');updateStat(true);save();};}

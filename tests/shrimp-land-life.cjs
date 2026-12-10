@@ -20,6 +20,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;};
  await p.reload();await p.waitForFunction(()=>window.G&&G.me&&G.me.gplace);await p.evaluate(()=>{window.spotlight=function(){};G.progress.queue=[];});
  const fr=()=>p.frame({url:/home\.html/});
  await p.evaluate(()=>landShow());await p.waitForFunction(()=>LAND.ready);await wait(1500);
+ {const h=await fr().evaluate(()=>{var e=document.getElementById('lstat');return e?{t:e.textContent.trim(),help:!!document.getElementById('lz-help')}:null;});
+  ok(h&&h.t===''&&h.help,W+' 10 Dec E15 (Puti): entering a fresh land shows no info text at the bottom, the ? is there '+JSON.stringify(h));}
  // a bed next to Millie, plant, water, ripen, pick
  const r=await fr().evaluate(()=>{var H=LAND.life,L=H.L(),LS=H.LS,vegState=H.vegState,vegTap=H.vegTap,mkObj=H.mkObj,tileOf=H.tileOf,objSprite=H.objSprite,me=L.me,t=tileOf(me.x,me.y),o=null;for(var dx=-4;dx<=4&&!o;dx++)for(var dy=-4;dy<=4&&!o;dy++){}
   o=mkObj('veg',t[0]+1,t[1]+1,{fw:2,fh:1});LS().objs.push(o);L.dirty=true;
