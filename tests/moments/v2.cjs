@@ -230,6 +230,10 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
    M.check('M4 the scale never goes back',r.back.sc===2&&r.back.lit===r.back.n&&r.back2===3,r);
    M.check('M4 scale 3 from 201 homes: Abu Dhabi, one lit pixel is 100 homes',r.s3.sc===3&&r.s3.lit===50&&r.s3.cap==='Abu Dhabi'&&r.s3.nocap,r.s3);
    M.check('M4 the canvas height is the same at every scale',Math.abs(r.s2.h-120)<1&&Math.abs(r.s3.h-120)<1);}
+  {const r=await g.js(()=>{var out=[];[1,12345,987654321,G.hseed].forEach(function(seed){var f=homesFloors(seed),cv=document.createElement('canvas');cv.width=119;cv.height=40;var c=cv.getContext('2d');HOMES.blinkAt=0;var lit=drawHomes(c,2,200,seed,0),d=c.getImageData(0,0,119,40).data,ink=0,red=0;
+      for(var i=0;i<d.length;i+=4){if(d[i]===0x22&&d[i+1]===0x20&&d[i+2]===0x1b)ink++;if(d[i]===0xbf&&d[i+1]===0x3a&&d[i+2]===0x2b)red++;}
+      out.push({f:f.join(),sum:f.reduce(function(a,b){return a+b;},0),min:Math.min.apply(null,f),max:Math.max.apply(null,f),kinds:f.filter(function(x,i){return f.indexOf(x)===i;}).length,ink:ink,red:red,lit:lit});});return out;});
+   M.check('10 Dec B5 the street: buildings of different heights (3 to 8 floors, 200 windows), every roof one 1 px line (90 ink px, was a block 1 to 4 px thick), 200 red at 200 homes',r.every(x=>x.sum===50&&x.min>=3&&x.max<=8&&x.kinds>=3&&x.ink===90&&x.red===200&&x.lit===200),r);}
   {const r=await g.js(()=>{var o={},h=function(s){G.opt.hscale=s;return helpText($('c-homes')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();};o.a=h(1);o.b=h(2);o.c=h(3);return o;});
    M.check('10 Dec B3 Homes help at the building: one line, no street, no Abu Dhabi',r.a==='Every red window is a home with a shrimp tank.',r.a);
    M.check('10 Dec B3 Homes help at the street adds only the street line',/^Every red window is a home with a shrimp tank\. This is your street now\.$/.test(r.b)&&!/Abu Dhabi/.test(r.b),r.b);

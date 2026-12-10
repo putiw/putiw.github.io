@@ -6797,6 +6797,7 @@ function homesScale(G){var n=homesShown(G),s=n>=201?3:n>=17?2:1,o=G.opt;if(!(o.h
 function homesRng(seed){var h=(seed>>>0)||1;return function(){h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;h=(h^(h>>>16))>>>0;return h/4294967296;};}
 function homesOrder(n,seed,first){var key=n+':'+seed+':'+(first||''),c=HOMES.ord[key];if(c)return c;var o=[],r=homesRng(seed+n),i;for(i=0;i<n;i++)o.push(i);for(i=n-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=o[i];o[i]=o[j];o[j]=t;}
  if(first)first.slice().reverse().forEach(function(f){var k=o.indexOf(f);if(k>=0){o.splice(k,1);o.unshift(f);}});HOMES.ord={};HOMES.ord[key]=o;return o;}
+function homesFloors(seed){var c=HOMES.fl;if(c&&c.s===seed)return c.f;var f=[5,5,5,5,5,5,5,5,5,5],r=homesRng((seed>>>0)+3),i;for(i=0;i<60;i++){var a=Math.floor(r()*10),b=Math.floor(r()*10);if(a!==b&&f[a]<8&&f[b]>3){f[a]++;f[b]--;}}HOMES.fl={s:seed,f:f};return f;}/* the street: ten buildings, 50 floors of 4 windows between them */
 /* PLACEHOLDER ART: the whole homes picture is drawn here with fillRect, three scales. Puti replaces it. Returns how many windows are lit. */
 function drawHomes(ctx,scale,n,seed,t){var W=ctx.canvas.width,H=ctx.canvas.height,C={sky:'#efe9dc',ink:'#22201b',wall:'#6f6857',dark:'#3a352b',red:'#bf3a2b',line:'#cfc4ac'},lit=0,g=H-3,i;
  ctx.fillStyle=C.sky;ctx.fillRect(-W,-H,W*3,H*3);ctx.fillStyle=C.line;ctx.fillRect(-W,g,W*3,1);
@@ -6805,8 +6806,9 @@ function drawHomes(ctx,scale,n,seed,t){var W=ctx.canvas.width,H=ctx.canvas.heigh
   ctx.fillStyle=C.wall;ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=C.ink;ctx.fillRect(bx-1,by-2,bw+2,2);
   for(i=0;i<16;i++){var w=ord[i],on=i<m;if(on)lit++;ctx.fillStyle=on?(i===m-1&&blink?C.sky:C.red):C.dark;ctx.fillRect(bx+2+(w%4)*6,by+3+Math.floor(w/4)*7,4,5);}}
  else if(scale===2){var ord2=homesOrder(200,seed),m2=Math.min(200,n),x0=Math.floor((W-99)/2),ls={};for(i=0;i<m2;i++)ls[ord2[i]]=i+1;
-  for(var b=0;b<10;b++){var bx2=x0+b*10,rf=(b*5+seed)%4;ctx.fillStyle=C.wall;ctx.fillRect(bx2,g-12,9,12);ctx.fillStyle=C.ink;ctx.fillRect(bx2,g-13-rf,9,1+rf);
-   for(var w2=0;w2<20;w2++){var k=ls[b*20+w2];if(k)lit++;ctx.fillStyle=k?(k===m2&&blink?C.sky:C.red):C.dark;ctx.fillRect(bx2+1+(w2%4)*2,g-11+Math.floor(w2/4)*2,1,1);}}}
+  /* 10 Dec B5 (Puti): the walls were all 12 px with a black roof block 1 to 4 px thick, which read as a black background of different heights. Now the buildings differ (3 to 8 floors of 4 windows from the seed, 200 windows in all) and every roof is the same 1 px line. */
+  var fl=homesFloors(seed),wi=0;for(var b=0;b<10;b++){var bx2=x0+b*10,bh2=fl[b]*2+2;ctx.fillStyle=C.wall;ctx.fillRect(bx2,g-bh2,9,bh2);ctx.fillStyle=C.ink;ctx.fillRect(bx2,g-bh2-1,9,1);
+   for(var w2=0;w2<fl[b]*4;w2++,wi++){var k=ls[wi];if(k)lit++;ctx.fillStyle=k?(k===m2&&blink?C.sky:C.red):C.dark;ctx.fillRect(bx2+1+(w2%4)*2,g-bh2+1+Math.floor(w2/4)*2,1,1);}}}
  else{var r=homesRng(seed+7),x=0,px=[];while(x<W){var bw3=3+Math.floor(r()*5),bh3=7+Math.floor(r()*24);for(var q=0;q<bw3&&x<W;q++,x++){if(q===bw3-1)continue;ctx.fillStyle=C.wall;ctx.fillRect(x,g-bh3,1,bh3);for(var y=1;y<bh3-1;y+=2)px.push([x,g-bh3+y]);}}
   var ord3=homesOrder(px.length,seed),m3=Math.min(px.length,Math.floor(n/100));for(i=0;i<m3;i++){var pp=px[ord3[i]];ctx.fillStyle=i===m3-1&&blink?C.sky:C.red;ctx.fillRect(pp[0],pp[1],1,1);lit++;}}
  return lit;}
