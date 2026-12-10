@@ -4858,3 +4858,19 @@ changed vs b5b2852: greyreason, layout, m-v2 (all tabs)
 | greyreason | ok | 183 | PASS (182 s) 487 grey buttons all say why, 144 dotted titles all open, 281 snapshots |
 | layout | warn | 110 | 3 things overflow |
 | m-v2 | ok | 100 | PASS 224 v2 moment checks |
+
+**v2b deployed (10 Dec, BUILD 2026-12-10T16:54-v2b).** Puti: deploy to main, to play one full game on her phone. No game change since f77f7cc, only the BUILD stamp. `dev-hard.json` and `dev-mid.json` removed on the deploy commit, kept on `shrimp-v2`. Not merged into `shrimp-prelaunch-fixes`. Before it: `m-v2` 224 checks ok with the three bots (strong 2,476 empire_dictator, kind 4,367 question_lucky, average 7,308, same as 14 Nov). Fast, before deploy:
+
+Tests (fast, f77f7cc, 2026-12-10 12:55 UTC, 0.2 min, 2 at once): 9 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| balance | ok | 6 | 176 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 6 | 3142 gate checks on 318 saves passed, buyProj and deskRun agree with projAvail and deskCan |

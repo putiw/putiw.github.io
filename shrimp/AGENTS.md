@@ -234,7 +234,7 @@ The sim lives between `// ==SIM-START==` and `// ==SIM-END==`. The tests load on
 - The You tab Grandma card shows one thing at a time with "N more after this." and mailed money as one envelope (`gt-mail-all`).
 - No Next bar in the game (Pass 125): guide lines go to the ? popup only, the button glow stays.
 
-### v2 build (branch `shrimp-v2`, 14 Nov, not merged, not deployed)
+### v2 build (branch `shrimp-v2`, 14 Nov; deployed to main 10 Dec for Puti to play a full game on her phone, not merged into `shrimp-prelaunch-fixes`)
 
 Built in one night from `claude/shrimp-v2-plan-13nov.md` and `claude/shrimp-v2-choices-14nov.md` on top of `shrimp-prelaunch-fixes` 4c8cb24. Puti compares it with the old build side by side; nothing here is on `shrimp-prelaunch-fixes` or main until she says so. Changelog entries `v2 M1` to `v2 M7`, then `v2b 1` to `v2b 14` (the 14 Nov afternoon list, one commit each, `v2b <n>: ...`). Every new or changed line of player text: project doc `claude/shrimp-v2-new-text.md` (v2b lines at the end, all drafts). Checks: `tests/moments/v2.cjs` (suite `m-v2`, `V2_ONLY=m1,...,m9,b1,...,b13,b14s,b14i` narrows it). Test links: `?dev=mid` (year 7) and `?dev=hard` (just before the hard part), see The routes above and v2b 13.
 
@@ -624,7 +624,7 @@ Do not report a feature as finished just because its new path works once. Check 
 Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished pass, is `git show e64de1c:shrimp/AGENTS.md` from line 591, and the changelog.
 
 **v2 build (`shrimp-v2`, 14 Nov, after v2b): waiting on Puti**
-- Whether v2 replaces the old build at all; nothing is merged. What to test and what is not done: project doc `claude/shrimp-v2b-report.md` (and `claude/shrimp-v2-report.md` for the night build).
+- Whether v2 stays: it is live on main since 10 Dec (Puti: deploy, to test a full game on her phone), not merged into `shrimp-prelaunch-fixes`. Rolling back is a new main commit with the tree of a224ce0. What to test and what is not done: project doc `claude/shrimp-v2b-report.md` (and `claude/shrimp-v2-report.md` for the night build).
 - Every line in `claude/shrimp-v2-new-text.md` is a draft for her to rewrite: the (mine) lines of the night build, and from v2b the 25 letter senders, the 29 `since` phrases, "Price AED 450", "Rethink the goal" on the ten-year card.
 - Kits sooner (v2b 9): nothing kept. Her call: lower `KIT_UNLOCK` or speed up early sales (the real gate once tank 2 comes sooner), or accept tank 2 bought with AED 150 in hand (first kit 365 → 314 on two of three seeds, but it broke the rule on one noisy strong seed and it undoes her 30 Oct rule that a seeded tank needs its gear cash).
 - Letters with no sender (14 of 39): pain_crash, pain_copy, ev_rival, c_pricewar, c_vet, c_contam, c_wells, c_price1, c_lights, c_flood, c_budget, c_power, c_many, c_blackout. She may want a sender for some ("a rival", "a customer").
@@ -635,7 +635,7 @@ Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished p
 - The kit price slider is on Company (in The line) in Company and Market mode; the Kits card on Market now links to it.
 - For scale: whether the line names Elon Musk; the numbers are in `OUT_FACTS` with dates, update them when they age.
 - Not started from the choices doc's last section: the three pains whose third answer is the cheap dodge (left alone on purpose, v2b 12).
-- `dev-hard.json` and `dev-mid.json` must come off before any push to main.
+- `dev-hard.json` and `dev-mid.json` must come off before any push to main (done on the 10 Dec deploy commit; they stay on `shrimp-v2`, so `?dev=` links work only on the githack link).
 
 **Waiting on Puti**
 - Land source in sync (Pass 309): `shrimp-proto` 5983e0a rebuilds the branch's `home.html` exactly. Keep it so: edit `shrimp-home-proto/src` and build, or port the same day.
