@@ -1481,4 +1481,21 @@ var g=readyGame();g.emp.proj.social=1;var o=byeOpts(g,'social')[0];if(o[2]!=='lo
 if(!/the Friday post/.test(MILESTONES.bye_social.body)||!/quarter of her pay/.test(MILESTONES.bye_social.body))throw Error(MILESTONES.bye_social.body);
 if(Math.abs(12*30-360)>0||Math.abs(360/1500-0.24)>0.011)throw Error('the monthly figure is the daily pay');
 `);
+check('11 Dec A2: out of money ends when nobody lends and selling everything is short; Sell shows only when it covers the debt',`
+var g=readyGame();g.day=900;g.emp.farms.rack=1;g.emp.farms.barn=3;g.emp.farmPaid={};g.kits.sold=500;
+g.emp.gpLoan={amt:1,paid:0};g.emp.coopLoan={amt:1,due:1e9,done:1};g.emp.bank={left:0,pay:0,miss:0,next:1e9};g.emp.shark={owe:5e5,lent:5e5,deal:1,fix:1,next:1e9,due:1e9};g.emp.sharkUsed=0;
+var a0=brokeAssets(g);if(!(a0.farm>0&&a0.nf===4))throw Error('farms not counted '+JSON.stringify(a0));
+g.money=-(a0.all*3+1e6);if(!brokeNow(g))throw Error('should be out of money');
+var ids=brokeOpts(g).map(function(o){return o[2];});if(ids.join()!=='bankrupt')throw Error('only bankruptcy when nothing covers it, got '+ids);
+var body=MILESTONES.broke.bodyFn(g);if(!/Nobody is left to borrow from/.test(body)||body.indexOf(fmtA(a0.all))<0||body.indexOf(fmtA(debtOf(g)))<0)throw Error(body);
+if(!brokePick(g,0)||!g.emp.ended)throw Error('bankruptcy must end the game');
+var h=readyGame();h.day=900;h.emp.farms.barn=3;h.emp.farmPaid={};h.kits.sold=500;h.emp.gpLoan={amt:1,paid:0};h.emp.coopLoan={amt:1,due:1e9,done:1};h.emp.bank={left:0,pay:0,miss:0,next:1e9};h.emp.shark={owe:1,lent:1,deal:1,fix:1,next:1e9,due:1e9};
+var a1=brokeAssets(h);h.money=-(a1.farm*0.5+a1.shr);if(!brokeNow(h))throw Error('shrimp alone should not cover it');
+var o1=brokeOpts(h),s1=o1.filter(function(o){return o[2]==='sell';})[0];if(!s1)throw Error('Sell must show when the farms cover the debt: '+o1.map(function(o){return o[2];}));
+if(s1[1].indexOf(fmtA(a1.farm))<0||s1[1].indexOf(fmtA(debtOf(h)))<0||!/3 farms/.test(s1[1]))throw Error('Sell must say what sells and for how much: '+s1[1]);
+var sold=0;for(var i=0;i<3;i++){var m0=h.money;changeFarm(h,'barn','sell');sold+=h.money-m0;}if(Math.abs(sold-a1.farm)>2)throw Error('the card said '+a1.farm+', selling gave '+sold);
+if(h.money<0)throw Error('selling what the card listed must clear the debt');
+var k=readyGame();k.day=50;k.money=-50000;k.emp.gpLoan={amt:1,paid:0};k.emp.shark={owe:1,lent:1,deal:1,fix:1,next:1e9,due:1e9};
+var o2=brokeOpts(k).map(function(o){return o[2];});if(o2.indexOf('sell')>=0||o2.indexOf('bankrupt')<0)throw Error('before any farm, with nothing to sell: '+o2);
+`);
 console.log(count+' focused balance and migration checks passed');
