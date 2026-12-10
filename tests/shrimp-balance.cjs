@@ -1445,4 +1445,10 @@ T.pop=[{n:40,age:120,g:60}];g.stats.bornDay=1;g.day=60;if(typeof jarSell==='func
 var before=homesShown(g);g.humans+=7;if(homesShown(g)!==before+7)throw Error('kits add on top, the count never steps down');
 var o=readyGame();o.stats.sold=125;o.stats.jarSold=5;delete o.stats.loose;migrate(o);if(o.stats.loose!==120||looseHomes(o)!==12)throw Error('old save loose '+o.stats.loose);
 `);
+check('10 Dec C9 (Puti): the card and the Your time row both say Shrimp fight club, these exact words',`
+var a=ACTS.filter(function(x){return x.id==='fight';})[0],p=PICKS.filter(function(x){return x.id==='fight';})[0];
+if(MILESTONES.fight_invite.title!=='Shrimp fight club'||a.name!=='Shrimp fight club'||p.name!=='Shrimp fight club')throw Error([MILESTONES.fight_invite.title,a.name,p.name].join(' / '));
+if(!/the Shrimp fight club/.test(MILESTONES.wash_offer.body))throw Error('the investor card names it too');
+`);
+{if(/Fight night|from fight night/.test(html.split('// ==SIM-START==')[1]))throw Error('10 Dec C9: a player text still says fight night');}
 console.log(count+' focused balance and migration checks passed');

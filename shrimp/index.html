@@ -2825,7 +2825,7 @@ var PICKS=[
  {id:'school',f:'wm',name:'Help at Mira’s school',tr:{care:-1,means:.5},req:function(G){return !G.me.moved&&!!(G.story&&G.story.choices&&G.story.choices.ev_mira!=null);}},
  {id:'letter',f:'w',name:'Write Grandma a letter',tr:{drive:-.3}},
  {id:'house',f:'wm',name:'Work on the house',tr:{drive:-.8,kin:.3},req:function(G){var H=G.me.house;return !!(H&&H.land&&!H.complete);}},
- {id:'fight',f:'wm',name:'Fight night',tr:{means:-1.5,kin:-1.5,risk:.5},req:function(G){return !!G.emp.fight&&!G.me.moved;}},
+ {id:'fight',f:'wm',name:'Shrimp fight club',tr:{means:-1.5,kin:-1.5,risk:.5},req:function(G){return !!G.emp.fight&&!G.me.moved;}},
  {id:'nothing',f:'wmy',name:'Do nothing',tr:{drive:-1.5},rest:1},
  {id:'tanks',f:'',name:'Your own tanks',tr:{kin:1}},
  {id:'home',f:'y',name:'Fly home for a week with Grandma',tr:{drive:-1.5},rest:1,req:function(G){return !!G.me.moved;}},
@@ -2862,7 +2862,7 @@ var ACTS=[
  {id:'school',sn:'Mira’s school',name:'Mira’s school',ab:'S',col:'--c4',k:'work',r:.2,d:'You help her class with their tank.'},
  {id:'dinners',sn:'Dinners',name:'Business dinners',ab:'B',col:'--c2',k:'work',d:'Lots of influence ✦. Counts as work for strain.'},
  {id:'house',sn:'The house',name:'Work on the house',ab:'H',col:'--c8',k:'work',r:.1,d:'The house costs less to finish.'},
- {id:'fight',name:'Fight night',ab:'F',col:'--c5',k:'work',d:'Cash, and shrimp that don’t come back.'}];
+ {id:'fight',name:'Shrimp fight club',ab:'F',col:'--c5',k:'work',d:'Cash, and shrimp that don’t come back.'}];
 // Pass 219 (Puti): courses (k grow with c hours) finish once, with a date, and leave the picks.
 function crsDone(G,id){return !!(G.me&&G.me.crs&&G.me.crs[id]!=null);}
 function crsDay(G){var M=G.me,now=Math.floor(G.day);M.crs=M.crs||{};ACTS.forEach(function(a){if(!a.c||M.crs[a.id]!=null||((M.hrs&&M.hrs[a.id])||0)<a.c)return;M.crs[a.id]=now;
@@ -3469,7 +3469,7 @@ function brokeOpts(G){var E=G.emp,d=debtOf(G),o=[],inc=dayIncome(G);
  if(!E.coopLoan&&(pd(G,'coop')||(E.heart||0)>=4))o.push(['Ask the neighbors and the co-op','A loan with no interest, due in six months. They’ll ask you for a favor one day.','coop']);
  if(!E.bank&&(G.kits.sold>=100||inc>200))o.push(['Bank loan, '+fmtA(Math.max(d*1.5,5000)),'Paid back monthly with interest. Miss three payments and the bank takes '+(farmBuilt(G)?'a farm':'your van')+'.','bank']);
  var fb=farmBuilt(G);if(!E.shark)o.push(['Borrow from a man at the market, '+fmtA(d*1.2+1000),'Cash tonight. Pay back 30% more in two months, or they come for '+(fb?'a farm':'your shrimp')+'.','shark']);
- if(!dirtyOn(G)&&!E.turned&&(((G.me&&G.me.cnt.fight)||0)>0||E.sharkUsed))o.push(['Wash money for someone','The debt is gone by tomorrow. Someone from fight night will be in touch.','wash']);
+ if(!dirtyOn(G)&&!E.turned&&(((G.me&&G.me.cnt.fight)||0)>0||E.sharkUsed))o.push(['Wash money for someone','The debt is gone by tomorrow. Someone from the Shrimp fight club will be in touch.','wash']);
  o.push(fb?['Sell something myself','Farms sell back in Gear, shops close for some money back in Ads. You have a week.','sell']:['Sell shrimp myself','Sell on the Trade tab, the pet shop always buys. You have a week.','sell']);
  if(d>Math.max(1500,365*inc*0.25))o.push(['Declare bankruptcy, the game ends here','The bank takes what’s left. You see your ending.','bankrupt']);
  return o;}
@@ -3508,7 +3508,7 @@ function debtDay(G){var E=G.emp,now=Math.floor(G.day);
  if(E.bank&&E.bank.left>0&&now>=E.bank.next){E.bank.next=now+30;var p=Math.min(E.bank.pay,E.bank.left);if(G.money>=p){pay(G,p,'debt');E.bank.left-=p;}else{E.bank.miss++;if(E.bank.miss>=3){var f=takeFarm(G);E.bank.miss=0;E.bank.left*=0.5;newsLine(G,'The bank takes '+(f?'a '+f.toLowerCase():'the van')+' from a shrimp company that missed its payments.');}}}}
 // Dyed shrimp
 function dyeDay(G){var D=G.dye;if(!D||!D.on)return;var now=Math.floor(G.day);if(now-D.day>=7&&Math.random()<0.05){D.on=0;D.found=now;G.orderNext=now+90;G.order=null;D.sour=now+60;G.market.m=0.7;newsLine(G,'Red shrimp from the market go pale in a week and die in two. Pet shops stop buying from the seller.');addHeart(G,-1);}}
-// Fight nights, as a free time pick
+// The shrimp fight club, as a free time pick
 // Pass 190: a raid fines 20% to 1000% of the average monthly take over the last 3 months (what there is if shorter);
 // the third raid shuts it for good. Same raid chance as before, 4% a night (FIGHT_P).
 var FIGHT_P=0.04,FIGHT_MAX=3;
@@ -3548,8 +3548,8 @@ MILESTONES.kindend={story:1,title:'Out of money, again',body:'',bodyFn:function(
 MILESTONES.broke={story:1,title:'Out of money',body:'',bodyFn:function(G){return 'The bank account is below zero. '+(farmBuilt(G)?'The farm needs feeding tomorrow either way.':'The shrimp need feeding tomorrow either way.');},tab:'emp',opts:brokeOpts,pick:brokePick};
 MILESTONES.dye_offer={story:1,title:'Red dye',body:'A man at the market sells a red dye for shrimp. Dip the pale ones for a minute and they come out fire red. They sell for 90% more. He says the color lasts.',tab:'market',choices:[['Dip the pale ones','Fire red by tonight, they sell for 90% more. The red washes out after they’ve sold.'],['Feed them color food for three weeks','The same pigment flamingos eat. In three weeks your shrimp sell for 15% more, and the red is real.'],['Sell them as they are','The pet shop pays the usual price. Beginners can’t tell pale from red.']]};
 function colorFoodCost(G){return scM(G,150);}
-MILESTONES.fight_invite={story:1,title:'The back room',body:'A regular buyer asks if you want to see something. There’s a back room behind a café, one big planted tank, one very aggressive betta fish. <b>Everyone brings a shrimp and bets on whose lasts longest</b>. They want someone who knows shrimp to run the tank.',tab:'market',choices:[['Go and see','It’s a free time pick now. The money is good. The betta eats well.'],['Not my thing','The regular buys his shrimp somewhere else now.']]};
-MILESTONES.wash_offer={story:1,title:'A logistics investor',body:'A man from fight night has a logistics company. He wants to pay you cash for tanks, a lot of tanks. <b>All you need to do is booking the sales without actually sending him any tanks.</b> You keep a cut, he decides how much each month.',tab:'emp',choices:[['Take the money. ','Cash every day. Tax on all of it, and his books are not your problem until they are.'],['Say no','You lose the biggest order you’ve ever had. He says the offer stays open.']]};
+MILESTONES.fight_invite={story:1,title:'Shrimp fight club',/* 10 Dec C9 (Puti): these exact words on the card and on the Your time row */body:'A regular buyer asks if you want to see something. There’s a back room behind a café, one big planted tank, one very aggressive betta fish. <b>Everyone brings a shrimp and bets on whose lasts longest</b>. They want someone who knows shrimp to run the tank.',tab:'market',choices:[['Go and see','It’s a free time pick now. The money is good. The betta eats well.'],['Not my thing','The regular buys his shrimp somewhere else now.']]};
+MILESTONES.wash_offer={story:1,title:'A logistics investor',body:'A man from the Shrimp fight club has a logistics company. He wants to pay you cash for tanks, a lot of tanks. <b>All you need to do is booking the sales without actually sending him any tanks.</b> You keep a cut, he decides how much each month.',tab:'emp',choices:[['Take the money. ','Cash every day. Tax on all of it, and his books are not your problem until they are.'],['Say no','You lose the biggest order you’ve ever had. He says the offer stays open.']]};
 MILESTONES.fav_0={story:1,title:'A favor',body:FAVOURS[0].t,tab:'emp',opts:function(G){return favourOpts(G,0);},pick:function(G,i){return favourPick(G,0,i);}};
 MILESTONES.fav_1={story:1,title:'Another favor',body:FAVOURS[1].t,tab:'emp',opts:function(G){return favourOpts(G,1);},pick:function(G,i){return favourPick(G,1,i);}};
 MILESTONES.fav_2={story:1,title:'The routes',body:FAVOURS[2].t,tab:'emp',opts:function(G){return favourOpts(G,2);},pick:function(G,i){return favourPick(G,2,i);}};
