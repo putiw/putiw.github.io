@@ -5070,3 +5070,41 @@ Built (small, inside the rules): Buy another bottle no longer shows on a cycled 
 Not built, options with their cost, in the handoff: the tank changing as it cycles, Dose held during Wait, something to afford before the first sale, an earlier first buyer, a faster cycle on a second game.
 
 **C The map.** C1: every waiting badge sits 16 px above its point (`.mp-up`); on the UAE alone it covered the hub and the rings, with the Gulf open it covered the hub too. C2: your mall stores as 3 px green dots, read from `G.emp.stores`: a region lights its country points in list order by the share of its store goal, Abu Dhabi and Dubai by the hub, none without stores, no taps of their own. Checks in `m-v2` under `e16` (three, all fail on d1a63f3). Looked at as Chromium pictures at 390 and 360: one store, four regions in year 6 (5 dots), nine regions in year 9 (122 dots). (call) The other candidates were not built and no stills were made.
+
+`changed` on e6cefa8 against d1a63f3 (the 3 overflows are the old ones):
+
+Tests (changed, e6cefa8, 2026-12-10 20:08 UTC, 11.5 min, 2 at once): 29 suites, 0 failed, 1 warn, 0 skipped.
+
+changed vs d1a63f3: projtabs, tapall, m-kits, kitpack, tank1, yourtank, m-tank, tight, greyreason, m-you, endcards, fresh, layout, cardlag, m-cards, bot-cards, strong, kind, avg, m-v2 (all tabs)
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | - | cached, game unchanged: WIN 2476 |
+| kind | ok | - | cached, game unchanged: WIN 4367 |
+| avg | ok | - | cached, game unchanged: earth 7140 |
+| balance | ok | 8 | 183 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 2 | all tank 1 sim checks passed |
+| sound | ok | 2 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 8 | 3230 gate checks on 319 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| tapall | ok | 523 | PASS 138 taps 100 ms after a render all changed the save (151 repeats skipped) (38 stages: |
+| m-kits | ok | 51 | PASS 292 kits moment checks |
+| kitpack | ok | 5 | kit packing checks passed |
+| tank1 | ok | 30 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| m-tank | ok | 13 | PASS 9 tank moment checks |
+| tight | ok | 144 | 0 findings |
+| greyreason | ok | 175 | PASS (174 s) 500 grey buttons all say why, 145 dotted titles all open, 278 snapshots |
+| m-you | ok | 5 | PASS 9 you moment checks |
+| endcards | ok | 23 | 50 ending card checks passed |
+| fresh | ok | 4 | all ok |
+| layout | warn | 97 | 3 things overflow |
+| cardlag | ok | 2 |  avg: true but never shown by day 7140: party1 (day 435, dropped), party2 (day 2688, dropp |
+| m-cards | ok | 40 | PASS 40 cards moment checks |
+| bot-cards | ok | 0 |  |
+| m-v2 | ok | 108 | PASS 249 v2 moment checks |
