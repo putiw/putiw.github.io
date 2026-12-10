@@ -11,7 +11,7 @@
 //  - one ? opened every ~10 s: the help must sit right under or right over its button (fail if more than 16 px away);
 //  - every card, note, news banner and spotlight shown, with the day. An intro or chapter card must not show before
 //    its condition (milestoneConditions) was ever true, and not more than 60 game days and 150 s of play after (Pass 265, the queue at the 10-35 s gap);
-//  - Puti's opening order: Ads not before 10 sales, kits not before 200 sold and 60 L stocked (10 Dec A2, was tank 2's first baby), no speed hint on the speed
+//  - Puti's opening order: Ads not before 10 sales, kits not before 200 sold (10 Dec A2, was tank 2's first baby), no speed hint on the speed
 //    you're already at.
 // Part 2: a text dump of everything shown (cards, ?, banners, toasts, button labels) with a state line, written to
 // os.tmpdir()/shrimp-human-text.txt. Before a deploy, read it against its state lines and list anything not true then.
