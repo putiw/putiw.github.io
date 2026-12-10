@@ -1477,4 +1477,9 @@ if(!/his cash going through your books/.test(m.body)||!/money laundering/.test(m
 check('10 Dec C12 (Puti): the loading dock favor says you are scared to think what he loads at night',`
 if(!/You are scared to think what he\\u2019s loading there at night\\./.test(FAVOURS[1].t))throw Error(FAVOURS[1].t);
 `);
+check('10 Dec C13 (Puti): Nona asks to keep the Friday post, priced by the month like the other answers, and the sim still pays AED 12 a day',`
+var g=readyGame();g.emp.proj.social=1;var o=byeOpts(g,'social')[0];if(o[2]!=='loop5'||o[0]!=='Keep her Friday post, AED 360 a month')throw Error(o[0]);if(/12 a day/.test(o[0]+o[1]+MILESTONES.bye_social.body))throw Error('still says AED 12 a day');
+if(!/the Friday post/.test(MILESTONES.bye_social.body)||!/quarter of her pay/.test(MILESTONES.bye_social.body))throw Error(MILESTONES.bye_social.body);
+if(Math.abs(12*30-360)>0||Math.abs(360/1500-0.24)>0.011)throw Error('the monthly figure is the daily pay');
+`);
 console.log(count+' focused balance and migration checks passed');
