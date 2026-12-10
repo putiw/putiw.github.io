@@ -1474,4 +1474,7 @@ check('10 Dec C11 (Puti): the logistics investor card says it is money launderin
 var m=MILESTONES.wash_offer;if(m.choices[0][0]!=='Wash his money and take a cut'||m.choices[1][0]!=='I will not take that money')throw Error(m.choices.map(function(c){return c[0];}).join(' / '));
 if(!/his cash going through your books/.test(m.body)||!/money laundering/.test(m.body))throw Error('the body says whose cash it is');
 `);
+check('10 Dec C12 (Puti): the loading dock favor says you are scared to think what he loads at night',`
+if(!/You are scared to think what he\\u2019s loading there at night\\./.test(FAVOURS[1].t))throw Error(FAVOURS[1].t);
+`);
 console.log(count+' focused balance and migration checks passed');

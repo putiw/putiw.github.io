@@ -3533,7 +3533,7 @@ function washDay(G){var E=G.emp,D=E.dirty,now=Math.floor(G.day);if(!D)return;
  if(E.network&&now>=(D.dark||0)){D.dark=now+150+Math.floor(Math.random()*60);newsLine(G,DARK_NEWS[(D.dn=(D.dn||0)+1)%DARK_NEWS.length]);}}
 var FAVOURS=[
  {t:'The investor calls. He has some cousins who need work, he wants them on your packing line. You’d pay their wages.',stay:'Hire his cousins',sres:'Five new packers. They don’t pack much.'},
- {t:'The investor wants his vans to use your loading dock at night. He says it’s only for a few months.',stay:'Give them the dock',sres:'Vans come and go after midnight. The night guard stops asking.'},
+ {t:'The investor wants his vans to use your loading dock at night. He says it’s only for a few months. You are scared to think what he’s loading there at night.',/* 10 Dec C12 (Puti): he is up to no good, said as your own thought */stay:'Give them the dock',sres:'Vans come and go after midnight. The night guard stops asking.'},
  {t:'The investor wants your routes. Your trucks get live shrimp to every town on time, and nobody opens a box of live shrimp. He wants to put his things next to them.',stay:'Give them the routes',sres:'Nobody stops your trucks at a border anymore.'}];
 function favourDue(G,n){var D=G.emp.dirty;return !!(D&&D.on&&!G.emp.network&&D.fav===n&&G.day>=D.next);}
 function favourOpts(G,n){var F=FAVOURS[n],cash=Math.max(0,G.money),out=Math.round(Math.max(cash*0.4,(G.emp.dirty.rate||500)*200));
