@@ -4874,3 +4874,62 @@ Tests (fast, f77f7cc, 2026-12-10 12:55 UTC, 0.2 min, 2 at once): 9 suites, 0 fai
 | sound | ok | 1 | all ok |
 | effects-sim | ok | 0 | 14 action checks passed |
 | gates | ok | 6 | 3142 gate checks on 318 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+
+
+**v2c (10 Dec, BUILD 2026-12-10T17:11-v2c): a cull is not a sale.** Puti: culling a shrimp in Check shrimp early brought the Your first shrimp sale card. `cullPick` no longer adds to `G.stats.sold` (it still pays the cull money and counts `G.stats.culled`), so culls open nothing: no first sale card, no Ads at 10, Mira at 30 or kits at 200 from culling. Check in `shrimp-balance` next to the cull checks (fails on 99a8a12: sold 2). Test fix: `shrimp-human` picked a ? under the taller header (the count line), Playwright scrolled for the click and the help was compared with the old rect; it now reads the header's bottom and finds a title ? again by its text. Failed once on the Thermostat chiller title before the fix, a probe showed the help 6 px under the title at every scroll position. Full run for Puti (she has no time to play it through): feature, then human at 390 and 360, monkey, spotlights, all ok.
+
+Tests (feature, 99a8a12, 2026-12-10 13:25 UTC, 13.4 min, 2 at once): 42 suites, 0 failed, 1 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | 23 | WIN 2476 (prev 2476) empire_dictator |
+| kind | ok | 67 | WIN 4367 (prev 4367) question_lucky |
+| avg | ok | 38 | earth 7308 (prev 7308) |
+| balance | ok | 6 | 176 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 6 | 3142 gate checks on 318 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| space | ok | 12 | PASS Leave Earth, launch, search and land after Earth |
+| bot-cards | ok | 0 |  |
+| tight | ok | 139 | 0 findings |
+| layout | warn | 93 | 3 things overflow |
+| projtabs | ok | 10 | 3 project tab checks passed |
+| cardlag | ok | 1 |  avg: true but never shown by day 7308: party1 (day 433, dropped), party2 (day 2772, dropp |
+| greyreason | ok | 175 | PASS (174 s) 485 grey buttons all say why, 145 dotted titles all open, 281 snapshots |
+| tapall | ok | 541 | PASS 144 taps 100 ms after a render all changed the save (157 repeats skipped) (38 stages: |
+| m-cards | ok | 37 | PASS 40 cards moment checks |
+| m-health | ok | 7 | PASS 10 health moment checks |
+| m-games | ok | 5 | PASS 22 games moment checks |
+| m-kits | ok | 50 | PASS 308 kits moment checks |
+| m-you | ok | 3 | PASS 9 you moment checks |
+| m-tank | ok | 13 | PASS 9 tank moment checks |
+| m-hard | ok | 70 | PASS 173 hard moment checks |
+| m-v2 | ok | 96 | PASS 224 v2 moment checks |
+| frozen | ok | 3 | frozen buttons checked on 5 tabs |
+| hard | ok | 13 | 24 hard part checks passed (milestone hardpart) |
+| endcards | ok | 20 | 50 ending card checks passed |
+| fresh | ok | 3 | all ok |
+| effects | ok | 1 | 15 action checks passed |
+| tank1 | ok | 29 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| yourtank-360 | ok | 23 | all passed |
+| kitpack | ok | 6 | kit packing checks passed |
+| boardgames | ok | 23 | board game checks passed |
+| land-audio | ok | 13 | all passed |
+| land-life | ok | 18 | all passed |
+| taps | ok | 13 | all ok |
+| ear | ok | 10 | 22 ear tank checks passed |
+
+monkey ok (150 actions on 7 stages at 390 and 360), spotlights all good.
+
+Tests (human human-360, 99a8a12, 2026-12-10 13:46 UTC, 4.7 min, 2 at once): 2 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| human | ok | 283 | all ok |
+| human-360 | ok | 281 | all ok |
