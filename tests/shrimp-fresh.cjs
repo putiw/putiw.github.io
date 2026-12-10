@@ -24,6 +24,8 @@ const DIFF=`function carry(g){var T=g.tanks[0]||{},E=g.emp||{},C=E.coin||{};retu
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('dialog',d=>d.dismiss());
  // 1. a brand new game in a clean browser
  await p.goto(base+'index.html');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>window.G&&typeof newGame==='function');
+ async function face(){return p.evaluate(()=>{var f=document.getElementById('milestone-face'),c=document.getElementById('milestone-card'),r=f.getBoundingClientRect(),cr=c.getBoundingClientRect(),bg=getComputedStyle(f).backgroundImage;return {key:G.progress.queue[0],w:Math.round(r.width),h:Math.round(r.height),inside:r.left>=cr.left&&r.right<=cr.right&&r.top>=cr.top&&r.bottom<=cr.bottom,img:/^url\("?data:image\/png/.test(bg)};});}
+ await p.waitForTimeout(400);let fc=await face();ok(fc.key==='intro'&&fc.w===56&&fc.h===56&&fc.inside&&fc.img,'a new game: Grandma’s face is on the first card (11 Dec A1) '+JSON.stringify(fc));
  let d=await p.evaluate(src=>{(0,eval)(src);return freshDiff(G);},DIFF);
  ok(!d.length,'a new game equals newGame()'+(d.length?': '+d.slice(0,12).join(', '):''));
  ok(await p.evaluate(()=>{var T=G.tanks[0];return G.tanks.length===1&&!T.feeder&&!T.autoWC&&!T.fan&&!T.heater&&!(T.pop||[]).length&&!G.emp.farms.rack&&!Object.keys(G.emp.tree||{}).length;}),'no gear, shrimp, farms or trees in a new game');
@@ -35,6 +37,7 @@ const DIFF=`function carry(g){var T=g.tanks[0]||{},E=g.emp||{},C=E.coin||{};retu
  const rb=await p.$('#btn-reset');await rb.evaluate(x=>x.click());await rb.evaluate(x=>x.click());
  await p.waitForNavigation({timeout:8000}).catch(()=>{});await p.waitForFunction(()=>window.G&&typeof newGame==='function');await p.waitForTimeout(500);
  d=await p.evaluate(src=>{(0,eval)(src);return freshDiff(G);},DIFF);
+ fc=await face();ok(fc.key==='intro'&&fc.w===56&&fc.h===56&&fc.inside&&fc.img,'Start over: Grandma’s face is on the first card (11 Dec A1) '+JSON.stringify(fc));
  ok(!d.length,'Start over equals newGame()'+(d.length?': '+d.slice(0,12).join(', '):''));
  const ls=await p.evaluate(()=>({land:localStorage.getItem('shrimp-land-v1'),keep:localStorage.getItem('shrimp-land-keep'),old:localStorage.getItem('shrimp-land-old')}));
  ok(!ls.land,'the land save is gone, the next land starts empty');
