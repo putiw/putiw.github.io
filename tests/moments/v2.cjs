@@ -537,6 +537,17 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
    M.check('v2b 14 '+w+': the forecast on a shop row shows whole (wraps under the row, nothing cut)',r.length>=1&&r.every(x=>!x.cut&&!x.over&&x.t>60),r);}
   await g.page.setViewportSize({width:390,height:844});
  }
+ // ---- 10 Dec E16: slow rings from the UAE while it is the only open region ----
+ if(on('e16')){
+  const S=M.run('avg').snapshots,st=Object.keys(S).filter(k=>/^year \d+$/.test(k)&&S[k].emp.regions.indexOf('uae')>=0)[0];
+  await g.load(A(st));await g.js(()=>{G.emp.regions=['uae'];selectTab(tabMap('emp'));document.querySelectorAll('.card.shut').forEach(c=>c.classList.remove('shut'));cache={};render();});await g.page.waitForTimeout(900);
+  const look=()=>g.js(()=>{var h=$('rmap'),cs=[...h.querySelectorAll('.rm-rp')];return {solo:h.classList.contains('rm-solo'),n:cs.length,vis:cs.filter(c=>c.checkVisibility()).length,anim:cs.map(c=>getComputedStyle(c).animationName).join(),r:cs.map(c=>parseFloat(getComputedStyle(c).r)),op:cs.map(c=>+getComputedStyle(c).opacity),stroke:cs[0]&&getComputedStyle(cs[0]).stroke,w:h.getBoundingClientRect().width};});
+  const a=await look();await g.page.waitForTimeout(700);const b=await look();
+  M.check('10 Dec E16 UAE only: three rings from the UAE, moving, never wider than 22 px of the sprite',a.solo&&a.n===3&&a.vis===3&&a.anim==='rm-rip,rm-rip,rm-rip'&&a.r.every(x=>x>=2&&x<=22.01)&&a.r.some((x,i)=>Math.abs(x-b.r[i])>0.05)&&a.op.every(x=>x<=0.81),{a,b});
+  M.check('10 Dec E16 the rings use the map\'s light sea blue',a.stroke==='rgb(170, 245, 255)',a.stroke);
+  await g.page.emulateMedia({reducedMotion:'reduce'});await g.page.waitForTimeout(200);{const c=await look();M.check('10 Dec E16 reduced motion: no rings to see',c.anim==='none,none,none'&&c.op.every(x=>x===0),c);}await g.page.emulateMedia({reducedMotion:'no-preference'});
+  await g.js(()=>{G.emp.regions=['uae','gcc'];cache={};render();});await g.page.waitForTimeout(400);{const c=await look();M.check('10 Dec E16 the Gulf open: the rings are gone',!c.solo&&c.vis===0,c);}
+ }
  // ---- 10 Dec C8: before kits, a tap on the header cash opens the Excel course offer every time (fails on eb407cc: renderFin closed it on its first render) ----
  if(on('c8')){
   await g.js(()=>{G=newGame();migrate(G);G.progress.queue=[];var T=G.tanks[0];T.had=1;T.cycled=1;T.cycledAt=0;T.pop=[{n:20,age:120,g:60}];['kit','market','up','sell','look','excel500'].forEach(function(k){G.ob[k]=1;});G.day=280;G.stats.sold=120;G.stats.born=200;G.stats.earned=400;G.money=520;window.spotlight=function(){};if(SPOT){SPOT.ready=1;spotClose();SPOT=null;}$('spot').hidden=true;$('milestone-card').hidden=true;cache={};speed=0;render();});

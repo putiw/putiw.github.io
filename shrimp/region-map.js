@@ -19,6 +19,8 @@ var CSS='.rm{overflow:hidden;margin:2px -12px 8px;background:#275d78;position:re
 '.rm .entering .rm-pin,.rm .rm-pins.entering .rm-pin{animation:rm-in 230ms 380ms both}'+
 '.rm .rm-hub{fill:#fff1c4;stroke:#633c38;stroke-width:.65}'+
 '.rm .rm-ring{fill:none;stroke:#fff1c4;stroke-width:.45;transform-origin:201.2px 92.1px;animation:rm-hubr 2500ms ease-out infinite}'+
+/* 10 Dec E16 (Puti: before the Gulf opens the map feels static): three slow rings from the UAE, like a stone in water, only while the UAE is the one open region (.rm-solo). Small (22 px of the 311 px sprite), the map's own light sea blue, paused off screen with everything else, invisible with reduced motion. */'.rm .rm-rip{display:none}.rm.rm-solo .rm-rip{display:block}.rm .rm-rp{fill:none;stroke:#aaf5ff;stroke-width:.55;opacity:0;animation:rm-rip 5400ms cubic-bezier(.2,.6,.4,1) infinite}'+
+'@keyframes rm-rip{0%{r:2px;opacity:.8}100%{r:22px;opacity:0}}'+
 '.rm .rm-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'+
 '.rm.paused *{animation-play-state:paused!important}'+
 /* v2 M5: tint by the share of homes with a tank, lane dots by kits shipped, a crate stack at the hub */
@@ -45,7 +47,8 @@ function mount(host){
   var base=new Image(311,174);base.alt='';base.src=png(D.artwork.base);at.appendChild(base);
   var sv=el('svg',{width:311,height:174,viewBox:'0 0 311 174','aria-hidden':'true'}),defs=el('defs',{}),gl=el('g',{}),gs=el('g',{}),gp=el('g',{}),gh=el('g',{});
   gh.appendChild(el('circle',{'class':'rm-ring',cx:HUB[0],cy:HUB[1],r:2.6}));gh.appendChild(el('circle',{'class':'rm-hub',cx:HUB[0],cy:HUB[1],r:2.15}));
-  sv.appendChild(defs);sv.appendChild(gl);sv.appendChild(gs);sv.appendChild(gp);sv.appendChild(gh);
+  var rip=el('g',{'class':'rm-rip'});[0,-1800,-3600].forEach(function(d){var c=el('circle',{'class':'rm-rp',cx:HUB[0],cy:HUB[1],r:2});c.style.animationDelay=d+'ms';rip.appendChild(c);});
+  sv.appendChild(defs);sv.appendChild(gl);sv.appendChild(gs);sv.appendChild(gp);sv.appendChild(rip);sv.appendChild(gh);
   var R={};
   ORDER.forEach(function(id){var img=new Image(311,174);img.src=png(D.artwork[id]);img.alt='';img.className='rm-ov';img.hidden=true;
     img.style.setProperty('--pulse-period',D.pulse[id]+'ms');at.appendChild(img);var r={parts:[img]};R[id]=r;
@@ -93,7 +96,7 @@ function mount(host){
     if(animate&&seen)added.forEach(function(id){var r=R[id];r.parts.concat(r.clip?[r.clip]:[]).forEach(function(n){n.getBoundingClientRect&&n.getBoundingClientRect();n.classList.add('entering');});
       clearTimeout(timers[id]);timers[id]=setTimeout(function(){r.parts.concat(r.clip?[r.clip]:[]).forEach(function(n){n.classList.remove('entering');});},1400);});
     sea.forEach(function(s){show(s.g,s.gate.some(function(id){return want[id];}));});
-    open=want;seen=true;
+    open=want;seen=true;host.classList.toggle('rm-solo',!!want.uae&&Object.keys(want).length===1);/* the rings stop when a second region opens, its pulse takes over */
     var n=0;ORDER.forEach(function(id){if(want[id]&&D.countries[id])n+=D.countries[id].length;});
     if(added.length)sr.textContent=n?n+' country routes open':'UAE fully open';
     return added;},
