@@ -660,7 +660,6 @@ h1,h2,h3,h4,summary,button,.btn,label,th,.scope-label{text-wrap:balance}p,li,sma
   </div>
   <div class="card coll" data-k="homes" id="c-homes" hidden><div class="hd"><h2>Homes</h2><small id="hm-sum"></small></div>
     <canvas id="hm-cv" class="hm-cv" width="119" height="40" aria-hidden="true"></canvas>
-    <p class="hint hm-cap" id="hm-cap"></p>
   </div>
   <div class="card coll" data-k="line" id="c-line" hidden><div class="hd"><h2>The line</h2><small id="ln-sum"></small></div>
     <canvas id="ln-cv" class="ln-cv" width="119" height="28" aria-hidden="true"></canvas>
@@ -6822,7 +6821,7 @@ function renderHomes(G){var c=$('c-homes');if(!c)return;var on=homesOn(G),mk=act
  if((G.opt.hnote||1)<s){G.opt.hnote=s;HOMES.zoomAt=now;noteLine(G,'word',HOMES_NOTE[s]);}
  if(HOMES.n&&n>HOMES.n&&HOMES.g===G)HOMES.blinkAt=now;HOMES.n=n;HOMES.scale=s;HOMES.g=G;
  var cv=$('hm-cv'),w=Math.max(60,Math.floor((cv.clientWidth||357)/3));if(cv.width!==w)cv.width=w;
- setT('hm-cap',HOMES_NAME[s]+' · '+n.toLocaleString('en-US'));/* v2b 1: one word for the count, people; the caption has no noun */homesDraw();
+ setT('hm-sum',HOMES_NAME[s]);/* 10 Dec B4 (Puti): no count under the picture, the header has it; the scale's name sits in the card header */homesDraw();
  if(((HOMES.zoomAt&&now-HOMES.zoomAt<0.7)||(HOMES.blinkAt&&now-HOMES.blinkAt<0.7))&&!HOMES.raf){HOMES.raf=1;requestAnimationFrame(homesTick);}}
 /* v2 M3: the Letters card, under The line. Newest last, three shown, older ones folded. */
 function renderMail(G){var c=$('c-mail');if(!c)return;var p=G.progress||{},L=p.mail||[],on=L.length>0&&kitsOpen(G)&&!G.left&&!G.voyage;if(c.parentNode!==$('p-emp'))$('p-emp').appendChild(c);if(c.hidden===on)c.hidden=!on;if(!on)return;
