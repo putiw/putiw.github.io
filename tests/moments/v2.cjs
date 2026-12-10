@@ -24,10 +24,11 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
  // ---- M2: The line ----
  if(on('m2')){
   for(const st of ['first farm','100k kits','year 7']){await g.load(A(st));await g.tab('emp');await g.js(()=>{document.querySelectorAll('.card.shut').forEach(c=>c.classList.remove('shut'));cache={};render();});
-   const r=await g.js(()=>{var num=s=>{var m=/^\s*([\d.,]+[kMBT]?)/.exec(s||'');return m?m[1]:null;},nb=[...document.querySelectorAll('#ln-nums .ln-b b')].map(b=>b.innerText),k=$('e-kitsum').innerText,km=/of ([\d.,]+[kMBT]?) orders/.exec(k);
+   const r=await g.js(()=>{var num=s=>{var m=/^\s*([\d.,]+[kMBT]?)/.exec(s||'');return m?m[1]:null;},nb=[...document.querySelectorAll('#ln-nums .ln-b b')].map(b=>b.innerText),units=[...document.querySelectorAll('#ln-nums .ln-b')].map(b=>b.innerText.replace(/\s+/g,' ')),bk=nb[0],k=$('e-kitsum').innerText;nb[0]=num($('#ln-nums .ln-b small')?document.querySelector('#ln-nums .ln-b small').innerText:'');window.__ln={units:units,bk:bk,sh:LN.v.bred},km=/of ([\d.,]+[kMBT]?) orders/.exec(k);
     return {line:nb,farm:num($('e-farmsum').innerText.replace(/^[\d.,kMB]+ farms · /,'')),pack:num($('e-staffsum').innerText.replace(/^[\d.,kMB]+ in stock · /,'')),ord:km?km[1]:null,vis:$('c-line').checkVisibility(),first:[...document.querySelectorAll('#p-emp>.card')].filter(c=>c.checkVisibility()&&c.id!=='c-homes'&&c.id!=='c-map').sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0].id};});
    M.check('M2 '+st+': The line shows, first card on the tab',r.vis&&r.first==='c-line',r);
-   M.check('M2 '+st+': Bred equals the Farms header',r.line[0]===r.farm,r);
+   M.check('M2 '+st+': Bred shrimp count equals the Farms header',r.line[0]===r.farm,r);
+   {const u=await g.js(()=>window.__ln);M.check('10 Dec B7 '+st+': the three stations all read kits/d, Bred is its shrimp over 8 with the shrimp count under it',u.units.length===3&&u.units.every(x=>/ kits\/d/.test(x))&&/shrimp\/d$/.test(u.units[0])&&Math.abs(parseFloat(u.bk.replace(/,/g,''))*(/k$/.test(u.bk)?1e3:/M$/.test(u.bk)?1e6:/B$/.test(u.bk)?1e9:1)-u.sh/8)<=Math.max(0.06,u.sh/8*0.06),u);}
    if(r.pack)M.check('M2 '+st+': Packed equals the Making kits header',r.line[1]===r.pack,r);
    M.check('M2 '+st+': Ordered equals the Kits header',r.line[2]===r.ord,r);}
   await g.load(A('year 7'));await g.tab('emp');await g.js(()=>{$('c-line').classList.remove('shut');speed=0;render();});await g.page.waitForTimeout(300);
