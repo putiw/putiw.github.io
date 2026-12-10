@@ -230,6 +230,10 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
    M.check('M4 the scale never goes back',r.back.sc===2&&r.back.lit===r.back.n&&r.back2===3,r);
    M.check('M4 scale 3 from 201 homes: Abu Dhabi, one lit pixel is 100 homes',r.s3.sc===3&&r.s3.lit===50&&/^Abu Dhabi · /.test(r.s3.cap),r.s3);
    M.check('M4 the canvas height is the same at every scale',Math.abs(r.s2.h-120)<1&&Math.abs(r.s3.h-120)<1);}
+  {const r=await g.js(()=>{var o={},h=function(s){G.opt.hscale=s;return helpText($('c-homes')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();};o.a=h(1);o.b=h(2);o.c=h(3);return o;});
+   M.check('10 Dec B3 Homes help at the building: one line, no street, no Abu Dhabi',r.a==='Every red window is a home with a shrimp tank.',r.a);
+   M.check('10 Dec B3 Homes help at the street adds only the street line',/^Every red window is a home with a shrimp tank\. This is your street now\.$/.test(r.b)&&!/Abu Dhabi/.test(r.b),r.b);
+   M.check('10 Dec B3 Homes help at Abu Dhabi adds only its own line',/^Every red window is a home with a shrimp tank\. This is Abu Dhabi now, one red dot is 100 homes\.$/.test(r.c)&&!/street/.test(r.c),r.c);}
   {const h0=(await g.rect('#c-homes')).h;await g.page.click('#c-homes .hd h2');await g.page.waitForTimeout(250);M.check('M4 the card collapses',(await g.rect('#c-homes')).h<h0-80);await g.page.click('#c-homes .hd h2');await g.page.waitForTimeout(200);}
   await g.load(A('first farm'));await g.tab('emp');{const a=await g.rect('#c-homes');await g.js(()=>{['dxb','uae'].forEach(r=>{if(!regOpen(G,r))G.emp.regions.push(r);});cache={};render();});M.check('M4 once the UAE region is open the Homes card is gone',!!a&&await g.rect('#c-homes')===null&&await g.js(()=>regOpen(G,'uae')));}
   await g.page.setViewportSize({width:360,height:844});await g.load(A('first kit'));await g.tab('emp');{const o=await g.js(()=>{var c=$('c-homes'),cr=c.getBoundingClientRect();return [...c.querySelectorAll('*')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().right>cr.right+0.5).length;});M.check('M4 nothing in Homes overflows at 360',o===0,o);}
