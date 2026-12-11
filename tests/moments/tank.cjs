@@ -3,10 +3,11 @@
 const M=require('../lib/moment.cjs');
 (async()=>{const g=await M.open({w:390});
  for(const [bot,st] of [['strong','kits unlocked'],['strong','year 2'],['avg','year 2']]){const m=M.snap(bot,st);if(!m){M.skip(bot+' '+st,'no snapshot');continue;}
-  await g.load(m);if(await g.js(()=>ownTank(G))){M.skip(bot+' '+st,'the farm is built at this snapshot (11 Dec: the bot run moved with Sell age 45), Feeding is Your tank\'s Food and water card, which shrimp-yourtank covers');continue;}
   for(const i of [0,1,2]){await g.load(m);await g.tab('tank');
    const f0=await g.js(()=>{var T=G.tanks[0];return T&&T.set.food;});if(f0===i)await g.js(j=>{G.tanks[0].set.food=(j+1)%FOODS.length;cache.segsig=null;render();},i);
-   if(await g.js(()=>!$('feedcard').open))await g.tapText('#feedcard>summary',/./);
+   /* 11 Dec: from the first farm the tank is Your tank and its food buttons are in Food and water (#owncare), a folded card with a Food fold inside. Open both like the player. */
+   if(await g.js(()=>ownTank(G))){if(await g.js(()=>$('owncare').classList.contains('shut')))await g.tapText('#owncare .hd',/./);await g.page.waitForTimeout(200);if(await g.js(j=>{var b=document.querySelector('#owncare button[data-act="food"][data-i="'+j+'"]'),d=b&&b.closest('details');return !!d&&!d.open;},i))await g.js(j=>{document.querySelector('#owncare button[data-act="food"][data-i="'+j+'"]').closest('details').querySelector('summary').click();},i);await g.page.waitForTimeout(250);}
+   else if(await g.js(()=>!$('feedcard').open))await g.tapText('#feedcard>summary',/./);
    const ok=await g.tapText('main .card:not([hidden]) button[data-act="food"][data-i="'+i+'"]',/./);
    const r=await g.js(j=>({food:G.tanks[0].set.food,pressed:(document.querySelector('main .card:not([hidden]) button[data-act="food"][data-i="'+j+'"]')||{}).getAttribute?document.querySelector('main .card:not([hidden]) button[data-act="food"][data-i="'+j+'"]').getAttribute('aria-pressed'):null}),i);
    M.check(bot+' '+st+': food i='+i+' tapped sets the food',ok&&r.food===i&&r.pressed==='true',r);}}

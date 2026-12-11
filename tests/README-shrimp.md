@@ -5132,3 +5132,8 @@ The third floor sooner was not kept: one seed of two went broke at day 1,316 in 
 
 Bots after (seed 7): strong 2,476 → 2,523, kind 4,367 → 4,332, average Earth 7,140 → 7,196, same endings. The 2x cue is marked seen in `migrate` for a save more than 10 days past its first babies. `m-tank`: the average bot now has a farm at year 2, so its Feeding check there is skipped with the reason (Your tank's Food and water is `shrimp-yourtank`'s).
 `changed` on 8c6c1a4: 29 suites, 1 failed (m-tank, the skip above), layout warns its 3 old overflows. After the skip and the migrate line: `fast`, `m-tank`, `opening` pass; the rest was not rerun. Final BUILD 2026-12-11T14:34-v2f.
+
+## 11 Dec, evening (shrimp-v2, BUILD 2026-12-11T17:55-v2g): bacteria with eyes, the Feeding check on a farm save
+
+- Puti: "instead of eaters I think we should say bacteria and make ti a cuter like random moving saussage shape with eyes as dots". The strip's two middle cells are labeled Bacteria and draw up to three sausages (one from the first percent, two from 34%, three from 67%) with two dots for eyes, each wandering, bending and blinking; green for the ammonia kind, blue for the nitrite kind. Still when paused or with reduced motion. Placeholder art (`cyBugs`). `opening`: 20 checks (drawn with eyes, moving while time runs, still when paused).
+- `m-tank`: the Feeding check no longer skips a save with a farm. It opens Your tank's Food and water card and its Food fold and taps the buttons there. 9 checks pass on the average bot's year 2 (farm built).

@@ -4933,7 +4933,7 @@ function trim(n,d){return String(+Number(n).toFixed(d));}
 (function(){var vv=window.visualViewport,fix=function(){var a=document.activeElement,typing=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(range|checkbox|radio|button)$/.test(a.type||''));document.body.classList.toggle('kbd',typing&&!!vv&&vv.height<window.innerHeight*0.8);var t=document.querySelector('.tabs');if(t&&t.style.transform)t.style.transform='';};if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);}document.addEventListener('focusin',function(){setTimeout(fix,300);});document.addEventListener('focusout',function(){setTimeout(fix,50);setTimeout(fix,400);});})();
 // No browser feel: no pinch or double-tap zoom, no long-press menu outside text fields.
 (function(){var stop=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(k){document.addEventListener(k,stop,{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('contextmenu',function(e){var t=e.target;if(!(t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault();});})();
-var toastT=null,NF=null,BUILD='2026-12-11T14:34-v2f';
+var toastT=null,NF=null,BUILD='2026-12-11T17:55-v2g';
 function buildDate(){var m=BUILD.match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);if(!m)return '';return 'Updated '+(+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1]+(m[4]?', '+m[4]+' UAE':'');}
 // Background sound, the same as the shrimp tanks game: water and music, each a loop that fades in and out over itself.
 // Same graph and numbers as there: master 0.82, ambient bus 0.5, water 0.4 (4.8 s fades), music 0.16 (2.2 s fades).
@@ -5759,9 +5759,9 @@ var SPOT_QUIET=['feedcard','wccard','wtcard','colcard','charts','logcard','equip
 var SPOT_TAB={market:'Trade is open.',up:'Gear is open. Upgrades for your tank.',promote:'The Ads tab is open.',hard:'Hard part. The last billions, the money for them and Leave Earth are here.',emp:'Kits are open. Pack and sell starter kits.',world:'World is open. Owners, the coast and the bigger picture.',research:'The Lab tab is open. The university, research lines and school projects.',space:'Space is open.'};
 function spotShown(e){return e.getClientRects().length>0&&!e.hidden&&!(e.parentElement&&e.parentElement.closest('details:not([open]),[hidden]'));}
 /* 11 Dec (Puti: "make opening scene much more interactive like a few cute icon showing the cycle and the reason behind"): the cycle as five things to tap on the
-   cycle card, ammonia, its eaters, nitrite, its eaters, nitrate. Each icon follows the tank (a drop fills with its reading, a sponge fills with bacteria), an arrow lights
+   cycle card, ammonia, its bacteria, nitrite, its bacteria, nitrate. Each icon follows the tank (a drop fills with its reading, a box fills with little bacteria that swim about; Puti 11 Dec: say bacteria, not eaters, sausage shapes with dots for eyes), an arrow lights
    while that step is working, a tap gives the reason in one line. A view: it reads ppm and the two eater shares, nothing else. PLACEHOLDER ART, fillRect at 16 px, Puti replaces it. */
-var CYSEL=null,CY=[['nh','Ammonia',4,'#c9a227'],['a','Eaters',0,''],['no2','Nitrite',5,'#b5533c'],['b','Eaters',0,''],['no3','Nitrate',40,'#5b8a72']];
+var CYSEL=null,CY=[['nh','Ammonia',4,'#c9a227'],['a','Bacteria',0,'#6fae7c'],['no2','Nitrite',5,'#b5533c'],['b','Bacteria',0,'#6aa3c4'],['no3','Nitrate',40,'#5b8a72']];
 var CY_WHY={nh:'Shrimp waste turns into ammonia and it burns them. The bottle stands in for shrimp until the bacteria are here.',
  a:'Bacteria that eat ammonia and leave nitrite. They live in the sponge and only grow while there is ammonia to eat.',
  no2:'Nitrite is poison too. It shows up once the first bacteria are eating.',
@@ -5773,15 +5773,30 @@ function cyDraw(cv,kind,v,col,tk){var x=cv.getContext('2d');x.clearRect(0,0,16,1
  if(kind==='drop'){var rows=CY_DROP.length,fill=Math.round(Math.max(0,Math.min(1,v))*rows);if(v>0.02&&fill<1)fill=1;
   for(var r=0;r<rows;r++){var row=CY_DROP[r],a=row.indexOf('#'),b=row.lastIndexOf('#');x.fillStyle='#2a2a26';x.fillRect(a+1,r+2,b-a+1,1);x.fillStyle=r>=rows-fill?col:'#f4ecd8';if(b-a>=2)x.fillRect(a+2,r+2,b-a-1,1);else if(r>=rows-fill){x.fillStyle=col;x.fillRect(a+1,r+2,1,1);}}
   x.fillStyle='#2a2a26';x.fillRect(5,14,5,1);return;}
- x.fillStyle='#2a2a26';x.fillRect(1,2,14,12);x.fillStyle='#e3d7b4';x.fillRect(2,3,12,10);x.fillStyle='#d2c49b';[[3,5],[7,4],[11,6],[5,9],[9,10],[12,11],[4,11]].forEach(function(q){x.fillRect(q[0],q[1],1,1);});
- var n=Math.round(Math.max(0,Math.min(1,v))*CY_DOT.length);if(v>0.01&&n<1)n=1;x.fillStyle='#2f6b4f';for(var i=0;i<n;i++){var d=CY_DOT[i],j=tk&&((i+tk)%3===0)?1:0;x.fillRect(d[0]-1+j,d[1],2,1);}}
+ cyBugs(x,v,col,tk);}
+/* Bacteria: up to CY_MAX little sausages with two dots for eyes, each on its own slow wander (two sines per axis, seeded by its number), bending as it goes, eyes on the end it swims toward.
+   16 px canvas shown at 32, drawn in whole pixels. t is seconds; 0 draws them still (paused, reduced motion). */
+var CY_MAX=3;
+function cyDark(c){var n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return 'rgb('+Math.round(r*0.72)+','+Math.round(g*0.72)+','+Math.round(b*0.72)+')';}
+function cyBugs(x,v,col,t){x.clearRect(0,0,16,16);var n=Math.ceil(Math.max(0,Math.min(1,v))*CY_MAX-1e-9);if(v>0.005&&n<1)n=1;var dk=cyDark(col),L=9,HOME=[[8,8],[5,3],[10,13]];if(n===2)HOME=[[6,4],[9,12]];if(n===1)HOME=[[8,8]];
+ for(var i=0;i<n;i++){var a=i*2.399+1,sp=0.45+((i*37)%7)/16,hm=HOME[i],px=hm[0]+2.4*Math.sin(t*sp*0.9+a)+Math.sin(t*sp*2.1+a*3),py=hm[1]+(n>1?1:3)*Math.cos(t*sp*0.7+a*1.7),
+   vx=Math.cos(t*sp*0.9+a)*0.9*2.4+Math.cos(t*sp*2.1+a*3)*2.1,dir=t?(vx>=0?1:-1):(i%2?-1:1),X=Math.round(Math.max(0,Math.min(16-L,px-L/2))),Y=Math.round(Math.max(2,Math.min(13,py))),bend=t?Math.sin(t*3.2*sp+a):0;
+  var wob=function(c){var d=(c-(L-1)/2)/((L-1)/2);return Math.round(bend*d*d*1.1);};
+  for(var c=0;c<L;c++){var end=c===0||c===L-1,yy=Y+wob(c);x.fillStyle=col;if(end)x.fillRect(X+c,yy-1,1,2);else{x.fillRect(X+c,yy-2,1,3);x.fillStyle=dk;x.fillRect(X+c,yy+1,1,1);}}
+  var e1=dir>0?L-2:1,e2=dir>0?L-4:3,blink=t&&((t*sp+a)%4.3)<0.18;x.fillStyle=blink?dk:'#1c1c18';[e1,e2].forEach(function(c){x.fillRect(X+c,Y+wob(c)-1,1,1);});}}
 function cycStrip(on,PP,pa,pb){var row=$('sc-cyc'),why=$('sc-why');if(!row)return;row.hidden=!on;if(!on){why.hidden=true;return;}
  if(!row.firstChild){row.innerHTML=CY.map(function(c,i){return (i?'<span class="cy-a" id="cya-'+i+'" aria-hidden="true">›</span>':'')+'<button type="button" class="cy-c" data-act="cyc" data-k="'+c[0]+'" aria-pressed="false"><canvas width="16" height="16"></canvas><span>'+c[1]+'</span><small id="cyv-'+c[0]+'"></small></button>';}).join('');}
  var val={nh:PP.nh,no2:PP.no2,no3:PP.no3,a:pa/100,b:pb/100},still=speed===0||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches),tk=still?0:1+Math.floor(Date.now()/500)%3;
- CY.forEach(function(c){var bt=row.querySelector('[data-k="'+c[0]+'"]'),eat=c[0]==='a'||c[0]==='b';cyDraw(bt.querySelector('canvas'),eat?'sponge':'drop',eat?val[c[0]]:val[c[0]]/c[2],c[3],eat&&val[c[0]]<1?tk:0);
+ CY.forEach(function(c){var bt=row.querySelector('[data-k="'+c[0]+'"]'),eat=c[0]==='a'||c[0]==='b';if(eat)bt.dataset.v=val[c[0]];else cyDraw(bt.querySelector('canvas'),'drop',val[c[0]]/c[2],c[3],0);
   setT('cyv-'+c[0],eat?Math.round(val[c[0]]*100)+'%':(c[0]==='no3'?Math.round(val.no3):val[c[0]].toFixed(1))+' ppm');bt.setAttribute('aria-pressed',String(CYSEL===c[0]));});
  [['cya-1',PP.nh>=0.05&&pa>0],['cya-2',PP.nh>=0.05&&pa>=5],['cya-3',PP.no2>=0.05&&pb>0],['cya-4',PP.no2>=0.05&&pb>=5]].forEach(function(a){var e=$(a[0]);if(e)e.classList.toggle('on',!!a[1]);});
- why.hidden=!CYSEL;if(CYSEL)setT('sc-why',CY_WHY[CYSEL]);}
+ why.hidden=!CYSEL;if(CYSEL)setT('sc-why',CY_WHY[CYSEL]);CYT.still=still;cyAnim();}
+/* the bacteria move on their own frame loop, about 15 a second, only while the strip is on screen and the page is showing; still when the game is paused or motion is reduced */
+var CYT={still:true,t:0,last:0,on:false};
+function cyFrame(now){var row=$('sc-cyc');if(!row||row.hidden||document.hidden||!row.checkVisibility()){CYT.on=false;return;}var r=row.getBoundingClientRect();
+ if(now-CYT.last>=66){if(!CYT.still)CYT.t+=Math.min(0.2,(now-CYT.last)/1000);CYT.last=now;if(r.bottom>0&&r.top<innerHeight)['a','b'].forEach(function(k){var bt=row.querySelector('[data-k="'+k+'"]');if(bt)cyBugs(bt.querySelector('canvas').getContext('2d'),+bt.dataset.v||0,k==='a'?CY[1][3]:CY[3][3],CYT.still?0:CYT.t+(k==='b'?40:0));});}
+ requestAnimationFrame(cyFrame);}
+function cyAnim(){if(CYT.on)return;CYT.on=true;CYT.last=0;requestAnimationFrame(cyFrame);}
 /* 11 Dec (quit risk 2, Puti: do it): after the Babies card, a player still at 1x gets one spotlight on 2x. Kits are 12 minutes away at 1x and 6 at 2x. Once, never at 2x or more, never while paused. */
 function speed2Cue(){var o=G.ob;if(o.sp2c||G.opt.all)return;if(!(G.stats.born>=3)||!G.progress.seen.hatch||G.progress.queue.length)return;if(maxSpeed(G)<2)return;if(speed>=2||maxSpeed(G)>2){o.sp2c=1;return;}
  if(speed!==1||SPOT||SPOTQ.length||busyUI()||afterOpen()||!introOK())return;var b2=document.querySelector('#speed [data-speed="2"]');if(!b2||b2.hidden)return;o.sp2c=1;

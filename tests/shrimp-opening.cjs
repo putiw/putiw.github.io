@@ -20,7 +20,7 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  const tapTill=async(sel,done)=>{for(let i=0;i<12;i++){await until(sel);await p.waitForTimeout(650);await quiet();await p.click(sel).catch(()=>{});await p.waitForTimeout(300);if(await p.evaluate(done))return true;}return false;};
  ok(await tapTill('#btn-kit',()=>!!G.ob.kit),'the test kit can be bought');ok(await tapTill('#btn-bottle',()=>!!G.ob.bottle),'the bottle can be bought');await p.waitForTimeout(400);await quiet();await p.waitForTimeout(300);
  let s=await p.evaluate(()=>{var r=$('sc-cyc'),c=r.getBoundingClientRect(),k=$('startcard').getBoundingClientRect();return {vis:r.checkVisibility(),n:r.querySelectorAll('button.cy-c').length,labels:[...r.querySelectorAll('button.cy-c>span')].map(x=>x.textContent).join(),inside:c.left>=k.left&&c.right<=k.right,why:$('sc-why').hidden,bars:$('sc-bars').checkVisibility(),tiles:['scp-nh','scp-no2','scp-no3'].filter(i=>$(i).checkVisibility()).length,dose:$('btn-ammonia').checkVisibility(),over:document.documentElement.scrollWidth>innerWidth};});
- ok(s.vis&&s.n===5&&s.labels==='Ammonia,Eaters,Nitrite,Eaters,Nitrate'&&s.inside&&s.why&&!s.over,'with the bottle: five things in a row, inside the card, no reason line until a tap',s);
+ ok(s.vis&&s.n===5&&s.labels==='Ammonia,Bacteria,Nitrite,Bacteria,Nitrate'&&s.inside&&s.why&&!s.over,'with the bottle: five things in a row, inside the card, no reason line until a tap',s);
  ok(!s.bars&&s.tiles===0&&s.dose,'the strip replaces the two bars and the three readings, Dose is there for the first dose',s);
  for(const k of ['nh','a','no2','b','no3']){await p.click('#sc-cyc [data-k="'+k+'"]');await p.waitForTimeout(150);}
  s=await p.evaluate(()=>({why:$('sc-why').checkVisibility(),t:$('sc-why').textContent,pressed:[...document.querySelectorAll('#sc-cyc [aria-pressed="true"]')].map(x=>x.dataset.k).join()}));
@@ -36,6 +36,12 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  // play on: Dose comes back when ammonia is near zero, the eaters fill
  let back=null;for(let i=0;i<60&&back===null;i++){await p.waitForTimeout(500);await quiet();if(await p.evaluate(()=>$('btn-ammonia').checkVisibility()&&ppm(G.tanks[0]).nh<0.25))back=await p.evaluate(()=>({day:Math.floor(G.day),a:$('cyv-a').textContent,arrow:$('cya-1').classList.contains('on')}));}
  if(!back)console.log('  state',await p.evaluate(()=>JSON.stringify({day:G.day,speed:speed,q:G.progress.queue,spot:!!SPOT,spotq:SPOTQ.length,hold:CARD_HOLD,nh:ppm(G.tanks[0]).nh,blocked:progressionBlocked(G)})));
+ { // 11 Dec (Puti: bacteria, sausage shapes with dots for eyes, moving): they are drawn, they have eyes, they move while time runs and hold still when paused
+  const snap=()=>p.evaluate(()=>{var c=document.querySelector('#sc-cyc [data-k="a"] canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,body=0,eyes=0,h=0;for(var i=0;i<d.length;i+=4){if(d[i]===0x6f&&d[i+1]===0xae&&d[i+2]===0x7c)body++;if(d[i]===0x1c&&d[i+1]===0x1c&&d[i+2]===0x18&&d[i+3]===255)eyes++;h=(h*31+d[i]+d[i+3]*7+i)%1000003;}return {w:c.width,body:body,eyes:eyes,h:h,speed:speed};});
+  await quiet();await p.evaluate(()=>setSpeed(4));await p.waitForTimeout(400);let a1=await snap();for(let i=0;i<8&&a1.eyes%2;i++){await p.waitForTimeout(120);a1=await snap();}/* an odd count is two overlapping or one mid-blink */await p.waitForTimeout(600);const a2=await snap();
+  await p.evaluate(()=>setSpeed(0));await p.waitForTimeout(500);const b1=await snap();await p.waitForTimeout(600);const b2=await snap();await p.evaluate(()=>setSpeed(4));
+  ok(a1.w===16&&a1.body>=8&&a1.eyes>=2&&a1.eyes%2===0,'the ammonia bacteria are drawn with two dots for eyes each',a1);
+  ok(a1.h!==a2.h&&b1.h===b2.h,'they move while time runs and hold still when paused',{run:[a1.h,a2.h],paused:[b1.h,b2.h]});}
  ok(back&&parseInt(back.a)>0,'Dose is back once ammonia is near zero, the ammonia eaters have grown',back);
  // ---- away: hidden for an hour at 4x, then closed for an hour ----
  s=await p.evaluate(()=>{var d0=G.day;Object.defineProperty(document,'hidden',{get:function(){return true;},configurable:true});document.dispatchEvent(new Event('visibilitychange'));HIDDEN_AT=Date.now()-3600e3;delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));return {d0:d0,d1:G.day,speed:speed};});
