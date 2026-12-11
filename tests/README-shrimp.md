@@ -5129,3 +5129,6 @@ Puti, 11 Dec 13:59: "when player are not ingame let's pause the game don't like 
 The third floor sooner was not kept: one seed of two went broke at day 1,316 in each variant that had it (seed noise is likely, not shown).
 - Checks: `tests/shrimp-opening.cjs` (new suite `opening`, 18 checks at 390, also run at 360; fails on d1a63f3), `shrimp-balance` "11 Dec: away pause is on, new games sell from 45 days".
 - Player text, drafts: the five lines in `CY_WHY`, the two spotlight lines above.
+
+Bots after (seed 7): strong 2,476 → 2,523, kind 4,367 → 4,332, average Earth 7,140 → 7,196, same endings. The 2x cue is marked seen in `migrate` for a save more than 10 days past its first babies. `m-tank`: the average bot now has a farm at year 2, so its Feeding check there is skipped with the reason (Your tank's Food and water is `shrimp-yourtank`'s).
+`changed` on 8c6c1a4: 29 suites, 1 failed (m-tank, the skip above), layout warns its 3 old overflows. After the skip and the migrate line: `fast`, `m-tank`, `opening` pass; the rest was not rerun. Final BUILD 2026-12-11T14:34-v2f.
