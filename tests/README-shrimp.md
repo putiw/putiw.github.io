@@ -5137,3 +5137,5 @@ Bots after (seed 7): strong 2,476 → 2,523, kind 4,367 → 4,332, average Earth
 
 - Puti: "instead of eaters I think we should say bacteria and make ti a cuter like random moving saussage shape with eyes as dots". The strip's two middle cells are labeled Bacteria and draw up to three sausages (one from the first percent, two from 34%, three from 67%) with two dots for eyes, each wandering, bending and blinking; green for the ammonia kind, blue for the nitrite kind. Still when paused or with reduced motion. Placeholder art (`cyBugs`). `opening`: 20 checks (drawn with eyes, moving while time runs, still when paused).
 - `m-tank`: the Feeding check no longer skips a save with a farm. It opens Your tank's Food and water card and its Food fold and taps the buttons there. 9 checks pass on the average bot's year 2 (farm built).
+
+`changed` on cb295cd against 29fc30a (everything since the morning push): 31 suites, 0 failed, layout warns its 3 old overflows.
