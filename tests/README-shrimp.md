@@ -5108,3 +5108,24 @@ changed vs d1a63f3: projtabs, tapall, m-kits, kitpack, tank1, yourtank, m-tank, 
 | m-cards | ok | 40 | PASS 40 cards moment checks |
 | bot-cards | ok | 0 |  |
 | m-v2 | ok | 108 | PASS 249 v2 moment checks |
+
+## 11 Dec, afternoon (shrimp-v2, BUILD 2026-12-11T14:15-v2f): away pause, the cycle strip, quit risks 1 to 3
+
+Puti, 11 Dec 13:59: "when player are not ingame let's pause the game don't like it progress", "do first 3 for now", "make opening scene much more interactive like a few cute icon showing the cycle and the reason behind like reduce the wait time can you take a try".
+
+- **Away pause.** `AWAY_RUN=false`: no catch-up on load or on coming back to the page (was up to 30 game days at the speed left), no hidden time for the company behind the land, Tank 1's real-time clock drops any gap over 5 s. Speed stays as left. Not changed: the land's own real-time things (traps), they are in the land source.
+- **The cycle strip** (risk 1 and her opening idea). Five tappable icons on the cycle card: Ammonia › Eaters › Nitrite › Eaters › Nitrate. Drops fill with the reading, sponges fill with bacteria, arrows turn green while a step works, a tap gives one line of why. Replaces the two eater bars and the three reading tiles. No Dose button while the card says Wait.
+- **The wait.** The first dose sets 4x; the spotlight now says "Bacteria take weeks to grow, so time runs at 4× while the tank is empty. Nothing can die in an empty tank." The cycle is still 27 game days (her rule, 3 to 5 weeks): 16 s at 4x, it was 65 s for a player who stayed at 1x. The player who tapped the gray Dose: first shrimp at 48 s of play, was 93 s or more (day 37, was day 56 with the bottle empty).
+- **Risk 2.** One spotlight on 2x after the Babies card, only for a player still at 1x: "Babies take two months to grow up. 2× is safe with shrimp in the tank."
+- **Risk 3.** A new game's Sell age is 45 (was 60), old saves keep theirs. Average bot, seeds 7 and 11:
+
+| build | third floor | first sale | kits open | first kit | Earth | ending |
+|---|---|---|---|---|---|---|
+| before | 81 / 81 | 119 / 133 | 301 / 308 | 308 / 314 | 7,140 / 6,944 | question_prof / network_life |
+| Sell age 45 (kept) | 81 / 81 | 105 / 133 | 287 / 287 | 294 / 293 | 7,196 / 7,028 | question_prof / network_life |
+| third floor 15 days after babies | 66 / broke day 1,316 | 119 / - | 301 / - | 308 / - | 7,168 / - | network_life / - |
+| both | broke day 1,316 / 66 | - / 133 | - / 287 | - / 294 | - / 7,140 | - / network_life |
+
+The third floor sooner was not kept: one seed of two went broke at day 1,316 in each variant that had it (seed noise is likely, not shown).
+- Checks: `tests/shrimp-opening.cjs` (new suite `opening`, 18 checks at 390, also run at 360; fails on d1a63f3), `shrimp-balance` "11 Dec: away pause is on, new games sell from 45 days".
+- Player text, drafts: the five lines in `CY_WHY`, the two spotlight lines above.

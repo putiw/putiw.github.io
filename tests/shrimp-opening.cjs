@@ -1,0 +1,59 @@
+// 11 Dec: the opening and the away pause, in the browser on a new game at 390.
+//  - the cycle strip (five things to tap, each with its reason), no Dose while the card says Wait, the first dose starts time at 4x
+//  - one spotlight on 2x after the Babies card for a player still at 1x
+//  - a new game sells from 45 days old
+//  - nothing moves while the page is hidden or closed (Puti: "when player are not ingame let's pause the game")
+// Fails on 29fc30a (no strip, Dose shown during Wait, 30 days pass while away).   node tests/shrimp-opening.cjs
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const ROOT=path.dirname(process.env.SHRIMP_GAME_PATH||path.join(__dirname,'../shrimp/index.html')),PAGE=path.basename(process.env.SHRIMP_GAME_PATH||'index.html');
+const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.mp3':'audio/mpeg'};
+function serve(){return new Promise(r=>{const s=http.createServer((q,a)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){a.writeHead(404);a.end();return;}a.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(a);});s.listen(0,()=>r(s));});}
+let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;console.log('FAIL '+m+(d!==undefined?': '+JSON.stringify(d):''));}}
+(async()=>{const srv=await serve(),url='http://127.0.0.1:'+srv.address().port+'/'+PAGE;const b=await chromium.launch();const p=await b.newPage({viewport:{width:+(process.env.OPEN_W||390),height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.setDefaultTimeout(4000);
+ await p.addInitScript(()=>{try{if(!sessionStorage.getItem('o'))localStorage.clear();sessionStorage.setItem('o','1');localStorage.setItem('shrimp-music','0');}catch(e){}});
+ await p.goto(url);await p.waitForFunction(()=>window.G&&typeof render==='function');
+ const quiet=()=>p.evaluate(()=>{if(typeof SPOT!=='undefined'&&SPOT){SPOT.ready=1;spotClose();}});
+ await p.click('#milestone-card [data-act="milestone-next"]');await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>G.tanks[0].set.sellAge===45),'a new game sells from 45 days old');
+ ok(await p.evaluate(()=>$('sc-cyc').hidden),'no cycle strip before the bottle');
+ const until=async sel=>{for(let i=0;i<40;i++){await quiet();const c=await p.$('#milestone-card [data-act="milestone-next"]:not([disabled])');if(c&&await c.isVisible())await c.click().catch(()=>{});if(await p.evaluate(q=>{var e=document.querySelector(q);return !!e&&e.checkVisibility();},sel))return;await p.waitForTimeout(400);}};
+ const tapTill=async(sel,done)=>{for(let i=0;i<12;i++){await until(sel);await p.waitForTimeout(650);await quiet();await p.click(sel).catch(()=>{});await p.waitForTimeout(300);if(await p.evaluate(done))return true;}return false;};
+ ok(await tapTill('#btn-kit',()=>!!G.ob.kit),'the test kit can be bought');ok(await tapTill('#btn-bottle',()=>!!G.ob.bottle),'the bottle can be bought');await p.waitForTimeout(400);await quiet();await p.waitForTimeout(300);
+ let s=await p.evaluate(()=>{var r=$('sc-cyc'),c=r.getBoundingClientRect(),k=$('startcard').getBoundingClientRect();return {vis:r.checkVisibility(),n:r.querySelectorAll('button.cy-c').length,labels:[...r.querySelectorAll('button.cy-c>span')].map(x=>x.textContent).join(),inside:c.left>=k.left&&c.right<=k.right,why:$('sc-why').hidden,bars:$('sc-bars').checkVisibility(),tiles:['scp-nh','scp-no2','scp-no3'].filter(i=>$(i).checkVisibility()).length,dose:$('btn-ammonia').checkVisibility(),over:document.documentElement.scrollWidth>innerWidth};});
+ ok(s.vis&&s.n===5&&s.labels==='Ammonia,Eaters,Nitrite,Eaters,Nitrate'&&s.inside&&s.why&&!s.over,'with the bottle: five things in a row, inside the card, no reason line until a tap',s);
+ ok(!s.bars&&s.tiles===0&&s.dose,'the strip replaces the two bars and the three readings, Dose is there for the first dose',s);
+ for(const k of ['nh','a','no2','b','no3']){await p.click('#sc-cyc [data-k="'+k+'"]');await p.waitForTimeout(150);}
+ s=await p.evaluate(()=>({why:$('sc-why').checkVisibility(),t:$('sc-why').textContent,pressed:[...document.querySelectorAll('#sc-cyc [aria-pressed="true"]')].map(x=>x.dataset.k).join()}));
+ ok(s.why&&/water change/.test(s.t)&&s.pressed==='no3','a tap shows that step’s reason, one at a time',s);
+ await p.click('#sc-cyc [data-k="no3"]');await p.waitForTimeout(150);ok(await p.evaluate(()=>$('sc-why').hidden),'a second tap puts the reason away');
+ const sp0=await p.evaluate(()=>speed);await p.click('#btn-ammonia');for(let i=0;i<12;i++){await p.waitForTimeout(300);if(await p.evaluate(()=>!$('spot').hidden&&SPOT&&SPOT.ready))break;}
+ s=await p.evaluate(()=>({spot:!$('spot').hidden?$('spot-text').textContent:'',prev:SPOT&&SPOT.prev}));await quiet();await p.waitForTimeout(400);
+ const sp1=await p.evaluate(()=>speed);
+ ok(sp0<4&&sp1===4&&/time runs at 4×/.test(s.spot),'the first dose starts time at 4x and the spotlight says so (was '+sp0+'x)',{sp0,sp1,s});
+ s=await p.evaluate(()=>({nh:ppm(G.tanks[0]).nh,dose:$('btn-ammonia').checkVisibility(),txt:$('sc-text').textContent,drop:(()=>{var c=document.querySelector('#sc-cyc [data-k="nh"] canvas').getContext('2d').getImageData(0,0,16,16).data,n=0;for(var i=0;i<c.length;i+=4)if(c[i]===0xc9&&c[i+1]===0xa2&&c[i+2]===0x27)n++;return n;})(),v:$('cyv-nh').textContent}));
+ ok(s.nh>=0.25&&!s.dose&&/^Wait/.test(s.txt),'ammonia in the water: the card says Wait and there is no Dose button',s);
+ ok(s.drop>0&&/ppm/.test(s.v),'the ammonia drop has ammonia in it and its reading under it',s);
+ // play on: Dose comes back when ammonia is near zero, the eaters fill
+ let back=null;for(let i=0;i<60&&back===null;i++){await p.waitForTimeout(500);await quiet();if(await p.evaluate(()=>$('btn-ammonia').checkVisibility()&&ppm(G.tanks[0]).nh<0.25))back=await p.evaluate(()=>({day:Math.floor(G.day),a:$('cyv-a').textContent,arrow:$('cya-1').classList.contains('on')}));}
+ if(!back)console.log('  state',await p.evaluate(()=>JSON.stringify({day:G.day,speed:speed,q:G.progress.queue,spot:!!SPOT,spotq:SPOTQ.length,hold:CARD_HOLD,nh:ppm(G.tanks[0]).nh,blocked:progressionBlocked(G)})));
+ ok(back&&parseInt(back.a)>0,'Dose is back once ammonia is near zero, the ammonia eaters have grown',back);
+ // ---- away: hidden for an hour at 4x, then closed for an hour ----
+ s=await p.evaluate(()=>{var d0=G.day;Object.defineProperty(document,'hidden',{get:function(){return true;},configurable:true});document.dispatchEvent(new Event('visibilitychange'));HIDDEN_AT=Date.now()-3600e3;delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));return {d0:d0,d1:G.day,speed:speed};});
+ ok(s.d1===s.d0&&s.speed===4,'an hour hidden at 4x: the same day when you come back, still at 4x',s);
+ await p.evaluate(()=>{G.savedAt=Date.now()-3600e3;G.savedSpeed=4;G.savedLand=0;G._d=G.day;localStorage.setItem(saveKey,JSON.stringify(G));window.save=function(){};});
+ await p.reload();await p.waitForFunction(()=>window.G&&typeof render==='function');await p.waitForTimeout(300);
+ s=await p.evaluate(()=>({d:G.day,was:G._d,toast:$('toast').textContent,log:(G.log||[]).some(l=>/While you were away/.test(l.t||l))}));
+ ok(Math.abs(s.d-s.was)<1.01&&!/While you were away/.test(s.toast)&&!s.log,'an hour closed at 4x: the game opens on the day it was closed',s);
+ // Tank 1's own clock waits too
+ s=await p.evaluate(()=>{var g=migrate(newGame());g.me=g.me||{};var keep=tankClock;window.tankClock=function(){return true;};g.tday=10;g.tstep=40;g.tAt=Date.now()-3600e3;try{ownClock(g,Date.now());}catch(e){return {err:String(e)};}finally{window.tankClock=keep;}return {tday:g.tday};});
+ ok(s.tday===10,'Tank 1 on its own clock: an hour away adds no tank days',s);
+ // ---- 2x after the babies, once, only at 1x ----
+ await p.evaluate(()=>{var k=document.getElementById('after-ok');if(k&&k.checkVisibility())k.click();});await p.waitForTimeout(300);/* the Where you were sheet from the reload */
+ await p.waitForTimeout(700);s=await p.evaluate(()=>{var k=document.getElementById('after-ok');if(k&&k.checkVisibility())k.click();document.getElementById('after').hidden=true;window.save=function(){};G=migrate(newGame());G.ob.kit=G.ob.bottle=G.ob.sp4c=1;G.progress.queue=[];G.progress.seen.hatch=true;G.stats.born=5;G.tanks[0].had=1;G.tanks[0].pop=[{n:10,age:80,sex:'f',b:1}];G.progress.lastAck=null;setSpeed(1);SPOT=null;SPOTQ.length=0;render();speed2Cue();return {max:maxSpeed(G),q:SPOTQ.length,c:!!G.ob.sp2c,speed:speed,busy:busyUI(),after:afterOpen(),intro:introOK(),queue:G.progress.queue,born:G.stats.born};});
+ await p.waitForTimeout(500);const t2=await p.evaluate(()=>!$('spot').hidden?$('spot-text').textContent:'');await quiet();
+ ok(s.max===2&&s.c&&/2× is safe/.test(t2),'babies seen, still at 1x: one spotlight on 2x',{s,t2});
+ s=await p.evaluate(()=>{SPOTQ.length=0;speed2Cue();var a=SPOTQ.length;delete G.ob.sp2c;setSpeed(2);speed2Cue();return {again:a,at2:SPOTQ.length,c:!!G.ob.sp2c};});
+ ok(s.again===0&&s.at2===0&&s.c,'never twice, and never for a player already at 2x',s);
+ ok(!errs.length,'no page errors',errs);
+ await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});

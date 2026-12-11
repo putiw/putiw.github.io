@@ -1500,4 +1500,7 @@ var o2=brokeOpts(k).map(function(o){return o[2];});if(o2.indexOf('sell')>=0||o2.
 `);
 if(!html.includes("$('btn-bottle2').hidden=!(o.bottle&&o.doses<=0&&(!cyc||!$('btn-maintain').hidden))"))throw Error('11 Dec B: Buy another bottle must hide once the tank is cycled, until the maintenance dose shows');
 console.log('PASS 11 Dec B: no Buy another bottle on a cycled tank until the maintenance dose needs it');
+if(!html.includes('var AWAY_RUN=false;')||!html.includes('if(!AWAY_RUN)return null;var r=awayRun(G,sec,spd);')||!html.includes('(!AWAY_RUN&&now-G.tAt>AWAY_GAP)'))throw Error('11 Dec (Puti): nothing moves while the player is not in the game, the company and Tank 1 both wait');
+if(!html.includes('autoSell:false,sellAge:45,'))throw Error('11 Dec: a new game sells from 45 days old');
+console.log('PASS 11 Dec: away pause is on, new games sell from 45 days');
 console.log(count+' focused balance and migration checks passed');
