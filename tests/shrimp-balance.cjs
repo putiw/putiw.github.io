@@ -236,7 +236,7 @@ if(!g.includes("key:'feed1',tab:'tank'")||!g.includes("key:'sell',tab:'tank'"))t
 console.log('PASS guide points at one next step and keeps bottleneck advice behind the consultancy');}
 check('untreated illness spreads, fades colour and wipes the tank; moving and buying spread it',`
 var f1=newGame(),t1=f1.tanks[0];buyPackFree(t1,2,60);t1.had=1;startIll(f1,t1,'bact');for(var d=0;d<90&&t1.ill;d++)illDay(f1,t1,0);if(t1.crashed||totalN(t1)<1||t1.ill)throw Error('The first illness passes without wiping the tank');
-var g=newGame(),t=g.tanks[0];g.emp.healed=1;g.stats.sold=5;buyPackFree(t,2,60);t.had=1;var g0=adultGrade=t.pop[0].g;startIll(g,t,'bact');var f0=t.ill.frac;
+var g=newGame(),t=g.tanks[0];g.emp.healed=1;g.stats.sold=5;g.emp.kitsOpened=1;buyPackFree(t,2,60);t.had=1;var g0=adultGrade=t.pop[0].g;startIll(g,t,'bact');var f0=t.ill.frac;
 for(var d=0;d<20;d++)illDay(g,t,0);if(!(t.ill.frac>f0*3))throw Error('Illness should spread when untreated');if(!(t.pop[0].g<g0))throw Error('Sick shrimp should lose colour');
 var n20=totalN(t);for(d=0;d<80&&t.ill;d++)illDay(g,t,0);if(t.ill||totalN(t)>=1||!t.crashed)throw Error('An untreated outbreak should crash the whole tank');
 var a=g.tanks[0];buyPackFree(a,2,40);var b=newTank(1);g.tanks.push(b);startIll(g,a,'scut');a.ill.frac=0.4;moveShrimp(g,a,b,5);if(!b.ill)throw Error('Moving sick shrimp should spread it');
@@ -280,6 +280,17 @@ for(var d=0;d<5;d++)tankRoll(g,T,1);if(T.chem.bacA<Math.min(capA(T),bacTarget(T)
 check('police year: loose farm shrimp sell by hand, inside weekly buyers (Pass 189)',`
 var g=readyGame();g.emp.farms.hatch=1;g.emp.rawShrimp=500;g.emp.nosale=g.day+100;if(!banSale(g))throw Error('ban sale on');var d=demandLeft(g),r=sellAll(g,true);if(r.count<1||r.count>d)throw Error('within buyers '+r.count+' '+d);
 var m=g.money;sellAll(g,false);var q=banSell(g,false,demandLeft(g));if(g.emp.rawShrimp>=500)throw Error('raw shrimp sold');g.emp.nosale=g.day-1;if(banSale(g))throw Error('ends with the ban');
+`);
+check('12 Dec item 12 (Puti): a crash before kits leaves the bought breeders still alive, the card says how many; after kits it takes everything',`
+var g=newGame(),t=g.tanks[0];g.emp.healed=1;g.stats.sold=5;buyPackFree(t,2,10);t.had=1;t.pop.push({age:60,n:300,g:50},{age:5,n:200,g:50});t.clutches=[{n:20,d:3}];if(kitsOpen(g))throw Error('setup');
+startIll(g,t,'bact');var d0=g.stats.died,N0=totalN(t);for(var d=0;d<120&&t.ill;d++)illDay(g,t,0);var n=totalN(t);
+if(!t.crashed||t.ill||n<1||t.pop.some(function(k){return !k.b;})||t.clutches.length)throw Error('only bought shrimp are left: '+n+' '+JSON.stringify(t.pop));
+var c=g.lastCrash;if(!c||c.kept!==Math.round(n)||!(c.n>100))throw Error('the crash keeps its numbers '+JSON.stringify(c));
+var body=MILESTONES.crash.bodyFn(g);if(body.indexOf(c.n+' shrimp died, the '+c.kept+' you bought made it.')<0||/Buy new shrimp/.test(body))throw Error('card '+body);
+if(Math.abs(g.stats.died-d0-(N0-n))>0.01)throw Error('deaths counted once '+(g.stats.died-d0)+' '+n);
+var h=newGame(),u=h.tanks[0];h.emp.healed=1;h.emp.kitsOpened=1;buyPackFree(u,2,10);u.had=1;u.pop.push({age:60,n:300,g:50});startIll(h,u,'bact');for(d=0;d<120&&u.ill;d++)illDay(h,u,0);
+if(!u.crashed||totalN(u)>=1||h.lastCrash.kept||!/All \\d+ shrimp died/.test(MILESTONES.crash.bodyFn(h)))throw Error('after kits a crash takes everything '+totalN(u));
+var k=newGame(),v=k.tanks[0];k.emp.healed=1;v.had=1;v.pop=[{age:60,n:300,g:50}];startIll(k,v,'bact');for(d=0;d<120&&v.ill;d++)illDay(k,v,0);if(!v.crashed||totalN(v)>=1||k.lastCrash.kept)throw Error('no bought shrimp left: all die');
 `);
 check('10 Dec A2 (Puti): kits open at 200 home-bred sold, no second tank, no tank 2 baby and no room rule (was Pass 190, 60 L)',`
 var g=readyGame();g.stats.sold=KIT_UNLOCK;var t=g.tanks[0];t.had=1;t.pop=[{age:100,n:20,g:60}];if(g.tanks.length!==1||t.vol!==20||g.stats.t2Born)throw Error('setup');if(!kitsOpen(g))throw Error('One stocked 20 L tank and 200 sold opens kits');
