@@ -78,6 +78,20 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  // ---- 12 Dec: the treats line is in Feeding's ?, where treats are bought, not in Equipment's ----
  s=await p.evaluate(()=>({eq:String(HELP.equipcard),fd:String(HELP.feedcard)}));
  ok(!/Spinach|bee pollen/i.test(s.eq)&&/Spinach fills them up/.test(s.fd),'the Equipment ? no longer explains treats, the Feeding ? does');
+ // ---- 12 Dec fixes (claude/shrimp-opening-fixes-12dec.md) ----
+ // a new game with a cycled tank, on Trade, nothing bought yet
+ const stockable=()=>p.evaluate(()=>{window.save=function(){};SPOT=null;SPOTQ.length=0;$('spot').hidden=true;$('helpsheet').hidden=true;G=migrate(newGame());G.ob.kit=G.ob.bottle=G.ob.sp4c=1;G.progress.queue=[];G.progress.seen.cycled=true;G.tanks[0].cycledAt=1;window.safeToStock=function(){return true;};G.progress.lastAck=null;$('milestone-card').hidden=true;setSpeed(0);render();selectTab('market');render();return {tab:activeTab,rows:document.querySelectorAll('#shopshrimp [data-act="buy"]').length};});
+ // 1. the first purchase stays on Trade, the Tank tab glows once at 10 shrimp
+ s=await stockable();await p.waitForTimeout(800);await quiet();await p.click('#shopshrimp [data-act="buy"]');await p.waitForTimeout(300);await quiet();
+ let s1=await p.evaluate(()=>({tab:activeTab,n:Math.round(totalN(G.tanks[0])),see:$('tab-tank').classList.contains('see'),flag:!!G.ob.tankSee,speed:speed,toast:$('toast').textContent}));
+ ok(s.tab==='market'&&s.rows>=2&&s1.tab==='market'&&s1.n===5&&!s1.see&&!s1.flag,'the first purchase stays on Trade, 5 shrimp is no glow on the Tank tab',{s,s1});
+ ok(/Time is running at 1×/.test(s1.toast)&&s1.speed===1,'the first purchase still starts time at 1x and says so, from Trade',s1);
+ await p.waitForTimeout(800);await quiet();await p.click('#shopshrimp [data-act="buy"]');await p.waitForTimeout(300);await quiet();
+ s1=await p.evaluate(()=>({tab:activeTab,n:Math.round(totalN(G.tanks[0])),see:$('tab-tank').classList.contains('see'),flag:!!G.ob.tankSee}));
+ await p.click('#tab-tank');await p.waitForTimeout(200);await quiet();
+ let s2=await p.evaluate(()=>{var a={tab:activeTab,see:$('tab-tank').classList.contains('see')};selectTab('market');render();a.back=$('tab-tank').classList.contains('see');var g=migrate(newGame());g.tanks[0].had=1;a.old=!!migrate(g).ob.tankSee;a.fresh=!!migrate(newGame()).ob.tankSee;return a;});
+ ok(s1.tab==='market'&&s1.n===10&&s1.see&&s1.flag&&s2.tab==='tank'&&!s2.see&&!s2.back,'at 10 shrimp the Tank tab glows, opening Tank ends it and it does not come back',{s1,s2});
+ ok(s2.old&&!s2.fresh,'a save that already had shrimp never gets the Tank tab glow',s2);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
