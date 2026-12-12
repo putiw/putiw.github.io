@@ -13,7 +13,7 @@
 //               buys the first Gear row it can afford with AED 30 over, taps the packing table when it can,
 //               taps Check shrimp after the toast that some look off or when the red !! is about sickness. A health check it
 //               opens is assumed found and cured (the minigame is not played by hand here).
-//   NP_PACK best: the slow player buys the dearest pack that leaves AED 60 (default: the first row, the one the game rings).
+//   NP_GEAR 0: the slow player never buys in Gear (a hand feeder). NP_PACK best: the slow player buys the dearest pack that leaves AED 60 (default: the first row, the one the game rings).
 //   NP_END kit (default: the first kit sold) | kits (the kits card), NP_RATE page clock against the wall clock (default 3),
 //   NP_OUT folder, NP_MAX_S play seconds (default 900 perfect, 1500 careless, 2700 slow), NP_W width (390), NP_SEED.
 // Out: timeline.md (every card, spotlight, note, unlock, new tab and first-time button, play seconds and the gap since the last
@@ -68,7 +68,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
   var l=lab(x),canvas=x.id==='tankview'||x.id==='hc-canvas';
   o.taps.push({l:l,id:x.id||'',act:x.getAttribute('data-act')||'',x:Math.round(cx),y:Math.round(cy),w:Math.round(r.width),h:Math.round(r.height),glow:glows(x),canvas:canvas,
    speed:!!x.closest('#speed'),tabk:x.getAttribute('data-tab')||'',q:x.classList.contains('qhelp')||l==='?'||/^(tb-q|tb-help)$/.test(x.id),mute:x.id==='tb-mute',me:x.id==='tb-me',
-   shut:x.classList.contains('hd')&&x.parentElement.classList.contains('shut'),primary:x.classList.contains('primary'),inCard:!!x.closest('#milestone-card'),inPanel:!!(pn&&pn.contains(x)),inHd:hd.contains(x),card:(x.closest('.card')||{}).id||'',
+   shut:x.classList.contains('hd')&&(x.parentElement.classList.contains('shut')||x.parentElement.classList.contains('queued'))||x.tagName==='SUMMARY'&&!!x.parentElement&&x.parentElement.classList.contains('card')&&!x.parentElement.open,primary:x.classList.contains('primary'),inCard:!!x.closest('#milestone-card'),inPanel:!!(pn&&pn.contains(x)),inHd:hd.contains(x),card:(x.closest('.card')||{}).id||'',
    sheet:(x.closest('.sheet,#helpsheet,#after,#tsheet,#hcheck,#settings')||{}).id||''});});
  return o;}
 (async()=>{
@@ -102,6 +102,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
   play+=(now-lastWall)/1000*RATE;lastWall=now;
   let fresh=false;
   if(s.card&&!seen.card[s.card]){seen.card[s.card]=1;await add('card',s.card+' "'+s.cardT+'"',s);fresh=true;word('card '+s.card,s.cardTxt,s);beat('card '+s.card,s);}
+  if(s.card&&s.help&&!seen.card['under help '+s.card]){seen.card['under help '+s.card]=1;lose('card under an open ?',s,s.card);}
   if(s.spotOverHelp&&!seen.spot['over help '+s.spot]){seen.spot['over help '+s.spot]=1;lose('spotlight over an open ?',s,s.spot.slice(0,60));}
   if(s.spot&&!seen.spot[s.spot]){seen.spot[s.spot]=1;await add('spotlight',s.spot,s);fresh=true;word('spotlight',s.spot,s);}
   if(s.note&&!seen.note[s.note]){seen.note[s.note]=1;await add('note',s.note,s);fresh=true;word('note',s.note,s);}
@@ -149,7 +150,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
   const firstCardBtn=()=>s.taps.find(c=>c.inCard&&(c.act==='story-choice'||c.act==='milestone-next'))||s.taps.find(c=>c.inCard&&!c.q);
   if(WHO==='careless'){
    let c=null;
-   if(s.card)c=firstCardBtn();
+   if(s.card)c=firstCardBtn()||s.taps.find(c=>c.sheet==='helpsheet'&&/close/i.test(c.l));
    else if(s.spot)c=s.spotOverHelp?s.spotXY:{x:W/2,y:420};
    else if(s.after)c=byId(s,'after-ok')||{x:W/2,y:420};
    else{const ok=s.taps.filter(c=>!c.q&&!c.mute&&!c.me&&(c.sheet!=='settings'||/^close$/i.test(c.l))&&!/start over|new game|reset/i.test(c.l)&&(!c.speed||c.glow));
@@ -161,7 +162,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
    wait(1,3);continue;}
   // slow
   {let c=null,txt='';
-   if(s.card){c=firstCardBtn();txt=s.cardTxt;if(!seen.card['read '+s.card]){seen.card['read '+s.card]=1;wait(5,10,txt);continue;}}
+   if(s.card){c=firstCardBtn()||s.taps.find(c=>c.sheet==='helpsheet'&&/close/i.test(c.l));txt=s.cardTxt;if(!seen.card['read '+s.card]){seen.card['read '+s.card]=1;wait(5,10,txt);continue;}}
    else if(s.spot){if(!seen.spot['read '+s.spot]){seen.spot['read '+s.spot]=1;wait(5,10,s.spot);continue;}c=s.spotOverHelp?s.spotXY:{x:W/2,y:420};}
    else if(s.after){if(!seen.note['read '+s.after]){seen.note['read '+s.after]=1;wait(5,10,s.after);continue;}c=byId(s,'after-ok')||{x:W/2,y:420};}
    else if(s.help){if(!seen.help['read '+s.help]){seen.help['read '+s.help]=1;wait(5,10,s.help);continue;}c=s.taps.find(c=>c.sheet==='helpsheet'&&/close|got it|ok/i.test(c.l))||{x:W/2,y:820};}
@@ -169,7 +170,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
    else if(s.hc||s.lock){await p.evaluate(()=>{try{if(window.HC&&!HC.qc&&!HC.cull){var T=G.tanks[HC.i];if(T&&T.ill){var il=illById(T.ill.type||T.ill.id);treatIll(G,HC.i,il&&il.cure||'water',1,il&&il.cure==='salt'?{ok:true,loss:0}:undefined);}HC.result='cured';}closeHealth();if(typeof tvUnlock==='function'&&window.TVLOCK)tvUnlock();render();}catch(e){}});const d=byAct(s,'tv-done')||byAct(s,'hc-close');if(d)await tap(d);wait(5,10);continue;}
    else if(s.speed!==1&&play-lastSpeedTap>4){c=s.taps.find(c=>c.speed&&/^1×/.test(c.l));lastSpeedTap=play;}
    if(/look off|check them|still sick/i.test(s.toast)||/c-sick/.test(s.alert))sickCue=play;/* it read the toast, or the red !! is about sickness */
-   if(!c&&sickCue>lastCheck&&s.n>0){if(s.tab!=='tank')c=s.taps.find(c=>c.tabk==='tank');else{c=s.taps.find(c=>/^Check shrimp/.test(c.l));if(c)lastCheck=play;else{await p.evaluate(()=>window.scrollTo(0,0));wait(1,2);continue;}}}
+   if(!c&&sickCue>lastCheck&&play-lastCheck>20&&s.n>0){/* at most one check every 20 s, so Water and Feed get their turn */if(s.tab!=='tank')c=s.taps.find(c=>c.tabk==='tank');else{c=s.taps.find(c=>/^Check shrimp/.test(c.l));if(c)lastCheck=play;else{await p.evaluate(()=>window.scrollTo(0,0));wait(1,2);continue;}}}
    const gk=c=>c.l.replace(/[\d.,]+/g,'#');
    if(!c){/* a glow: the one ignored longest; one answered under 8 s ago lets the other rules have a turn */const gl=s.taps.filter(c=>c.glow&&!c.canvas&&!c.q&&!c.speed&&!(process.env.NP_PACK==='best'&&c.act==='buy')&&play-(glowAt[gk(c)]||-99)>8).sort((a,b)=>(glowAt[gk(a)]||-99)-(glowAt[gk(b)]||-99));if(gl.length){c=gl[0];glowAt[gk(c)]=play;}}
    if(!c&&s.glow.length&&!s.taps.some(c=>c.glow&&!c.canvas)&&play-lastScroll>6){/* something glows off screen: scroll to it, like the eye would */lastScroll=play;
@@ -178,7 +179,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
    if(!c){const q=s.taps.find(c=>c.q&&c.inPanel&&c.card&&!readHelp[c.card]);if(q){readHelp[q.card]=1;c=q;}}
    if(!c){const sell=s.taps.find(c=>c.act==='sellall'&&c.inHd);if(sell&&/\d/.test(sell.l)&&!/back in|ready in/i.test(sell.l))c=sell;}
    if(!c&&s.n===0&&s.cycled){if(s.tab!=='market')c=s.taps.find(c=>c.tabk==='market');else{const packs=s.taps.filter(c=>c.act==='buy'&&s.cash>=+((c.l.match(/AED (\d+)/)||[])[1]||1e9)+(process.env.NP_PACK==='best'?60:0));c=process.env.NP_PACK==='best'?packs[packs.length-1]:packs[0];}}
-   if(!c&&s.n>0&&s.tabs.some(t=>/Gear/.test(t))){/* the first Gear row it can afford with AED 30 over */
+   if(!c&&s.n>0&&process.env.NP_GEAR!=='0'&&s.tabs.some(t=>/Gear/.test(t))){/* the first Gear row it can afford with AED 30 over */
     if(s.tab==='up'){const row=s.taps.find(c=>c.inPanel&&/^AED [\d,]+$/.test(c.l)&&s.cash>=+c.l.replace(/[^\d]/g,'')+30),fold=s.taps.find(c=>c.inPanel&&c.shut&&!gearOpen[c.card]);
      if(row)c=row;else if(fold){gearOpen[fold.card]=1;c=fold;}else{c=s.taps.find(c=>c.tabk==='tank');plan=play;}}
     else if(plan==null||play-plan>45){plan=play;const price=await p.evaluate(()=>{var bs=Array.from(document.querySelectorAll('#p-up button')).map(function(x){return x.textContent.trim();}).filter(function(t){return /^AED [\d,]+$/.test(t);}).map(function(t){return +t.replace(/[^\d]/g,'');});return bs.length?Math.min.apply(null,bs):0;});
