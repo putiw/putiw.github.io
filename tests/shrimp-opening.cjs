@@ -90,6 +90,7 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  s=await stockable();await p.waitForTimeout(800);await quiet();await p.click('#shopshrimp [data-act="buy"]');await p.waitForTimeout(300);await quiet();
  let s1=await p.evaluate(()=>({tab:activeTab,n:Math.round(totalN(G.tanks[0])),see:$('tab-tank').classList.contains('see'),flag:!!G.ob.tankSee,speed:speed,toast:$('toast').textContent}));
  ok(s.tab==='market'&&s.rows>=2&&s1.tab==='market'&&s1.n===5&&!s1.see&&!s1.flag,'the first purchase stays on Trade, 5 shrimp is no glow on the Tank tab',{s,s1});
+ ok(await p.evaluate(()=>{render();return !!G.ob.up&&!$('tab-up').hidden;}),'Gear opens with the first shrimp');
  ok(/Time is running at 1×/.test(s1.toast)&&s1.speed===1,'the first purchase still starts time at 1x and says so, from Trade',s1);
  await p.waitForTimeout(800);await quiet();await p.click('#shopshrimp [data-act="buy"]');await p.waitForTimeout(300);await quiet();
  s1=await p.evaluate(()=>({tab:activeTab,n:Math.round(totalN(G.tanks[0])),see:$('tab-tank').classList.contains('see'),flag:!!G.ob.tankSee}));
