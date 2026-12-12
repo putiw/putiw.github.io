@@ -2349,7 +2349,7 @@ var MILESTONES={
 function milestoneConditions(G){var t=G.tanks[0],p=ppm(t);return Object.assign({
   cycle:t.cycledAt!=null&&p.nh<0.05&&p.no2<0.05&&p.no3<=20&&t.chem.kh>=2,
   market:mktOpen(G)&&!hardOpen(G)&&!G.emp.won&&!G.emp.ended&&!G.left&&!G.voyage,
-  hatch:G.stats.born>=3,sale:G.stats.sold>(G.stats.jarSold||0),landtime:landOpen(G)&&!G.left&&!G.voyage,jar:!!G.stats.bornDay&&G.day>=G.stats.bornDay+30&&!(G.kits.sold>0)&&jarSpare(G)>=JAR_N,kits:kitsOpen(G),kit:G.kits.sold>0,
+  hatch:G.stats.born>=3,sale:G.stats.sold>(G.stats.jarSold||0),landtime:landOpen(G)&&!G.left&&!G.voyage,jar:!!G.stats.bornDay&&G.day>=G.stats.bornDay+30&&!(G.kits.sold>0)&&jarSpare(G)>=JAR_N,nb_desk:nbOn(G,0),nb_bowl:nbOn(G,1),kits:kitsOpen(G),kit:G.kits.sold>0,
   farm:Object.keys(G.emp.farms).some(function(k){return G.emp.farms[k]>0;}),
   ministry:pd(G,'ministry'),million:G.humans>=1e6,tenyears:G.day>=DREAM_DAYS&&!G.emp.won,win:!!G.emp.won,
   tanks2:false,health:G.tanks.some(function(x){return !!x.ill;}),tools:(G.emp.handPacked||0)>=3&&!stationDone(G),qc:G.kits.sold>=QC_FROM,station:stationDone(G)&&(G.emp.handPacked||0)>0,
@@ -3607,9 +3607,16 @@ function jarCands(G){var T=G.tanks[0];if(!T)return [];var pr=breederProtection(T
 function jarSpare(G){return Math.floor(jarCands(G).reduce(function(t,x){return t+x.n;},0)+1e-9);}
 /* v2 M1: the count in the header. You, the third floor, Mira's jar, then everyone with a kit. G.humans is left alone (kitDemand reads it). */
 /* 10 Dec A1 (Puti: day 280, a lot sold, still 3 people): a home per LOOSE_HOME home-bred shrimp sold loose through Trade (not culls, not the jar's 5). Display only, G.humans is untouched. */var LOOSE_HOME=10;function looseHomes(G){return Math.floor(((G.stats&&G.stats.loose)||0)/LOOSE_HOME);}
-function homesShown(G){return Math.floor(G.humans||0)+looseHomes(G)+1+(G.stats&&G.stats.jarSold?1:0)+(G.story&&G.story.choices&&G.story.choices.ev_mira===0?1:0);}
+function homesShown(G){return Math.floor(G.humans||0)+looseHomes(G)+1+(G.stats&&G.stats.jarSold?1:0)+((G.stats&&G.stats.nb)||0)+(G.story&&G.story.choices&&G.story.choices.ev_mira===0?1:0);}
 function jarSell(G){var T=G.tanks[0],c=jarCands(G),left=JAR_N;if(jarSpare(G)<JAR_N)return false;c.forEach(function(x){if(left<=0)return;var n=Math.min(left,x.n);x.k.n-=n;left-=n;});T.pop=T.pop.filter(function(k){return k.n>=0.01;});earn(G,JAR_N*JAR_AED,'shrimp');G.stats.sold+=JAR_N;G.stats.jarSold=JAR_N;G.stats.revenue=(G.stats.revenue||0)+JAR_N*JAR_AED;log(G,'Sold '+JAR_N+' shrimp to the third floor for AED '+(JAR_N*JAR_AED),T);return true;}
 MILESTONES.jar={story:1,title:'The third floor',body:'A man from the third floor saw your tank through the door. His daughter wants shrimp for her own tank. He asks for 5, any size, AED 3 each.\n',tab:'tank',opts:function(G){return [['Sell him 5 ','He comes back with a jar. His daughter names them Jimmy, Jack, Jimbo, Jojo and Jaja.'],['Not yet','He says fair enough.']];},pick:function(G,i){if(i===0){if(!jarSell(G))return false;trAdd(G,{drive:.2});}else trAdd(G,{kin:.2});return true;}};
+/* 12 Dec item 13 (Puti): two more neighbors between the first sale and kits, like the third floor. They wait the story pacing (not in storyWaits' exceptions), need that many home-bred shrimp sold and that many spare, and stop when kits open. Each is one more home in the count (G.stats.nb). Traits in PUSH. Drafts, hers to rewrite. */
+var NB=[{k:'nb_desk',at:40,n:3},{k:'nb_bowl',at:100,n:4}];
+function nbOn(G,i){var d=NB[i];return G.stats.sold-(G.stats.jarSold||0)>=d.at&&!kitsOpen(G)&&!(G.kits.sold>0)&&jarSpare(G)>=d.n;}
+function nbTake(G,n,aedEach,who){var T=G.tanks[0],c=jarCands(G),left=n;if(jarSpare(G)<n)return false;c.forEach(function(x){if(left<=0)return;var q=Math.min(left,x.n);x.k.n-=q;left-=q;});T.pop=T.pop.filter(function(k){return k.n>=0.01;});G.stats.nb=(G.stats.nb||0)+1;
+ if(aedEach){earn(G,n*aedEach,'shrimp');G.stats.sold+=n;G.stats.revenue=(G.stats.revenue||0)+n*aedEach;log(G,'Sold '+n+' shrimp to '+who+' for AED '+(n*aedEach),T);}else log(G,'Gave '+n+' shrimp to '+who,T);return true;}
+MILESTONES.nb_desk={story:1,title:'The front desk',body:'The night guard at the front desk keeps hearing about your shrimp. He wants 3 for a jar on his desk, AED 3 each.\n',tab:'tank',opts:function(G){return [['Sell him 3','The jar sits next to the visitor book. He tells everyone who signs in where the shrimp came from.'],['Give him 3','He says he owes you one. The jar sits next to the visitor book.'],['Not yet','He says no rush.']];},pick:function(G,i){return i===2?true:nbTake(G,3,i===0?JAR_AED:0,'the night guard');}};
+MILESTONES.nb_bowl={story:1,title:'The goldfish bowl',body:'The woman in 6A has a goldfish bowl, empty since the goldfish. She wants 4 shrimp for it, AED 3 each. The bowl has no filter.\n',tab:'tank',opts:function(G){return [['Sell her 4','She changes a cup of water every morning. They are still there, she says.'],['Tell her to get a filter first','She says she will think about it. The bowl has a plastic plant in it now.']];},pick:function(G,i){return i===0?nbTake(G,4,JAR_AED,'6A'):true;}};
 MILESTONES.landtime={intro:1,title:'Two clocks',body:'Your tank is on Grandma’s land now. It runs on its own clock here and on the land. <b>The speed buttons only move the company</b>. The shrimps like it slow.',tab:'tank'};
 MILESTONES.left={title:'Your years at the company',body:'',tab:'me'};
 MILESTONES.gameover={title:'The end',body:'',tab:'emp'};
@@ -4828,6 +4835,7 @@ function optOrder(G,key,n){if(G.oseed==null)G.oseed=Math.floor(Math.random()*1e9
 // The skipped part: for each of know, care and kin the chosen side leaves at 0, the largest size a skipped side had.
 function pushSkip(opts,i){var o={},c=opts[i]||{};PUSH_SKIP.forEach(function(k){if(c[k])return;var m=0;opts.forEach(function(x,j){if(j!==i&&x&&x[k])m=Math.max(m,Math.abs(x[k]));});if(m)o[k]=m;});return o;}
 function pushApply(G,opts,i){trAdd(G,opts[i]);var sk=pushSkip(opts,i),a=trAbsOf(G);for(var k in sk)a[k]=(a[k]||0)+sk[k];}
+PUSH.nb_desk=[{drive:.2},{care:-.2},{kin:.2}];PUSH.nb_bowl=[{kin:-.2},{kin:.2}];/* 12 Dec item 13 */
 function forkOptsPush(fk){return PROJ.filter(function(p){return p.c==='fork'&&p.fk===fk;}).map(function(p){return FORK_PUSH[p.id]||null;});}
 (function(){var sc=storyChoose;storyChoose=function(G,key,i){var P=PUSH[key];if(!P)return sc.apply(this,arguments);var t0=JSON.stringify(G.tr||{}),a0=JSON.stringify(G.trAbs||{});
   var r=sc.apply(this,arguments);if(!r)return r;var bm=MILESTONES[key];if(bm&&bm.bird)(G.story.bird||(G.story.bird={}))[bm.bird]=i;/* Pass 274: which way the bird cards went */G.tr=JSON.parse(t0);G.trAbs=JSON.parse(a0);pushApply(G,P,i);return r;};

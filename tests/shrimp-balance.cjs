@@ -763,6 +763,18 @@ if(!home161.includes('function applyOwn(T,d)')||!home161.includes("post({type:LE
 count++;console.log('PASS Pass 161 requests');
 ['shrimp-playthrough','shrimp-average-playthrough','shrimp-space-playthrough'].forEach(function(f){if(!fs.readFileSync(path.join(__dirname,f+'.cjs'),'utf8').includes("require('./shrimp-bot-cards.cjs')"))throw Error('Bots answer every card, they never close one without a pick (Puti, 30 Oct): '+f);});
 count++;console.log('PASS bots pick on every card');
+check('12 Dec item 13 (Puti): two more neighbors between the first sale and kits, a small sale each, never breeders, one more home each, a PUSH entry that is not means',OWN_SETUP+`
+var g=readyGame(),T=g.tanks[0];T.had=1;T.cycledAt=0;g.me=g.me||newMe();T.pop=[{n:10,age:120,g:60,b:1},{n:30,age:50,g:50}];g.stats.sold=39;
+var c=milestoneConditions(g);if(c.nb_desk||c.nb_bowl)throw Error('not before 40 sold');g.stats.sold=40;c=milestoneConditions(g);if(!c.nb_desk||c.nb_bowl)throw Error('the front desk at 40 sold, the bowl waits '+JSON.stringify([c.nb_desk,c.nb_bowl]));
+g.stats.jarSold=5;if(milestoneConditions(g).nb_desk)throw Error('the third floor does not count toward the 40');g.stats.sold=45;
+['nb_desk','nb_bowl'].forEach(function(k){var m=MILESTONES[k];if(!m.story||storyWaits(k)!==true)throw Error(k+' waits the story pacing');if(m.opts(g).length!==PUSH[k].length||m.opts(g).length<2)throw Error(k+' a push for every answer');PUSH[k].forEach(function(p){if(!Object.keys(p).length||Object.keys(p).some(function(t){return t==='means';}))throw Error(k+' moves a trait other than means');});if(/—|–/.test(m.body+JSON.stringify(m.opts(g))))throw Error('no dashes');});
+var h0=homesShown(g),m0=g.money,b0=T.pop[0].n,s0=jarSpare(g);if(!storyChoose(g,'nb_desk',0))throw Error('sell him 3');
+if(Math.round(g.money-m0)!==9||g.stats.sold!==48||T.pop[0].n!==b0||jarSpare(g)!==s0-3||homesShown(g)!==h0+1)throw Error('3 for AED 9, no breeders, one home '+JSON.stringify([g.money-m0,g.stats.sold,jarSpare(g),homesShown(g)-h0]));
+var q=JSON.parse(JSON.stringify(g));q.stats.sold=45;q.stats.nb=0;var qm=q.money,qs=q.stats.sold,qh=homesShown(q);if(!storyChoose(q,'nb_desk',1))throw Error('give him 3');if(q.money!==qm||q.stats.sold!==qs||homesShown(q)!==qh+1||jarSpare(q)!==jarSpare(g)-3)throw Error('a gift is not a sale, it is a home');
+var z=JSON.parse(JSON.stringify(g)),zm=z.money,zs=jarSpare(z);if(!storyChoose(z,'nb_desk',2)||z.money!==zm||jarSpare(z)!==zs)throw Error('Not yet takes nothing');g.stats.sold=105;if(!milestoneConditions(g).nb_bowl)throw Error('the bowl at 100 sold');var m1=g.money,sp=jarSpare(g),tr0=JSON.stringify(g.tr||{});if(!storyChoose(g,'nb_bowl',1))throw Error('no is an answer');if(g.money!==m1||jarSpare(g)!==sp||JSON.stringify(g.tr||{})===tr0)throw Error('saying no sells nothing and still counts');
+var k=JSON.parse(JSON.stringify(g));if(!storyChoose(k,'nb_bowl',0)||Math.round(k.money-m1)!==12||jarSpare(k)!==sp-4)throw Error('sell her 4 for AED 12');
+g.tanks[0].pop=[{n:10,age:120,g:60,b:1},{n:2,age:50,g:50}];if(milestoneConditions(g).nb_bowl)throw Error('waits for 4 spare');
+g.tanks[0].pop.push({n:30,age:50,g:50});g.emp.kitsOpened=1;c=milestoneConditions(g);if(c.nb_desk||c.nb_bowl)throw Error('not after kits open');`);
 // Pass 163 (Puti, 31 Oct): the third-floor buyer, health check size, land clock card
 check('Pass 163: a month after the first babies a neighbour buys 5, never breeders, AED 3 each',OWN_SETUP+`
 var g=readyGame(),T=g.tanks[0];T.had=1;T.cycledAt=0;g.me=g.me||newMe();
