@@ -1503,4 +1503,10 @@ console.log('PASS 11 Dec B: no Buy another bottle on a cycled tank until the mai
 if(!html.includes('var AWAY_RUN=false;')||!html.includes('if(!AWAY_RUN)return null;var r=awayRun(G,sec,spd);')||!html.includes('(!AWAY_RUN&&now-G.tAt>AWAY_GAP)'))throw Error('11 Dec (Puti): nothing moves while the player is not in the game, the company and Tank 1 both wait');
 if(!html.includes('autoSell:false,sellAge:45,'))throw Error('11 Dec: a new game sells from 45 days old');
 console.log('PASS 11 Dec: away pause is on, new games sell from 45 days');
+check('12 Dec opening 4: the sickness sign is a toast before the first taught check and a note that stays after it',`
+var g=readyGame(),T=g.tanks[0];g.progress.queue=[];T.had=1;T.cycledAt=1;T.pop=[{n:12,age:80,sex:'f',b:1}];T.ill=null;
+var ev=QUIET.filter(function(q){return q.id==='sick';})[0],all=QUIET.slice();QUIET.length=0;QUIET.push(ev);quietFor=function(){return {ms:1e9,days:1e9};};justCleaned=function(){return false;};
+g.opt.hcDone=0;g.emp.healed=0;g.flash=null;g.sign=null;quietDay(g);if(!T.ill||!/look off/.test(g.flash||'')||g.sign)throw Error('before the first check the sign is the toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
+T.ill=null;g.flash=null;g.opt.hcDone=1;quietDay(g);if(!T.ill||g.flash||!g.sign||g.sign.i!==0||!/look off. Tap the tank and check them/.test(g.sign.t))throw Error('after it the sign is a note and no toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
+`);
 console.log(count+' focused balance and migration checks passed');

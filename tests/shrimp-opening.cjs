@@ -112,6 +112,18 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  ok(s.up&&s.gear&&!s.dis&&!s.cue&&/auto feeder feeds them every day/.test(s1.spot)&&s1.el==='tab-up'&&s1.cue===1,'the first Feed tap with Gear open: one spotlight on the Gear tab about the auto feeder',{s,s1});
  ok(s2.dot&&/Auto feeder/.test(s3.row)&&s3.n===1&&!s3.btn&&s3.card,'then the Gear tab has its dot and the Auto feeder row is ringed, the row and not the button',{s2,s3});
  ok(s4.cue===2&&!s4.spot&&!s4.dot&&s4.row===0&&s4.old===2,'once: after Gear has been looked at a Feed tap shows nothing more, and a save with a feeder never gets it',s4);
+ // 4. the sickness sign after the first taught check is a note that stays until tapped
+ await p.evaluate(()=>{G.tanks[0].feeder=1;selectTab('tank');});await drain();
+ s=await p.evaluate(()=>{var T=G.tanks[0];T.pop=[{n:12,age:80,sex:'f',b:1}];T.ill=null;T.cleanDay=-99;var ev=QUIET.filter(function(q){return q.id==='sick';})[0];var keep=Math.random;
+  G.progress.seen.health=true;G.opt.hcDone=0;G.emp.healed=0;G.sign=null;G.flash=null;ev.go(G);var a={before:!!G.sign,ill:!!T.ill};T.ill=null;G.opt.hcDone=1;ev.go(G);a.after=G.sign&&G.sign.t;a.ill2=!!T.ill;
+  G.flash=null;$('toast').textContent='';NOTE_LAST=0;render();return a;});
+ await p.waitForTimeout(600);
+ s1=await p.evaluate(()=>({dbg:[G.progress.queue.join(),!$('milestone-card').hidden,!!TVLOCK,!!HC,!!(SPOT&&SPOT.on),afterOpen(),busyUI(),!$('newsflash').hidden,SIGN_ON,$('noteflash').dataset.k],on:!$('noteflash').hidden&&$('noteflash').classList.contains('on'),head:$('nt-head').textContent,mast:$('nt-mast').textContent,toast:$('toast').textContent,alert:tips(G.tanks[0]).filter(function(t){return t.bad||t.lvl==='bad';}).length}));
+ await p.waitForTimeout(9500);s2=await p.evaluate(()=>({on:!$('noteflash').hidden&&$('noteflash').classList.contains('on'),sign:!!G.sign}));
+ await p.evaluate(()=>{$('noteflash').click();});await p.waitForTimeout(700);s3=await p.evaluate(()=>{render();return {on:!$('noteflash').hidden,sign:!!G.sign,ill:!!G.tanks[0].ill,tab:activeTab};});
+ ok(!s.before&&s.ill&&/look off/.test(s.after||'')&&s.ill2,'before the first taught check the sign is as it was, after it the sim hands the page a note',s);
+ ok(s1.on&&/look off\. Tap the tank and check them/.test(s1.head)&&s1.mast==='Tank 1'&&!/look off/.test(s1.toast)&&s1.alert===0,'it shows as one note, no toast, no alert',{s,s1});
+ ok(s2.on&&s2.sign&&!s3.on&&!s3.sign&&s3.ill&&s3.tab==='tank','it is still there 9.5 s later and goes with a tap, nothing else happens',{s2,s3});
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
