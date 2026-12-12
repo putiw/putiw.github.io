@@ -3,7 +3,7 @@
 const M=require('../lib/moment.cjs');
 (async()=>{const g=await M.open({w:390});const m=M.find('card health');
  if(!m){M.skip('health','no card health moment');await g.close();M.done('health');}
- await g.load(m,{spots:true});await g.js(()=>{CARD_HOLD=1;G.opt.pauseTold=1;});/* the card came at 1x: closing it plays on, so the pause spotlight doesn't take the turn */
+ await g.load(m,{spots:true});await g.js(()=>{CARD_HOLD=1;G.opt.pauseTold=1;if(!G.opt.spotSeen)spotWatch();if(G.opt.spotSeen)G.opt.spotSeen.finsheet=1;for(var qi=SPOTQ.length-1;qi>=0;qi--)if(SPOTQ[qi].t&&SPOTQ[qi].t.id==='b-cash')SPOTQ.splice(qi,1);if(SPOT&&SPOT.wait&&!SPOTQ.length)SPOT=null;});/* 12 Dec: with the neighbor cards the strong bot has no health card, so this is the average bot's, after kits. A bot never sees spotlights, so the cash one (kits) was still waiting and took the turn; a player saw it when kits opened *//* the card came at 1x: closing it plays on, so the pause spotlight doesn't take the turn */
  M.check('health card up with a sick tank',!!await g.rect('#milestone-card')&&await g.js(()=>G.tanks.some(t=>!!t.ill)));
  M.check('show me tapped',await g.tapText('#milestone-card button',/show me/));await g.page.waitForTimeout(900);
  const sp=await g.js(()=>({id:SPOT&&SPOT.el&&SPOT.el.id,text:SPOT&&SPOT.el?($('spot-tip')||{}).innerText||'':'',sel:G.sel,sick:G.tanks.findIndex(t=>t.ill&&totalN(t)>=1),card:$('milestone-card').hidden}));

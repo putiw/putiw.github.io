@@ -5339,3 +5339,49 @@ Before is the table of "12 Dec, afternoon" (45ba126). The careless player's taps
 - Crash before kits: "The illness ran its course in Tank 1. 84 shrimp died, the 5 you bought made it." then "Next time tap the tank for a health check as soon as one looks pale or stops eating." Log: "Tank 1 crashed, 84 shrimp died. The 5 you bought made it".
 - The front desk: "The night guard at the front desk keeps hearing about your shrimp. He wants 3 for a jar on his desk, AED 3 each." Sell him 3: "The jar sits next to the visitor book. He tells everyone who signs in where the shrimp came from." Give him 3: "He says he owes you one. The jar sits next to the visitor book." Not yet: "He says no rush."
 - The goldfish bowl: "The woman in 6A has a goldfish bowl, empty since the goldfish. She wants 4 shrimp for it, AED 3 each. The bowl has no filter." Sell her 4: "She changes a cup of water every morning. They are still there, she says." Tell her to get a filter first: "She says she will think about it. The bowl has a plastic plant in it now."
+
+### Tests
+
+`node tests/run.cjs changed` against 45ba126 (4e9786e, 12.8 min). `m-health` failed, then passed after a test fix (below).
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | 25 | WIN 2888 empire_dictator |
+| avg | ok | 32 | earth 7084 |
+| kind | ok | 57 | WIN 4389 question_lucky |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| balance | ok | 6 | 186 focused balance and migration checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| effects-sim | ok | 0 | 14 action checks passed |
+| sound | ok | 1 | all ok |
+| gates | ok | 6 | 3242 gate checks on 330 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| kitpack | ok | 5 | kit packing checks passed |
+| m-kits | ok | 48 | PASS 308 kits moment checks |
+| m-health | FAIL | 7 | FAIL 1 moment checks (health): |
+| m-you | ok | 3 | PASS 9 you moment checks |
+| tight | ok | 125 | 0 findings |
+| tank1 | ok | 28 | all tank 1 checks passed |
+| yourtank | ok | 22 | all passed |
+| m-tank | ok | 12 | PASS 10 tank moment checks |
+| opening | ok | 65 | all 56 opening checks passed |
+| greyreason | ok | 161 | PASS (161 s) 494 grey buttons all say why, 152 dotted titles all open, 289 snapshots |
+| cardlag | ok | 1 | avg: true but never shown by day 7084: party1 (day 411, dropped), party2 (day 2576, dropp |
+| tapall | ok | 485 | PASS 134 taps 100 ms after a render all changed the save (200 repeats skipped) (38 stages: |
+| bot-cards | ok | 0 |  |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| m-cards | ok | 34 | PASS 39 cards moment checks |
+| hard | ok | 13 | 24 hard part checks passed (milestone hardpart) |
+| m-hard | ok | 79 | PASS 201 hard moment checks |
+| m-v2 | ok | 104 | PASS 249 v2 moment checks |
+| land-life | ok | 17 | all passed |
+| land-audio | ok | 12 | all passed |
+| fresh | ok | 3 | all ok |
+| endcards | ok | 18 | 50 ending card checks passed |
+| layout | warn | 80 | 3 things overflow |
+
+`m-health` (fixed in the test, `tests/moments/health.cjs`): with the neighbor cards the strong bot gets no health card, so the check loads the average bot's, which comes after kits. A bot never sees spotlights, so the cash spotlight from kits was still waiting in that save and came before Show me's. The test now marks it seen. In the game a section spotlight that is already waiting can still come before Show me's spotlight; a player past kits has seen the cash one.
+
+`layout` warn: 3 things overflow, the same 3 as before today.
