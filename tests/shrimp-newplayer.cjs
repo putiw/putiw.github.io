@@ -10,7 +10,8 @@
 //               and then a scroll. Never a ?, never Settings, never a speed button unless it glows.
 //     slow      screen only. Waits 5 to 10 s of play before each tap, longer after text (4 words a second). Keeps time at 1x.
 //               Reads a card and takes its first answer, opens each card's ? once, follows a glow, sells when Sell is live,
-//               buys the first Gear row it can afford with AED 30 over, taps the packing table when it can. A health check it
+//               buys the first Gear row it can afford with AED 30 over, taps the packing table when it can,
+//               taps Check shrimp after the toast that some look off or when the red !! is about sickness. A health check it
 //               opens is assumed found and cured (the minigame is not played by hand here).
 //   NP_PACK best: the slow player buys the dearest pack that leaves AED 60 (default: the first row, the one the game rings).
 //   NP_END kit (default: the first kit sold) | kits (the kits card), NP_RATE page clock against the wall clock (default 3),
@@ -40,6 +41,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
  o.note=vis('noteflash')?document.getElementById('noteflash').innerText.replace(/\s+/g,' ').trim():'';o.news=vis('newsflash')?document.getElementById('newsflash').innerText.replace(/\s+/g,' ').trim():'';
  var t=document.getElementById('toast');o.toast=t&&t.textContent&&getComputedStyle(t).opacity>0.2?t.textContent.trim():'';o.ts=vis('tsheet');
  o.help=vis('helpsheet')?document.getElementById('helpsheet').innerText.replace(/\s+/g,' ').trim():'';o.hc=!!(window.HC||window.SB||window.QCR);o.lock=!!window.TVLOCK;o.settings=vis('settings');
+ var ib=document.getElementById('tb-info');o.alert=ib&&vis(ib)?ib.textContent.trim()+' '+ib.className:'';
  o.ob=Object.keys(G.ob||{}).filter(function(k){return G.ob[k];});
  o.tabs=Array.from(document.querySelectorAll('nav.tabs [data-tab]')).filter(vis).map(function(x){return x.textContent.replace(/\s+/g,' ').trim();});
  var pn=document.querySelector('section.panel:not([hidden])'),hd=document.querySelector('header.top');
@@ -91,7 +93,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
  const lose=(k,s,more)=>{losses.push({t:Math.round(play),day:s.day,what:k,more:more||'',stat:s.stat});};
  const tap=async c=>{let x=c.x,y=c.y;if(c.canvas){x=Math.round(c.x+(rnd()-0.5)*c.w*0.8);y=Math.round(c.y+(rnd()-0.5)*c.h*0.8);}await p.mouse.click(x,y).catch(()=>{});};
  const byAct=(s,a)=>s.taps.find(c=>c.act===a);const byId=(s,id)=>s.taps.find(c=>c.id===id);
- const t0=Date.now();let done=false,nextTap=0,taps=0,glowAt={},gearOpen={},readHelp={},lastSpeedTap=-99,plan=null,stuck=0;
+ const t0=Date.now();let done=false,nextTap=0,taps=0,glowAt={},sickCue=-1,lastCheck=0,lastScroll=-99,gearOpen={},readHelp={},lastSpeedTap=-99,plan=null,stuck=0;
  const STEP=Math.max(250,Math.round(1000/RATE));
  while(play<MAXS&&!done){
   await p.waitForTimeout(STEP);
@@ -166,8 +168,12 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
    else if(s.ts){c=byAct(s,'ts-upg')||byAct(s,'ts-close')||byAct(s,'ts-later');}
    else if(s.hc||s.lock){await p.evaluate(()=>{try{if(window.HC&&!HC.qc&&!HC.cull){var T=G.tanks[HC.i];if(T&&T.ill){var il=illById(T.ill.type||T.ill.id);treatIll(G,HC.i,il&&il.cure||'water',1,il&&il.cure==='salt'?{ok:true,loss:0}:undefined);}HC.result='cured';}closeHealth();if(typeof tvUnlock==='function'&&window.TVLOCK)tvUnlock();render();}catch(e){}});const d=byAct(s,'tv-done')||byAct(s,'hc-close');if(d)await tap(d);wait(5,10);continue;}
    else if(s.speed!==1&&play-lastSpeedTap>4){c=s.taps.find(c=>c.speed&&/^1×/.test(c.l));lastSpeedTap=play;}
+   if(/look off|check them|still sick/i.test(s.toast)||/c-sick/.test(s.alert))sickCue=play;/* it read the toast, or the red !! is about sickness */
+   if(!c&&sickCue>lastCheck&&s.n>0){if(s.tab!=='tank')c=s.taps.find(c=>c.tabk==='tank');else{c=s.taps.find(c=>/^Check shrimp/.test(c.l));if(c)lastCheck=play;else{await p.evaluate(()=>window.scrollTo(0,0));wait(1,2);continue;}}}
    const gk=c=>c.l.replace(/[\d.,]+/g,'#');
-   if(!c){/* a glow: the one ignored longest; one answered under 8 s ago lets the other rules have a turn */const gl=s.taps.filter(c=>c.glow&&!c.canvas&&!c.q&&!c.speed&&play-(glowAt[gk(c)]||-99)>8).sort((a,b)=>(glowAt[gk(a)]||-99)-(glowAt[gk(b)]||-99));if(gl.length){c=gl[0];glowAt[gk(c)]=play;}}
+   if(!c){/* a glow: the one ignored longest; one answered under 8 s ago lets the other rules have a turn */const gl=s.taps.filter(c=>c.glow&&!c.canvas&&!c.q&&!c.speed&&!(process.env.NP_PACK==='best'&&c.act==='buy')&&play-(glowAt[gk(c)]||-99)>8).sort((a,b)=>(glowAt[gk(a)]||-99)-(glowAt[gk(b)]||-99));if(gl.length){c=gl[0];glowAt[gk(c)]=play;}}
+   if(!c&&s.glow.length&&!s.taps.some(c=>c.glow&&!c.canvas)&&play-lastScroll>6){/* something glows off screen: scroll to it, like the eye would */lastScroll=play;
+    await p.evaluate(()=>{var x=Array.from(document.querySelectorAll('section.panel:not([hidden]) button')).filter(function(b){return b.getBoundingClientRect().height>0&&b.getAnimations().some(function(a){return a.playState==='running'&&a.animationName!=='pulse';});})[0];if(x)x.scrollIntoView({block:'center'});});wait(1,2);continue;}
    if(!c&&s.kOpen&&!s.packed&&s.kitsSeen){if(s.tab!=='emp')c=s.taps.find(c=>c.tabk==='emp');else{c=byId(s,'btn-handstep');if(!c){const el=await p.$('#btn-handstep:not([disabled])');if(el){await el.scrollIntoViewIfNeeded().catch(()=>{});wait(1,2);continue;}}}}
    if(!c){const q=s.taps.find(c=>c.q&&c.inPanel&&c.card&&!readHelp[c.card]);if(q){readHelp[q.card]=1;c=q;}}
    if(!c){const sell=s.taps.find(c=>c.act==='sellall'&&c.inHd);if(sell&&/\d/.test(sell.l)&&!/back in|ready in/i.test(sell.l))c=sell;}

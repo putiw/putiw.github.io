@@ -71,6 +71,9 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  // ---- 12 Dec: Settings no longer says 30 game days pass while away (nothing moves since 11 Dec) ----
  s=await p.evaluate(()=>document.getElementById('settings').textContent);
  ok(!/days pass while away/.test(s)&&/Nothing moves while the game is closed/.test(s),'Settings says nothing moves while the game is closed');
+ // ---- 12 Dec: the treats line is in Feeding's ?, where treats are bought, not in Equipment's ----
+ s=await p.evaluate(()=>({eq:String(HELP.equipcard),fd:String(HELP.feedcard)}));
+ ok(!/Spinach|bee pollen/i.test(s.eq)&&/Spinach fills them up/.test(s.fd),'the Equipment ? no longer explains treats, the Feeding ? does');
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
