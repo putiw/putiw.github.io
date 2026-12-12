@@ -132,6 +132,13 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  ok(s2.speed===2&&s2.hold===null&&s2.d>s.d0&&s.own&&!s2.own,'closing it puts the speed back, and Tank 1’s own clock held with it',{s,s2});
  s=await p.evaluate(()=>{setSpeed(0);render();var q=Array.from(document.querySelectorAll('#p-tank .card .qhelp')).filter(function(x){return x.checkVisibility();})[0];q.click();var a={hold:HS_HOLD};$('hs-x').click();a.speed=speed;setSpeed(1);return a;});
  ok(s.hold===null&&s.speed===0,'a ? opened while paused leaves the game paused',s);
+ // 6. before kits a new home from loose sales is one Word gets around note, 20 s of play apart, each line once
+ s=await p.evaluate(()=>{var nn=function(){return (G.notes?G.notes.list:[]).filter(function(x){return x.k==='word';}).map(function(x){return x.t;});};G.notes={list:[],seen:0};G.ps=G.ps||{};G.ps.t=100000;G.stats.sold=20;G.stats.loose=0;delete G.opt.hwN;delete G.opt.hwI;delete G.opt.hwAt;homesWord();var a={n0:nn().length};
+  G.stats.loose=10;homesWord();a.first=nn().slice();G.stats.loose=20;homesWord();a.soon=nn().length;G.ps.t+=19000;homesWord();a.s19=nn().length;G.ps.t+=1500;homesWord();a.s20=nn().length;
+  for(var i=3;i<=14;i++){G.stats.loose=i*10;G.ps.t+=21000;homesWord();}a.all=nn();a.uniq=Object.keys(a.all.reduce(function(m,x){m[x]=1;return m;},{})).length;a.lines=HOMES_WORD.length;a.num=a.all.filter(function(x){return /\b(200|kit|kits)\b/i.test(x);}).length;
+  var keep=kitsOpen;window.kitsOpen=function(){return true;};G.notes={list:[],seen:0};delete G.opt.hwI;G.stats.loose=300;G.ps.t+=50000;homesWord();a.kits=nn().length;window.kitsOpen=keep;G.notes={list:[],seen:0};G.stats.loose=0;G.opt.hwN=0;return a;});
+ ok(s.n0===0&&s.first.length===1&&s.soon===1&&s.s19===1&&s.s20===2,'a new home is one Word gets around note, the next one waits 20 s of play',s);
+ ok(s.lines>=6&&s.lines<=8&&s.all.length===s.lines&&s.uniq===s.lines&&s.num===0&&s.kits===0,'each line once, none names kits or a number to reach, and none once kits are open',s);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
