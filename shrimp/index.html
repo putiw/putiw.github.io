@@ -5721,9 +5721,10 @@ var SPOT_MSG={look:'Tap the tank to check your shrimp up close or clean the glas
 function introOK(gap){var p=ensureProgress(G),n=storyClock(G);return p.lastAck==null||n-p.lastAck>=(gap||introGap(p))||n<p.lastAck;}
 function introMark(){introStamp(G);}
 function spotlight(target,text,gap){if(G.opt.all)return;SPOTQ.push({t:target,text:text,gap:gap});if(!SPOT){SPOT={wait:1};setTimeout(function(){if(SPOT&&SPOT.wait)SPOT=null;spotNext();},60);}}
+function spotReading(){return ['helpsheet','apop','settings'].some(function(id){var e=$(id);return !!e&&!e.hidden;});}
 function spotNext(){if(SPOT&&SPOT.on)return;var s=SPOTQ[0];if(!s){SPOT=null;return;}
  if(!s.now&&(!introOK(s.gap)||momentWait(G)>=0)){SPOT={wait:1};setTimeout(function(){SPOT=null;spotNext();},700);return;}
- if(!$('milestone-card').hidden||!$('hcheck').hidden||!$('tsheet').hidden||!$('finsheet').hidden||TVLOCK){SPOT={wait:1};setTimeout(function(){SPOT=null;spotNext();},700);return;}
+ if(!$('milestone-card').hidden||!$('hcheck').hidden||!$('tsheet').hidden||!$('finsheet').hidden||TVLOCK||spotReading()){SPOT={wait:1};setTimeout(function(){SPOT=null;spotNext();},700);return;}/* 12 Dec: a spotlight waits while a ?, What needs you or Settings is open. It came up under the open ? and a tap on the ? box did nothing, so Tap anywhere to go on was not true */
  SPOTQ.shift();var el=typeof s.t==='function'?s.t():s.t;if(!el||!spotShown(el)){spotNext();return;}
  // 1 freeze: pause and block the screen  2 camera: glide to the thing  3 spotlight it, with a small buzz
  var so=G.opt.spotSeen||(G.opt.spotSeen={});if(el.id)so[el.id]=1;if(el.dataset&&el.dataset.tab&&el.closest('.tabs'))so['tab-'+el.dataset.tab]=1;var cc=el.closest&&el.closest('.card[id]');if(cc)so[cc.id]=1;SPOT={on:1,prev:speed,el:el,text:s.text,ready:0,t0:performance.now()};setSpeed(0);var sp=$('spot');sp.classList.add('moving');sp.hidden=false;sp.style.height=Math.max(document.documentElement.scrollHeight,window.innerHeight+window.scrollY)+'px';
