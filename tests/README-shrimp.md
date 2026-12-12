@@ -5139,3 +5139,70 @@ Bots after (seed 7): strong 2,476 → 2,523, kind 4,367 → 4,332, average Earth
 - `m-tank`: the Feeding check no longer skips a save with a farm. It opens Your tank's Food and water card and its Food fold and taps the buttons there. 9 checks pass on the average bot's year 2 (farm built).
 
 `changed` on cb295cd against 29fc30a (everything since the morning push): 31 suites, 0 failed, layout warns its 3 old overflows.
+
+## 12 Dec (shrimp-v2, BUILD 2026-12-12T11:03-v2h): the opening reviewed to the first kit sold (`claude/shrimp-opening-review-12dec.md`)
+
+A review first, building second. The report is project doc `claude/shrimp-opening-review-12dec-report.md`: three players' timelines, every issue by quit risk with options and costs, fifteen lines that fail with drafts, the longest stretches with nothing new, a screen-by-screen look at 390 and 360.
+
+**The probe.** `tests/shrimp-newplayer.cjs` now plays to the first kit sold and has three players: perfect (the strong bot's hands, the packing table by real taps), careless (a tap every 1 to 3 s on whatever is on top, glows first, never a ?), slow (5 to 10 s before each tap, reads, 1×, follows glows). One clock for the page (frames, timers, `performance.now` at `NP_RATE`). Out: `timeline.md`, `beats.md`, `losses.md`, `quiet.md`, `words.md`, pictures. A glow is a running animation (`getAnimations`), the old test counted the finished tap pulse, so the 11 Dec quiet stretches were short by that much (the longest for the perfect player is 74 s without a glow, it was reported as 43 s).
+
+| beat | perfect | careless | slow |
+|---|---|---|---|
+| tank cycled | 0:20 | 0:31 | 2:39 |
+| first shrimp | 0:22 | 0:35 | 3:16 |
+| Babies card | 0:50 | 1:09 | 4:47 |
+| the third floor | 1:49 | 2:08 | 6:57 |
+| own first sale card | 1:55 | 2:53 | 10:28 |
+| tank crash | none | 19:01 | none |
+| out of money | none | 21:57 | none |
+| kits card | 4:51 (day 231) | not by 25:00 (173 sold) | 32:34 (day 593) |
+| first kit sold | 5:00 | | 35:26 |
+
+Other slow runs: 33:32, 32:39 with Painted fire red in place of the ringed Cherry (AED 1,975 at the first kit against AED 766), 33:51 without acting on the sickness toast (all 89 shrimp dead at 24:50, 46 s after the red !!). Longest stretch with nothing new: perfect 79 s (days 126 to 189), careless 279 s, slow 352 s, all between the first sale and kits. Feed glowed in 95% of the slow player's looks (76 Feed taps, it never bought the feeder). No run lost shrimp to a mistake before 3:00.
+
+**Built, one commit each, a check for each in `tests/shrimp-opening.cjs` (25 checks, was 20):**
+- The Babies card names the tank's sell age (it said 60 days, new games sell from 45 since 11 Dec). `MILESTONES.hatch.bodyFn`. The Pass 132 string check in `shrimp-balance` follows.
+- Settings: "Nothing moves while the game is closed." (it said up to 30 game days pass while away).
+- A spotlight waits while a ?, What needs you or Settings is open (`spotReading`). The 2× cue came up under the open Water care ?, the ? stayed on top and a tap on it did nothing. Fails on 9d44be1.
+- A story card closes an open ? (`renderMilestone`). The Equipment ? sat on top of the Babies card and covered Turn the page. Fails on 9d44be1.
+- The treats line moved from the Equipment ? to the Feeding ?.
+
+Not built, options with their cost in the report: something new between the first sale and kits, the Feed glow before the feeder, the second sickness (a sign that stays, time stopped while a ? is open), the ring on the cheapest pack, the first purchase going to Tank, a line on what the first packing tap buys, Quality checks after the tenth kit. Bots (seed 7) did not move: strong 2,523, kind 4,332, average Earth 7,196.
+
+Not covered: a phone, WebKit, a second game, the health check by hand, more than one careless seed. The slow player is a hand feeder (it buys only what glows in Gear).
+
+`changed` on f8e595b against 9d44be1 (the 3 overflows are the old ones):
+
+Tests (changed, f8e595b, 2026-12-12 07:14 UTC, 10.8 min, 2 at once): 26 suites, 0 failed, 1 warn, 0 skipped.
+
+changed vs 9d44be1: cardlag, m-cards, bot-cards, projtabs, tank1, yourtank, m-tank, tapall, opening, endcards, fresh, greyreason, layout, tight, strong, kind, avg (all tabs)
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | 18 | WIN 2523 empire_dictator |
+| kind | ok | 72 | WIN 4332 question_lucky |
+| avg | ok | 49 | earth 7196 |
+| balance | ok | 6 | 183 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 7 | 3023 gate checks on 327 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| cardlag | ok | 1 |  avg: true but never shown by day 7196: party1 (day 404, dropped), party2 (day 2660, dropp |
+| m-cards | ok | 40 | PASS 39 cards moment checks |
+| bot-cards | ok | 0 |  |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| tank1 | ok | 30 | all tank 1 checks passed |
+| yourtank | ok | 24 | all passed |
+| m-tank | ok | 18 | PASS 9 tank moment checks |
+| tapall | ok | 509 | PASS 122 taps 100 ms after a render all changed the save (204 repeats skipped) (38 stages: |
+| opening | ok | 23 | all 25 opening checks passed |
+| endcards | ok | 20 | 50 ending card checks passed |
+| fresh | ok | 3 | all ok |
+| greyreason | ok | 171 | PASS (170 s) 482 grey buttons all say why, 150 dotted titles all open, 283 snapshots |
+| layout | warn | 91 | 3 things overflow |
+| tight | ok | 126 | 0 findings |
+
