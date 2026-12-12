@@ -5276,3 +5276,66 @@ The slow player bought the auto feeder by itself (Feed left the header at 9:44; 
 | greyreason | ok | 171 | PASS (171 s) 475 grey buttons all say why, 156 dotted titles all open, 283 snapshots |
 | layout | warn | 95 | 3 things overflow |
 | m-v2 | ok | 109 | PASS 249 v2 moment checks |
+
+## 12 Dec, evening (shrimp-v2, BUILD 2026-12-12T16:16-v2j): opening fixes 10 to 13, the Homes notes (`claude/shrimp-opening-fixes-12dec.md`)
+
+Puti: items 10 to 13, and the Homes notes "one note every 2 to 4 new homes instead of every home, random gap, the 8 lines in a random order per game from G.hseed, the first note on the first or second new home". One commit each, bots on seeds 7 and 11 before and after. Base 45ba126.
+
+10. **A hand feeding covers 3 days until the first auto feeder** (42b563c). `HAND_DAYS` 3, `handDays(G)` (1 once any tank has a feeder). The tap puts in today's food and pays for the days it adds (3 feedings the first time, one for each day a later tap adds). `tankRoll` puts the same ration in on the next days through `foodIn`, nothing more to pay. A tap on a day `tankRoll` already fed moves the cover on and adds no food ("They have food for 3 days."). Two taps on the same day still overfeed, as before. Feeding note "Fed for 3 days.", the button title and the line under it say 3 days. Checks: `shrimp-me` "12 Dec item 10" (fails on 45ba126: one day), `opening` "12 Dec item 10".
+11. **Kits sooner: not kept.** `KIT_UNLOCK` stays 200. Table below.
+12. **A crash before kits leaves the bought breeders** (06ead12). In `illDay`'s crash, while `kitsOpen` is false the bought shrimp still alive stay (they have been dying with the rest, so 10 bought is about 4 left), eggs go, the sickness ends. `G.lastCrash.kept`, card: "The illness ran its course in Tank 1. 227 shrimp died, the 4 you bought made it." and the health check line, no Buy new shrimp. Under one bought shrimp left, or after kits: everything dies, as before. Check: `shrimp-balance` "12 Dec item 12".
+13. **Two more neighbor cards before kits** (24a6225, 28ddd39). The front desk (`nb_desk`, 15 home-bred sold not counting the third floor, 3 spare): Sell him 3 for AED 9 / Give him 3 / Not yet. The goldfish bowl (`nb_bowl`, 50 sold, 4 spare): Sell her 4 for AED 12 / Tell her to get a filter first. Story cards in the plain queue (30 game days after the last story in the first year, 60 s of play at least), not queued once kits are open. `PUSH`: front desk drive +.2 / care -.2 / kin +.2, bowl kin -.2 / kin +.2. A sale or a gift is one more home in the count (`G.stats.nb`), a gift is not a sale. Checks: `shrimp-balance` "12 Dec item 13", `opening` "12 Dec item 13" (both cards at 390, answers fit, what happened shows).
+- **Homes notes** (445aa64). The first note on the first or second new home, then one every 2 to 4 new homes, the 8 lines in a per-game order, gap and order hashed from `G.hseed` (the same after a reload), still 20 s of play apart and each line once. Eight notes now span about 24 new homes. Checks: `opening` 6, four checks over 40 seeds (fail on 45ba126: a note every home, one fixed order).
+
+### Bots, seeds 7 and 11 (average Earth day and ending, strong win day, first kit day)
+
+| build | avg 7 | avg 11 | strong 7 | strong 11 | first kit avg / strong |
+|---|---|---|---|---|---|
+| 45ba126, before | 7,196 question_prof | 7,028 network_life | 2,523 dictator | 2,870 dictator | 294, 293 / 236, 234 |
+| item 10 | 7,196 question_prof | 7,028 network_life | 2,523 | 2,870 | same |
+| item 12 | 7,196 question_prof | 7,028 network_life | 2,523 | 2,870 | same |
+| item 13, cards at 40 and 100 sold | 7,140 question_prof | 7,280 network_life | 3,015 | 2,903 | 293, 293 / 235, 234 |
+| item 13 as kept, 15 and 50 sold | 7,084 question_prof | 7,392 network_life | 2,888 | 2,677 | 287, 294 / 229, 222 |
+| Homes notes (page side) | no change | no change | no change | no change | |
+
+No bot went broke on the kept build and no ending changed. The average bot sees the front desk on day 147 and the bowl on day 259 to 269, kits open on day 281 to 288.
+
+### Item 11, kits open sooner (`KIT_UNLOCK`), not kept
+
+| gate | avg 7 | avg 11 | strong 7 | strong 11 | first kit avg / strong |
+|---|---|---|---|---|---|
+| 200 | 7,196 question_prof | 7,028 network_life | 2,523 | 2,870 | 294, 293 / 236, 234 |
+| 180 | 7,252 question_prof | 7,196 **question_prof** | 2,838 | 2,960 | 287, 287 / 230, 223 |
+| 170 | 7,252 question_prof | 7,196 **question_prof** | 2,936 | 2,780 | 287, 287 / 223, 216 |
+| 160 | **broke day 1,296** | 7,112 network_life | 3,085 | 2,780 | -, 280 / 216, 216 |
+| 150 | 7,196 **network_life** | 6,608 network_life | 3,085 | 2,780 | 273, 273 / 216, 216 |
+| 140 | **broke day 1,378** | 6,496 network_life | 2,803 | 2,665 | -, 267 / 209, 212 |
+| 130 | 7,168 question_prof | 6,832 network_life (lowest cash AED 1) | 2,803 | 3,092 | 260, 260 / 209, 209 |
+| 120 | 7,252 question_prof | 6,944 **question_prof** | 3,041 | 2,612 | 253, 253 / 202, 205 |
+
+150 and 120, the two she named, each change an ending. 130 is the only one that passes seeds 7 and 11, so it got two more seeds: 23 fine (7,224 network_life, 200 gives 7,112 network_life), 43 broke on day 1,121 where 200 finishes (6,944). Not kept. The gate itself is not what breaks: the average bot runs out of cash a thousand days after kits open, on research and farm bills, and which seeds do depends on any early change (see below).
+
+### The average bot near day 1,300 to 1,460
+
+It went broke on 2 of the 14 kit gate runs above and on 4 of 30 neighbor card runs (seed 7 or 11, never both), days 1,296 to 1,464, and on the 12 Dec no-sick-kits attempt on day 1,461. On the build as kept and on 45ba126 both seeds finish. What was tried for the neighbor cards and not kept: skipping the first year's 30 days between stories and going ahead of the waiting stories (seed 11 broke day 1,453, seed 7 ended network_life), going ahead only (seed 7 network_life), the bowl at 25 or 30 sold (seed 7 network_life), 20 and 60 sold (seed 7 broke day 1,327). Not looked into: what the bot pays on those days.
+
+### The three players (one run each, scripts not people)
+
+| | perfect before | after | careless before | after | slow before | after |
+|---|---|---|---|---|---|---|
+| first sale | | 1:49 | | 2:28 | | 9:06 |
+| the front desk card | | 3:20 | | 4:08 | | 14:18 |
+| the goldfish bowl card | | not before the first kit | | not before the first kit | | not before the first kit |
+| kits open | | 4:39 | | 9:01 | | 26:18 |
+| first kit sold | 4:58 | 4:47 | 17:23 | 9:47 | 29:04 | 29:14 |
+| longest stretch with nothing new | 35 s | 31 s | 201 s | 19 s | 96 s | 40 s |
+| Feed glows, share of looks with shrimp | 0% | 0% | 51% | 33% | 21% | 2% |
+| Homes notes before the first kit | | 1 | | 3 | | 7 |
+
+Before is the table of "12 Dec, afternoon" (45ba126). The careless player's taps are random and the two runs are different games (9:47 against 17:23), one seed each, so read its row as noise. The slow player tapped Feed 3 times in the whole run (days 43, 51 and 56), Feed glowed in 2% of its looks. The bowl waits behind Mira, the dye offer and the third floor again, 30 game days apart, so no player saw it before the first kit.
+
+### New lines (drafts, hers to rewrite)
+- Feeding: "Fed for 3 days." / "One feeding covers 3 days. An auto feeder in Gear takes over for good." (button title) / "That covers 3 days." and "Covers 3 days." under the Feed button / "They have food for 3 days."
+- Crash before kits: "The illness ran its course in Tank 1. 84 shrimp died, the 5 you bought made it." then "Next time tap the tank for a health check as soon as one looks pale or stops eating." Log: "Tank 1 crashed, 84 shrimp died. The 5 you bought made it".
+- The front desk: "The night guard at the front desk keeps hearing about your shrimp. He wants 3 for a jar on his desk, AED 3 each." Sell him 3: "The jar sits next to the visitor book. He tells everyone who signs in where the shrimp came from." Give him 3: "He says he owes you one. The jar sits next to the visitor book." Not yet: "He says no rush."
+- The goldfish bowl: "The woman in 6A has a goldfish bowl, empty since the goldfish. She wants 4 shrimp for it, AED 3 each. The bowl has no filter." Sell her 4: "She changes a cup of water every morning. They are still there, she says." Tell her to get a filter first: "She says she will think about it. The bowl has a plastic plant in it now."
