@@ -139,6 +139,18 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
   var keep=kitsOpen;window.kitsOpen=function(){return true;};G.notes={list:[],seen:0};delete G.opt.hwI;G.stats.loose=300;G.ps.t+=50000;homesWord();a.kits=nn().length;window.kitsOpen=keep;G.notes={list:[],seen:0};G.stats.loose=0;G.opt.hwN=0;return a;});
  ok(s.n0===0&&s.first.length===1&&s.soon===1&&s.s19===1&&s.s20===2,'a new home is one Word gets around note, the next one waits 20 s of play',s);
  ok(s.lines>=6&&s.lines<=8&&s.all.length===s.lines&&s.uniq===s.lines&&s.num===0&&s.kits===0,'each line once, none names kits or a number to reach, and none once kits are open',s);
+ // 7. the first packing tap says what the money is, until the first kit is packed; the table keeps one size
+ const kitsState=sold=>p.evaluate(sold=>{G=migrate(newGame());G.ob.kit=G.ob.bottle=G.ob.sp4c=G.ob.market=G.ob.up=G.ob.sell=G.ob.tankSee=1;G.ob.feedCue=2;var T=G.tanks[0];T.cycledAt=1;T.had=1;T.feeder=1;T.autoWC=1;T.pop=[{n:10,age:120,sex:'f',b:1},{n:60,age:60,sex:'f'}];G.stats.sold=250;G.stats.born=80;G.emp.kitsOpened=1;G.emp.kitsDay=1;G.money=2000;G.kits.sold=sold||0;Object.keys(MILESTONES).forEach(function(k){if(MILESTONES[k].intro)G.progress.seen[k]=true;});['sale','kits','health','jar','ev_mira'].forEach(function(k){G.progress.seen[k]=true;});G.progress.queue=[];G.opt.hcDone=1;$('milestone-card').hidden=true;SPOT=null;SPOTQ.length=0;$('spot').hidden=true;$('helpsheet').hidden=true;HS_HOLD=null;setSpeed(0);render();selectTab('emp');render();},sold);
+ await kitsState(0);await drain();
+ s=await p.evaluate(()=>{var t=document.querySelector('.ptable'),w=t.querySelector('.pwhat');return {line:w?w.textContent:'',mat:aed(kitMaterials(G)),price:aed(G.kitPrice),btn:$('btn-handstep').textContent,h:Math.round(t.getBoundingClientRect().height),over:t.scrollWidth>t.clientWidth+1||(w&&w.scrollWidth>w.clientWidth+1)};});
+ const hs=[s.h];for(let i=0;i<4;i++){await p.evaluate(()=>{handStep(G);render();});await p.waitForTimeout(120);hs.push(await p.evaluate(()=>Math.round(document.querySelector('.ptable').getBoundingClientRect().height)));}
+ s1=await p.evaluate(()=>{var a={mid:!!document.querySelector('.ptable .pwhat')};handStep(G);render();a.packed=G.emp.handPacked||0;a.after=!!document.querySelector('.ptable .pwhat');return a;});
+ ok(s.line==='One kit of materials is '+s.mat+'. A kit sells for '+s.price+'.'&&/AED/.test(s.mat)&&s.btn.indexOf(s.mat)>=0&&!s.over,'before the first kit one line under the packing table says what the money on the button is',s);
+ ok(hs.every(h=>h===hs[0])&&s1.mid&&s1.packed===1&&!s1.after,'the table keeps one size through the five steps, and the line goes once a kit is packed',{hs,s1});
+ // 8. Quality checks waits for the tenth kit sold
+ await kitsState(9);
+ s=await p.evaluate(()=>{G.kits.sold=9;render();var a={at9:$('qccard').checkVisibility(),due9:!!document.querySelector('.guide-btn[data-act="qc-round"]')||/^qc/.test((guideTarget()||{}).key||''),sick9:sickKitRate(G)};G.kits.sold=10;render();a.at10=$('qccard').checkVisibility();a.btn=!!document.querySelector('#qccard [data-act="qc-round"]');a.due10=qcDue(G);G.kits.sold=4;G.qc.rounds=1;render();a.old=$('qccard').checkVisibility();return a;});
+ ok(!s.at9&&!s.due9&&s.at10&&s.btn&&s.due10&&s.old,'no Quality checks card, QC round button or guide step before the tenth kit sold; a save that did a round keeps the card',s);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
