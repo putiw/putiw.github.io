@@ -24,7 +24,7 @@ const html=fs.readFileSync(__dirname+'/../shrimp/index.html','utf8');
  await p.touchscreen.tap(st.x,st.y);await p.waitForTimeout(50);
  hits=await p.evaluate(()=>PAGE_HITS);if(hits)throw Error('ghost tap went through: '+hits);
  // later taps work again
- await p.waitForTimeout(400);await p.touchscreen.tap(st.x,st.y);await p.waitForTimeout(50);
+ await p.waitForTimeout(400);await p.touchscreen.tap(195,800);await p.waitForTimeout(50);/* 12 Dec: was the card button's spot; with the shorter first kit card that spot is the Feed button, disabled in this made-up save, and a disabled button gives no click */
  hits=await p.evaluate(()=>PAGE_HITS);if(hits<1)throw Error('page taps blocked after the guard');
  if(errs.length)throw Error(errs[0]);
  console.log('card tap checks passed');await b.close();})().catch(e=>{console.error(e.message);process.exit(1);});

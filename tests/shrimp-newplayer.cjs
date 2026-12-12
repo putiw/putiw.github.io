@@ -177,7 +177,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
     await p.evaluate(()=>{var x=Array.from(document.querySelectorAll('section.panel:not([hidden]) button')).filter(function(b){return b.getBoundingClientRect().height>0&&b.getAnimations().some(function(a){return a.playState==='running'&&a.animationName!=='pulse';});})[0];if(x)x.scrollIntoView({block:'center'});});wait(1,2);continue;}
    if(!c&&s.kOpen&&!s.packed&&s.kitsSeen){if(s.tab!=='emp')c=s.taps.find(c=>c.tabk==='emp');else{c=byId(s,'btn-handstep');if(!c){const el=await p.$('#btn-handstep:not([disabled])');if(el){await el.scrollIntoViewIfNeeded().catch(()=>{});wait(1,2);continue;}}}}
    if(!c){const q=s.taps.find(c=>c.q&&c.inPanel&&c.card&&!readHelp[c.card]);if(q){readHelp[q.card]=1;c=q;}}
-   if(!c){const sell=s.taps.find(c=>c.act==='sellall'&&c.inHd);if(sell&&/\d/.test(sell.l)&&!/back in|ready in/i.test(sell.l))c=sell;}
+   if(!c){const sell=s.taps.find(c=>c.act==='sellall'&&c.inHd);if(sell&&/\d/.test(sell.l)&&!/back in|ready in|to grow|buyers in/i.test(sell.l))c=sell;}
    if(!c&&s.n===0&&s.cycled){if(s.tab!=='market')c=s.taps.find(c=>c.tabk==='market');else{const packs=s.taps.filter(c=>c.act==='buy'&&s.cash>=+((c.l.match(/AED (\d+)/)||[])[1]||1e9)+(process.env.NP_PACK==='best'?60:0));c=process.env.NP_PACK==='best'?packs[packs.length-1]:packs[0];}}
    if(!c&&s.n>0&&process.env.NP_GEAR!=='0'&&s.tabs.some(t=>/Gear/.test(t))){/* the first Gear row it can afford with AED 30 over */
     if(s.tab==='up'){const row=s.taps.find(c=>c.inPanel&&/^AED [\d,]+$/.test(c.l)&&s.cash>=+c.l.replace(/[^\d]/g,'')+30),fold=s.taps.find(c=>c.inPanel&&c.shut&&!gearOpen[c.card]);

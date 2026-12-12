@@ -152,6 +152,17 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  await kitsState(9);
  s=await p.evaluate(()=>{G.kits.sold=9;render();var a={at9:$('qccard').checkVisibility(),due9:!!document.querySelector('.guide-btn[data-act="qc-round"]')||/^qc/.test((guideTarget()||{}).key||''),sick9:sickKitRate(G)};G.kits.sold=10;render();a.at10=$('qccard').checkVisibility();a.btn=!!document.querySelector('#qccard [data-act="qc-round"]');a.due10=qcDue(G);G.kits.sold=4;G.qc.rounds=1;render();a.old=$('qccard').checkVisibility();return a;});
  ok(!s.at9&&!s.due9&&s.at10&&s.btn&&s.due10&&s.old,'no Quality checks card, QC round button or guide step before the tenth kit sold; a save that did a round keeps the card',s);
+ // 9. the lines from the report's words list
+ await kitsState(0);s=await p.evaluate(()=>{var T=G.tanks[0];var a={kits0:String(typeof HELP['c-staff']==='function'?HELP['c-staff']():HELP['c-staff'])};G.emp.tools={bag:1};a.kits1=HELP['c-staff']();G.emp.tools={};
+  a.buy=HELP.buycard;a.cycle=MILESTONES.cycle.body;a.kit=MILESTONES.kit.body;a.tab=SPOT_TAB.up+'|'+SPOT_TAB.promote;a.html=document.documentElement.innerHTML.indexOf('This disappears once both reach')<0;
+  selectTab('market');render();var sc=$('sellcard');a.sales=helpText(sc).replace(/<[^>]+>/g,' ');a.det=!!document.querySelector('#sellcard details.sdet #h-sellAge');
+  selectTab('tank');render();a.age=$('agetitle')?$('agetitle').textContent:'';return a;});
+ ok(s.kits0==='A kit takes 8 spare shrimp, never the breeders.'&&/Packers, tools and machines/.test(s.kits1),'the Kits ? names no packers or machines before the first tool',s);
+ ok(!/90-day/.test(s.buy)&&!/wait forever|die off/.test(s.cycle)&&s.kit==='Happy owners tell their friends.'&&s.tab==='Gear, things to buy for the tank.|Ads bring more buyers.'&&s.html,'the Buy shrimp ?, the cycle card, the first kit card, the two tab spotlights and the Water test ? carry the new lines',s);
+ ok(/Young shrimp sell for less than adults/.test(s.sales)&&!/Prime is|¼ price|held back/.test(s.sales)&&s.det,'the Sales ? is its first two sentences, the numbers are behind Sales details',s);
+ ok(/^Ages in Tank 1, each bar is 10 days$/.test(s.age)||s.age==='','the age chart says each bar is 10 days',s);
+ s=await p.evaluate(()=>{var g=migrate(newGame()),T=g.tanks[0];T.had=1;T.pop=[{n:5,age:90,sex:'f',b:1},{n:6,age:0,sex:'f'}];var keep=G;G=g;var a={sh:sellWhyNot(g,1),long:sellWhyNot(g)};T.pop[1].age=-80;a.far=sellWhyNot(g,1);G=keep;return a;});
+ ok(s.sh==='Sell · 45 d to grow'&&s.long==='Sell · ready in 45 d'&&/^Sell · in 1\d\d d$/.test(s.far),'the short Sell label says what the days are for',s);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
