@@ -6893,7 +6893,12 @@ function splitHTML(G,key){var S=SPLITS[key],m=MILESTONES[key];if(SPLIT_ST.k!==ke
 var HOMES={n:0,scale:0,lit:0,zoomAt:0,blinkAt:0,raf:0,ord:{}},HOMES_NAME={1:'Your building',2:'Your street',3:'Abu Dhabi'},HOMES_NOTE={2:'The picture is your street now.',3:'The picture is Abu Dhabi now.'},HOMES_HELP={1:'Every red window is a home with a shrimp tank.',2:'This is your street now.',3:'This is Abu Dhabi now, one red dot is 100 homes.'};
 // 12 Dec (issue 1): before kits, a new home from loose sales is one Word gets around note. At most one per 20 s of play, each line once, no numbers and nothing about what comes next. Page side only, the sim and the bots never see it.
 var HOMES_WORD=['The man in 4B has a tank now. He named all ten.','Someone on the second floor set up a tank, his cat watches it all day.','A kid downstairs took your shrimp to school in a jar. The teacher kept two.','The couple in 2A have a tank now, they argue about who feeds.','The grocery guy has a jar on the counter, six shrimp in it.','A neighbor’s mother came to visit and went home with a bag of shrimp.','The woman across the street put her tank in the window. You can see it from yours.','The barber downstairs has a tank next to the mirror now.'];
-function homesWord(){if(!G||!G.opt||G.opt.all||!G.stats)return;var o=G.opt,n=looseHomes(G);if(o.hwN==null||kitsOpen(G)||n<o.hwN){o.hwN=n;return;}if(n<=o.hwN||(o.hwI||0)>=HOMES_WORD.length)return;var t=storyClock(G);if(o.hwAt!=null&&t-o.hwAt<20000)return;o.hwN=n;o.hwAt=t;noteLine(G,'word',HOMES_WORD[o.hwI||0]);o.hwI=(o.hwI||0)+1;}
+/* 12 Dec (Puti): not a note for every home. The first note comes on the first or second new home, then one every 2 to 4 new homes, the gap and the order of the 8 lines both from G.hseed, so each game reads differently and a reload does not reshuffle. Still 20 s of play apart, each line once, none once kits are open. */
+function homesSeed(G){if(G.hseed==null)G.hseed=G.oseed!=null?(Math.imul((G.oseed|0)^0x9e3779b9,2654435761)>>>0):(Date.now()>>>0);return G.hseed>>>0;}
+function hwRand(G,i){var h=(homesSeed(G)^0x5bd1e995)>>>0;h=Math.imul(h^(i+1),16777619)>>>0;h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;return (h^(h>>>16))>>>0;}
+function hwGap(G,i){return i===0?1+hwRand(G,0)%2:2+hwRand(G,i)%3;}
+function hwOrder(G){var o=[],n=HOMES_WORD.length;for(var j=0;j<n;j++)o.push(j);for(var k=n-1;k>0;k--){var r=hwRand(G,100+k)%(k+1),t=o[k];o[k]=o[r];o[r]=t;}return o;}
+function homesWord(){if(!G||!G.opt||G.opt.all||!G.stats)return;var o=G.opt,n=looseHomes(G),i=o.hwI||0;if(o.hwN==null||kitsOpen(G)||n<o.hwN){o.hwN=n;o.hwNext=n+hwGap(G,i);return;}if(o.hwNext==null)o.hwNext=o.hwN+hwGap(G,i);if(n<o.hwNext||i>=HOMES_WORD.length)return;var t=storyClock(G);if(o.hwAt!=null&&t-o.hwAt<20000)return;o.hwN=n;o.hwAt=t;noteLine(G,'word',HOMES_WORD[hwOrder(G)[i]]);o.hwI=i+1;o.hwNext=n+hwGap(G,i+1);}
 function homesOn(G){return homesShown(G)>=2&&!regOpen(G,'uae')&&!G.left&&!G.voyage&&!G.emp.won&&!G.emp.ended;}
 function homesScale(G){var n=homesShown(G),s=n>=201?3:n>=17?2:1,o=G.opt;if(!(o.hscale>=s))o.hscale=s;return o.hscale;}/* never goes back */
 function homesRng(seed){var h=(seed>>>0)||1;return function(){h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;h=(h^(h>>>16))>>>0;return h/4294967296;};}
@@ -6920,7 +6925,7 @@ function homesTick(){var t=performance.now()/1000;if((HOMES.zoomAt&&t-HOMES.zoom
 function renderHomes(G){var c=$('c-homes');if(!c)return;var on=homesOn(G),mk=activeTab==='market'&&!$('tab-market').hidden,host=mk?$('p-market'):$('p-emp');
  if(on){if(mk){if(host.firstElementChild!==c)host.insertBefore(c,host.firstElementChild);}else if(c.parentNode!==host)host.appendChild(c);}
  if(c.hidden===on)c.hidden=!on;if(!on)return;
- if(G.hseed==null)G.hseed=G.oseed!=null?(Math.imul((G.oseed|0)^0x9e3779b9,2654435761)>>>0):(Date.now()>>>0);
+ homesSeed(G);
  var n=homesShown(G),s=homesScale(G),now=performance.now()/1000;
  if((G.opt.hnote||1)<s){G.opt.hnote=s;HOMES.zoomAt=now;noteLine(G,'word',HOMES_NOTE[s]);}
  if(HOMES.n&&n>HOMES.n&&HOMES.g===G)HOMES.blinkAt=now;HOMES.n=n;HOMES.scale=s;HOMES.g=G;
