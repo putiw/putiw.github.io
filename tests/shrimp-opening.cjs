@@ -81,6 +81,11 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  // ---- 12 Dec fixes (claude/shrimp-opening-fixes-12dec.md) ----
  // a new game with a cycled tank, on Trade, nothing bought yet
  const stockable=()=>p.evaluate(()=>{window.save=function(){};SPOT=null;SPOTQ.length=0;$('spot').hidden=true;$('helpsheet').hidden=true;G=migrate(newGame());G.ob.kit=G.ob.bottle=G.ob.sp4c=1;G.progress.queue=[];G.progress.seen.cycled=true;G.tanks[0].cycledAt=1;window.safeToStock=function(){return true;};G.progress.lastAck=null;$('milestone-card').hidden=true;setSpeed(0);render();selectTab('market');render();return {tab:activeTab,rows:document.querySelectorAll('#shopshrimp [data-act="buy"]').length};});
+ // 2. the ring is on the Buy shrimp card, no row has it
+ s=await stockable();await p.waitForTimeout(300);
+ s=await p.evaluate(()=>{render();var c=document.querySelector('.coll[data-k="buy"]');var a={g:(guideTarget()||{}).key,card:!!c&&c.classList.contains('guide-card'),rows:document.querySelectorAll('#shopshrimp .guide-btn').length};G.tanks[0].had=1;G.stats.wiped=1;render();var g2=guideTarget()||{};a.g2=g2.key;a.rows2=document.querySelectorAll('#shopshrimp .guide-btn').length;a.card2=c.classList.contains('guide-card');return a;});
+ ok(s.g==='buy'&&s.card&&s.rows===0,'before the first shrimp the ring is on the Buy shrimp card, not on the AED 15 row',s);
+ ok(/^rebuy/.test(s.g2)&&s.card2&&s.rows2===0,'after a wipe the same: the card, no row',s);
  // 1. the first purchase stays on Trade, the Tank tab glows once at 10 shrimp
  s=await stockable();await p.waitForTimeout(800);await quiet();await p.click('#shopshrimp [data-act="buy"]');await p.waitForTimeout(300);await quiet();
  let s1=await p.evaluate(()=>({tab:activeTab,n:Math.round(totalN(G.tanks[0])),see:$('tab-tank').classList.contains('see'),flag:!!G.ob.tankSee,speed:speed,toast:$('toast').textContent}));
