@@ -65,6 +65,10 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  await p.waitForTimeout(1500);const spA=await p.evaluate(()=>({spot:!$('spot').hidden,help:!$('helpsheet').hidden}));
  await p.evaluate(()=>{$('hs-x').click();});await p.waitForTimeout(1800);const spB=await p.evaluate(()=>({spot:!$('spot').hidden,help:!$('helpsheet').hidden,text:$('spot-text').textContent}));await quiet();
  ok(s.open&&spA.help&&!spA.spot&&!spB.help&&spB.spot&&spB.text==='a line','a spotlight waits while a ? is open, and comes once it is closed',{s,spA,spB});
+ // ---- 12 Dec: a card closes an open ? (the Equipment ? sat on top of the Babies card and covered its button) ----
+ s=await p.evaluate(()=>{SPOT=null;SPOTQ.length=0;$('spot').hidden=true;var q=Array.from(document.querySelectorAll('#p-tank .card .qhelp')).filter(function(x){return x.checkVisibility();})[0];if(q)q.click();var open=!$('helpsheet').hidden;G.progress.seen.hatch=false;G.progress.queue=['hatch'];renderMilestone.last=null;render();return {open:open,card:!$('milestone-card').hidden,help:!$('helpsheet').hidden};});
+ await p.waitForTimeout(300);const cb=await p.evaluate(()=>{var b=document.querySelector('#milestone-card [data-act="milestone-next"]'),r=b.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);var o={help:!$('helpsheet').hidden,top:!!t&&(t===b||b.contains(t))};b.click();return o;});
+ ok(s.open&&s.card&&!cb.help&&cb.top,'a card closes an open ?, its button is on top',{s,cb});await p.waitForTimeout(400);await quiet();
  // ---- 12 Dec: the Babies card names the sell age the game uses (it said 60 after new games went to 45) ----
  s=await p.evaluate(()=>{var g=migrate(newGame()),a=MILESTONES.hatch.bodyFn(g);g.tanks[0].set.sellAge=60;return {a:a,b:MILESTONES.hatch.bodyFn(g),age:migrate(newGame()).tanks[0].set.sellAge};});
  ok(s.age===45&&/sold at 45 days old/.test(s.a)&&!/\{age\}|60 days/.test(s.a)&&/sold at 60 days old/.test(s.b),'the Babies card says the sell age the tank has',s);
