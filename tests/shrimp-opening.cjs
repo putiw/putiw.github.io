@@ -108,11 +108,12 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  s2=await p.evaluate(()=>{render();return {dot:$('tab-up').classList.contains('guide')};});
  await p.evaluate(()=>$('tab-up').click());await drain();
  let s3=await p.evaluate(()=>{render();var r=document.querySelector('#upgrades .item.guide-row');return {row:r?r.querySelector('h3').textContent:'',n:document.querySelectorAll('.guide-row').length,btn:!!document.querySelector('#upgrades .guide-btn'),card:!$('equipcard').classList.contains('shut')};});
- await p.evaluate(()=>$('tab-tank').click());await drain();await p.evaluate(()=>{G.tanks[0].handUntil=0;render();});await feedTap();await p.waitForTimeout(900);
+ await p.evaluate(()=>$('tab-tank').click());await drain();await p.evaluate(()=>{G.tanks[0].handUntil=0;render();});await feedTap();const f10=await p.evaluate(()=>{render();return {note:$('f-foodnote').textContent,title:$('tb-feed').title,left:handLeft(G,G.tanks[0]),msg:$('feed-msg').textContent,glow:$('tb-feed').classList.contains('first-feed')};});await p.waitForTimeout(900);
  let s4=await p.evaluate(()=>{render();var a={cue:G.ob.feedCue,spot:!$('spot').hidden,dot:$('tab-up').classList.contains('guide')};selectTab('up');render();a.row=document.querySelectorAll('.guide-row').length;var g=migrate(newGame());g.tanks[0].feeder=1;a.old=migrate(g).ob.feedCue;selectTab('tank');return a;});
  ok(s.up&&s.gear&&!s.dis&&!s.cue&&/auto feeder feeds them every day/.test(s1.spot)&&s1.el==='tab-up'&&s1.cue===1,'the first Feed tap with Gear open: one spotlight on the Gear tab about the auto feeder',{s,s1});
  ok(s2.dot&&/Auto feeder/.test(s3.row)&&s3.n===1&&!s3.btn&&s3.card,'then the Gear tab has its dot and the Auto feeder row is ringed, the row and not the button',{s2,s3});
  ok(s4.cue===2&&!s4.spot&&!s4.dot&&s4.row===0&&s4.old===2,'once: after Gear has been looked at a Feed tap shows nothing more, and a save with a feeder never gets it',s4);
+ ok(f10.left===3&&/Fed for 3 days/.test(f10.note)&&/covers 3 days/.test(f10.title)&&/covers 3 days|food for 3 days/i.test(f10.msg)&&!f10.glow,'12 Dec item 10: before the auto feeder a Feed tap covers 3 days, the note, the button title and the line under it say so, no glow',f10);
  // 4. the sickness sign after the first taught check is a note that stays until tapped
  await p.evaluate(()=>{G.tanks[0].feeder=1;selectTab('tank');});await drain();
  s=await p.evaluate(()=>{var T=G.tanks[0];T.pop=[{n:12,age:80,sex:'f',b:1}];T.ill=null;T.cleanDay=-99;var ev=QUIET.filter(function(q){return q.id==='sick';})[0];var keep=Math.random;

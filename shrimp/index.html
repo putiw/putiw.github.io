@@ -2020,6 +2020,7 @@ consolidate(T);illDay(G,T,i);glassGrow(G,T);if(T.treats)for(var tk in T.treats)i
   pay(G,dailyCost(G,T),'running');
   if(T.feeder)feed(G,T,T.set.autoRation/100,true);
   else if(techCover(G,i))feed(G,T,T.set.ration/100,true);
+  else if(N>=0.5&&handLeft(G,T)>0&&T.handRel!==Math.floor(day)){var hm=appetite(T)*(T.handR||T.set.ration/100);if(hm>0)foodIn(T,hm);T.handRel=Math.floor(day);}/* paid for at the tap */
   if(T.autoWC&&day%T.set.autoWCDays===0){if(wcWeek(G,T)+T.set.autoWCPct<=WC_AUTO_MAX)waterChange(G,T,T.set.autoWCPct,true);}
   else if(techCover(G,i)&&N>=1&&day-(T.lastWC||-99)>=2){
     var P2=ppm(T);
@@ -2077,13 +2078,16 @@ function dayRollover(G){
 function feed(G,T,ration,auto){
   if(totalN(T)<0.5)return null;
   var mg=appetite(T)*ration;if(mg<=0)return null;
-  if(!auto){G.ob.feeds=(G.ob.feeds||0)+1;if(!T.feeder)T.handUntil=Math.floor(td(G,T))+1;}
-  var f=FOODS[T.set.food||0],cost=mg*f.g/1000*(rd(G,'algae')?.85:1),c=T.chem;
-  c.foodQ=((c.foodQ||1)*c.food+f.q*mg)/(c.food+mg);
-  c.food+=mg;pay(G,cost,'food');
-  return{mg:mg,cost:cost,food:f.name};
+  /* 12 Dec item 10 (Puti): until the first auto feeder a hand feeding covers 3 days. The tap feeds today and pays for the days it adds, tankRoll puts the same ration in on the days after (handRel is the day last fed, handTap the day of the last tap that put food in). A tap on a day tankRoll already fed only moves the cover on. */
+  var days=1,put=true;
+  if(!auto){G.ob.feeds=(G.ob.feeds||0)+1;if(!T.feeder){var d0=Math.floor(td(G,T)),to=d0+handDays(G),add=Math.max(0,to-Math.max(T.handUntil||0,d0));T.handUntil=Math.max(T.handUntil||0,to);T.handR=ration;put=!(T.handRel===d0&&T.handTap!==d0);days=put?Math.max(1,add):add;if(put){T.handRel=d0;T.handTap=d0;}}}
+  var f=FOODS[T.set.food||0],cost=mg*f.g/1000*(rd(G,'algae')?.85:1)*days;
+  if(put)foodIn(T,mg);if(cost>0)pay(G,cost,'food');
+  return{mg:put?mg:0,cost:cost,food:f.name};
 }
+function foodIn(T,mg){var f=FOODS[T.set.food||0],c=T.chem;c.foodQ=((c.foodQ||1)*c.food+f.q*mg)/(c.food+mg);c.food+=mg;}
 // Days a hand feeding still covers, counting today.
+var HAND_DAYS=3;function handDays(G){return G.tanks.some(function(t){return t.feeder;})?1:HAND_DAYS;}
 function handLeft(G,T){return T.feeder||!T.handUntil?0:Math.max(0,T.handUntil-Math.floor(td(G,T)));}
 function feedCost(T,ration){return appetite(T)*ration*FOODS[T.set.food||0].g/1000;}
 
@@ -5245,7 +5249,7 @@ function updateVitals(){
   setT('vv-nutr',N<1?'-':Math.round(nv)+'%');
   $('vm-nutr').className='vm '+ns;$('vb-nutr').style.width=(N<1?0:clamp(nv/160*100,0,100))+'%';
   setT('vv-food',Math.round(c.food)+' mg');
-  var hl=handLeft(G,T);setT('tb-feed','Feed');$('tb-feed').title=T.feeder?'The auto feeder already feeds this tank. This adds more on top.':'One feeding covers a day. An auto feeder in Gear takes over for good.';$('tb-feed').disabled=N<1;$('tb-feed').classList.toggle('first-feed',N>=1&&!T.feeder&&(!(G.ob.feeds||0)&&gaugeById('hunger').get(T)>=35||hl<=0&&(gaugeById('hunger').get(T)>=65||T.chem.nutr<0.6)));
+  var hl=handLeft(G,T);setT('tb-feed','Feed');$('tb-feed').title=T.feeder?'The auto feeder already feeds this tank. This adds more on top.':(handDays(G)>1?'One feeding covers '+HAND_DAYS+' days.':'One feeding covers a day.')+' An auto feeder in Gear takes over for good.';$('tb-feed').disabled=N<1;$('tb-feed').classList.toggle('first-feed',N>=1&&!T.feeder&&(!(G.ob.feeds||0)&&gaugeById('hunger').get(T)>=35||hl<=0&&(gaugeById('hunger').get(T)>=65||T.chem.nutr<0.6)));
   setT('tb-wc','Water');
   var sa=sellAll(G,true);setT('tb-sell',sa.count>0?'Sell '+sa.count+' · '+aed(sa.revenue):sellWhyNot(G,!$('tb-feed').hidden&&!$('tb-wc').hidden));$('tb-sell').disabled=sa.count<=0;$('tb-sell').classList.toggle('wait',sa.count<=0);
   var wst='ok',tmp=null;[['no3'],['kh'],['gh'],['temp']].forEach(function(x){var g=gaugeById(x[0]),v=g.get(T),q=gstate(g,v);if(x[0]==='temp'){if(q.st!=='ok')tmp=v>25?'too warm':'too cold';}else if(q.st==='bad')wst='bad';else if(q.st==='warn'&&wst!=='bad')wst='warn';});
@@ -5409,7 +5413,7 @@ function updateFeed(){
   var fr=app>0?clamp(c.food/(app*1.5),0,1):0;
   $('f-foodbar').style.width=(fr*100).toFixed(1)+'%';
   var hrs=app>0?c.food/(0.03125*app):0;
-  var hl2=handLeft(G,T);setT('f-foodnote',N>=1&&!T.feeder&&hl2>0?(hl2>1?'Fed for today and tomorrow.':'Fed for today. Feed again tomorrow.'):c.food<0.5?(N>=1?'Nothing left. They are grazing on biofilm only.':'Empty.'):'≈ '+(hrs<36?Math.round(hrs)+' h':trim(hrs/24,1)+' days')+' of food. Leftovers rot into ammonia.');
+  var hl2=handLeft(G,T);setT('f-foodnote',N>=1&&!T.feeder&&hl2>0?(hl2>2?'Fed for '+hl2+' days.':hl2>1?'Fed for today and tomorrow.':'Fed for today. Feed again tomorrow.'):c.food<0.5?(N>=1?'Nothing left. They are grazing on biofilm only.':'Empty.'):'≈ '+(hrs<36?Math.round(hrs)+' h':trim(hrs/24,1)+' days')+' of food. Leftovers rot into ammonia.');
   var lite=feedLite(G);['feedg','f-foodg','f-ration','h-ration','feed-msg'].forEach(function(id){$(id).hidden=lite||(!!T.feeder&&(id==='f-ration'||id==='h-ration'));});
   setEmphasisText('h-ration',N>=1?'100% = full appetite. They graze, so 80% is usually enough. Above 100% rots.':'Ration is a share of their daily appetite.',['100%','80%','Above 100%']);
 }
@@ -8573,7 +8577,7 @@ function initControls(){
     }
     else if(a==='feed'){if(T.feeder&&G.ps)G.ps.manual++;
       var r=feed(G,T,T.set.ration/100);if(r)feedCue();
-      if(r){var msg='Fed '+Math.round(r.mg)+' mg of '+r.food.toLowerCase()+' for '+aed(r.cost)+(T.feeder?'':(G.ob.feeds||0)<=8?'. That covers a day. You only feed by hand until you buy an auto feeder (AED 90 in Gear).':'. Covers a day.');setT('feed-msg',msg);tvFeed(TVM,r.mg);
+      if(r){var hcv=handDays(G)>1?HAND_DAYS+' days':'a day',msg=!r.mg?'They have food for '+handLeft(G,T)+' days.':'Fed '+Math.round(r.mg)+' mg of '+r.food.toLowerCase()+' for '+aed(r.cost)+(T.feeder?'':(G.ob.feeds||0)<=8?'. That covers '+hcv+'. You only feed by hand until you buy an auto feeder (AED 90 in Gear).':'. Covers '+hcv+'.');setT('feed-msg',msg);if(r.mg)tvFeed(TVM,r.mg);
 }
       bump(b);
     }
