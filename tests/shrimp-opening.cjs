@@ -60,6 +60,9 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  ok(s.max===2&&s.c&&/2× is safe/.test(t2),'babies seen, still at 1x: one spotlight on 2x',{s,t2});
  s=await p.evaluate(()=>{SPOTQ.length=0;speed2Cue();var a=SPOTQ.length;delete G.ob.sp2c;setSpeed(2);speed2Cue();return {again:a,at2:SPOTQ.length,c:!!G.ob.sp2c};});
  ok(s.again===0&&s.at2===0&&s.c,'never twice, and never for a player already at 2x',s);
+ // ---- 12 Dec: the Babies card names the sell age the game uses (it said 60 after new games went to 45) ----
+ s=await p.evaluate(()=>{var g=migrate(newGame()),a=MILESTONES.hatch.bodyFn(g);g.tanks[0].set.sellAge=60;return {a:a,b:MILESTONES.hatch.bodyFn(g),age:migrate(newGame()).tanks[0].set.sellAge};});
+ ok(s.age===45&&/sold at 45 days old/.test(s.a)&&!/\{age\}|60 days/.test(s.a)&&/sold at 60 days old/.test(s.b),'the Babies card says the sell age the tank has',s);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

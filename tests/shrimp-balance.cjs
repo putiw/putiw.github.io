@@ -643,7 +643,7 @@ acknowledgeMilestone(g);acknowledgeMilestone(g);g.ps.t+=5000;detectMilestones(g)
 if(!(introGap(g.progress)>=15000&&introGap(g.progress)<=35000))throw Error('Gap 15 to 35 s');g.ps.t+=Math.max(0,introGap(g.progress)-5000);detectMilestones(g);if(g.progress.queue[0]!=='ev_mira')throw Error('Content card after the gap');acknowledgeMilestone(g);
 g.ps.t+=1000;g.money=-1e6;g.emp.broke=1;var p=g.progress;p.seen.gameover=false;if(CARD_NOW.indexOf('broke')<0||CARD_NOW.indexOf('gameover')<0)throw Error('Urgent cards skip the gap');
 `);
-if(!html.includes('The babies can be sold at 60 days old'))throw Error('Pass 132: waiting note on the Babies card');
+if(!html.includes('The babies can be sold at {age} days old')||!/MILESTONES\.hatch\.bodyFn=/.test(html))throw Error('Pass 132: waiting note on the Babies card (12 Dec: the age is the tank\'s sell age, filled in by bodyFn)');
 check('Pass 133: first summer stays under 28.5 °C, the second can be hotter; packers short of shrimp are counted',`
 var g=newGame();g.hot={until:400,add:3};for(var d=0;d<365;d+=5){g.day=d;if(roomT(g,d)>28.3+1e-9)throw Error('First summer too hot on day '+d);}
 var hi=0;for(d=365;d<730;d+=5){g.day=d;hi=Math.max(hi,roomT(g,d));}if(!(hi>29))throw Error('Second summer can get hot');
