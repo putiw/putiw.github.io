@@ -11,7 +11,7 @@
 //     slow      screen only. Waits 5 to 10 s of play before each tap, longer after text (4 words a second). Keeps time at 1x.
 //               Reads a card and takes its first answer, opens each card's ? once, follows a glow, sells when Sell is live,
 //               buys the first Gear row it can afford with AED 30 over, taps the packing table when it can,
-//               taps Check shrimp after the toast that some look off or when the red !! is about sickness. A health check it
+//               taps Check shrimp after the toast or the note that some look off, or when the red !! is about sickness. A health check it
 //               opens is assumed found and cured (the minigame is not played by hand here).
 //   NP_GEAR 0: the slow player never buys in Gear (a hand feeder). NP_PACK best: the slow player buys the dearest pack that leaves AED 60 (default: the first row, the one the game rings).
 //   NP_END kit (default: the first kit sold) | kits (the kits card), NP_RATE page clock against the wall clock (default 3),
@@ -169,7 +169,7 @@ function LOOK(){var o={};function vis(e){if(typeof e==='string')e=document.getEl
    else if(s.ts){c=byAct(s,'ts-upg')||byAct(s,'ts-close')||byAct(s,'ts-later');}
    else if(s.hc||s.lock){await p.evaluate(()=>{try{if(window.HC&&!HC.qc&&!HC.cull){var T=G.tanks[HC.i];if(T&&T.ill){var il=illById(T.ill.type||T.ill.id);treatIll(G,HC.i,il&&il.cure||'water',1,il&&il.cure==='salt'?{ok:true,loss:0}:undefined);}HC.result='cured';}closeHealth();if(typeof tvUnlock==='function'&&window.TVLOCK)tvUnlock();render();}catch(e){}});const d=byAct(s,'tv-done')||byAct(s,'hc-close');if(d)await tap(d);wait(5,10);continue;}
    else if(s.speed!==1&&play-lastSpeedTap>4){c=s.taps.find(c=>c.speed&&/^1×/.test(c.l));lastSpeedTap=play;}
-   if(/look off|check them|still sick/i.test(s.toast)||/c-sick/.test(s.alert))sickCue=play;/* it read the toast, or the red !! is about sickness */
+   if(/look off|check them|still sick/i.test(s.toast)||/look off/i.test(s.note||'')||/c-sick/.test(s.alert))sickCue=play;/* 12 Dec: the sign is a note that stays since the opening fixes *//* it read the toast, or the red !! is about sickness */
    if(!c&&sickCue>lastCheck&&play-lastCheck>20&&s.n>0){/* at most one check every 20 s, so Water and Feed get their turn */if(s.tab!=='tank')c=s.taps.find(c=>c.tabk==='tank');else{c=s.taps.find(c=>/^Check shrimp/.test(c.l));if(c)lastCheck=play;else{await p.evaluate(()=>window.scrollTo(0,0));wait(1,2);continue;}}}
    const gk=c=>c.l.replace(/[\d.,]+/g,'#');
    if(!c){/* a glow: the one ignored longest; one answered under 8 s ago lets the other rules have a turn */const gl=s.taps.filter(c=>c.glow&&!c.canvas&&!c.q&&!c.speed&&!(process.env.NP_PACK==='best'&&c.act==='buy')&&play-(glowAt[gk(c)]||-99)>8).sort((a,b)=>(glowAt[gk(a)]||-99)-(glowAt[gk(b)]||-99));if(gl.length){c=gl[0];glowAt[gk(c)]=play;}}

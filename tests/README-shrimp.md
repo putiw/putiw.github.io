@@ -5206,3 +5206,73 @@ changed vs 9d44be1: cardlag, m-cards, bot-cards, projtabs, tank1, yourtank, m-ta
 | layout | warn | 91 | 3 things overflow |
 | tight | ok | 126 | 0 findings |
 
+## 12 Dec, afternoon (shrimp-v2, BUILD v2i): the opening fixes, items 1 to 9 (`claude/shrimp-opening-fixes-12dec.md`)
+
+Puti, 12 Dec 11:33: "yeah do all the fixes pelase", and the first purchase should not jump to Tank. One commit each on `shrimp-v2` from 6dda0a1, a check each in `tests/shrimp-opening.cjs` (51 checks, was 25; the new ones fail on 6dda0a1) or `tests/shrimp-balance.cjs`. Not deployed. Items 10 to 13 (the balance changes) are for the next chat.
+
+1. **The first purchase stays on Trade** (hers). `selectTab('tank')` is gone from the `buy` handler. `tankSeeCue`: at 10 shrimp in Tank 1 with another tab open the Tank tab pulses until it is opened, once per game (`G.ob.tankSee`; `migrate` marks a save that had shrimp). Five shrimp is no pulse. The 1x toast, the pause pill and the Feed glow are in the header or fixed, they read the same from Trade.
+2. **The ring is on the Buy shrimp card.** `guideTarget` `buy` and `rebuy` have no `sel`, so no row is ringed.
+3. **Feed and the feeder.** a: `feedCue`, the first Feed tap with Gear open and no feeder is one spotlight on the Gear tab, then the Auto feeder row is ringed (the row, not the button) until Gear has been looked at. c: Gear opens with the first shrimp. Bots the same on seeds 7 and 11, kept.
+4. **The sickness sign stays.** After the first taught check the quiet event's line is a note banner with the tank's name that stays until tapped, swiped, or the tank is opened (`signNote`, `G.sign`). No toast for it then. Before the first check nothing changed.
+5. **Time stops while a ? is open** (`HS_HOLD`), the speed comes back when it closes, Tank 1's own clock holds too (`ownHold`), no pause pill meanwhile. A ? opened while paused leaves the game paused.
+6. **Homes notes before kits** (`homesWord`, `HOMES_WORD`): a new home from loose sales is one Word gets around note, 20 s of play apart, 8 lines, each once. Page side only.
+7. **The packing table says what the money is** until the first kit is packed: "One kit of materials is AED 102. A kit sells for AED 250." from `kitMaterials(G)` and `G.kitPrice`. The table is the same height through the five steps.
+8. **Quality checks.** For a tapping player the card already waited for the tenth kit sold (`QC_FROM`); the card in the review's pictures was the perfect bot doing rounds through the sim. Now one function (`qcOn`) and a check. **Not kept:** no sick kits before the tenth kit, with or without no round due. Table below.
+9. **The lines** (report words list 5 to 15), all in as drafted: the 2x spotlight, the Buy shrimp ?, the cycle card (sentence cut), the Sales ? (its two number lines moved into Sales details), the Water test ? (sentence cut), the age chart title, the Gear and Ads tab spotlights, the Kits ? before the first tool, the first kit card, the culling spotlight. "Sell · 45 d to grow" fits at 360 with two digits (109 of 111 px), 100 days and more keep "Sell · in 120 d". No test locked an old wording.
+
+Also: the 2x cue waits while the first sickness is taught (it took the turn of Show me's spotlight; `m-health` failed on 6dda0a1 too). `shrimp-cardtap` taps a fixed spot for its last tap (the shorter first kit card put its old spot on a disabled Feed button). `run.cjs` knows `flashSwipe`, `ownHold`, `pauseCue`.
+
+**Bots, seeds 7 and 11** (`/tmp/bots.sh`: average and strong cold, `SHRIMP_GAME_PATH` on a copy)
+
+| build | avg 7 | avg 11 | strong 7 | strong 11 |
+|---|---|---|---|---|
+| 6dda0a1 | Earth 7,196 question_prof, first kit 294 | Earth 7,028 network_life, first kit 293 | 2,523 empire_dictator | 2,870 empire_dictator |
+| items 1 to 9 as kept | the same | the same | the same | the same |
+| item 8 with no sick kits and no round due before 10 kits (not kept) | broke on day 1,461 | broke on day 1,461 | 2,611 empire_dictator | not finished |
+| item 8 with no sick kits before 10 kits only (not kept) | broke on day 1,461 | Earth 6,888 network_life | 2,523 | 2,870 |
+
+**Three players to the first kit sold** (`tests/shrimp-newplayer.cjs`, one run each, Chromium 390, scripts not people)
+
+| | perfect before | after | careless before | after | slow before | after |
+|---|---|---|---|---|---|---|
+| first kit sold | 5:00 | 4:58 | none in 25:00 | 17:23 | 32:39 to 35:26 | 29:04 |
+| longest stretch with nothing new | 79 s | 35 s | 279 s | 201 s | 352 s | 96 s |
+| Feed glows, share of looks with shrimp | | 0% | 29% | 51% | 95% | 21% |
+| tank wiped | no | no | 19:01 | no | no (once in the run that ignored the toast) | no |
+
+The slow player bought the auto feeder by itself (Feed left the header at 9:44; before it never did). The careless player's tank lived this time, so it hand fed for longer: its Feed share went up, one seed. The slow player saw all 8 Homes notes between 15:33 and 22:27, then none.
+
+`node tests/run.cjs changed --base=6dda0a1` (8e3fc17, 12.6 min; `m-health` then fixed and rerun, 10 checks pass):
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | 20 | WIN 2523 empire_dictator |
+| avg | ok | 54 | earth 7196 |
+| balance | ok | 7 | 184 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| kind | ok | 83 | WIN 4332 question_lucky |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| effects-sim | ok | 0 | 14 action checks passed |
+| sound | ok | 1 | all ok |
+| gates | ok | 8 | 3023 gate checks on 327 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| tank1 | ok | 30 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| m-tank | ok | 17 | PASS 9 tank moment checks |
+| opening | ok | 63 | all 51 opening checks passed |
+| fresh | ok | 5 | all ok |
+| cardlag | ok | 2 | avg: true but never shown by day 7196: party1 (day 404, dropped), party2 (day 2660, dropp |
+| m-cards | ok | 40 | PASS 39 cards moment checks |
+| m-health | FAIL | 7 | FAIL 1 moment checks (health): |
+| m-kits | ok | 50 | PASS 299 kits moment checks |
+| kitpack | ok | 5 | kit packing checks passed |
+| m-you | ok | 4 | PASS 9 you moment checks |
+| tight | ok | 132 | 0 findings |
+| bot-cards | ok | 0 | projtabs      ... ok 12s  4 project tab checks passed |
+| endcards | ok | 19 | 50 ending card checks passed |
+| tapall | ok | 507 | PASS 122 taps 100 ms after a render all changed the save (204 repeats skipped) (38 stages: |
+| greyreason | ok | 171 | PASS (171 s) 475 grey buttons all say why, 156 dotted titles all open, 283 snapshots |
+| layout | warn | 95 | 3 things overflow |
+| m-v2 | ok | 109 | PASS 249 v2 moment checks |
