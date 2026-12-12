@@ -4935,7 +4935,7 @@ function trim(n,d){return String(+Number(n).toFixed(d));}
 (function(){var vv=window.visualViewport,fix=function(){var a=document.activeElement,typing=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(range|checkbox|radio|button)$/.test(a.type||''));document.body.classList.toggle('kbd',typing&&!!vv&&vv.height<window.innerHeight*0.8);var t=document.querySelector('.tabs');if(t&&t.style.transform)t.style.transform='';};if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);}document.addEventListener('focusin',function(){setTimeout(fix,300);});document.addEventListener('focusout',function(){setTimeout(fix,50);setTimeout(fix,400);});})();
 // No browser feel: no pinch or double-tap zoom, no long-press menu outside text fields.
 (function(){var stop=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(k){document.addEventListener(k,stop,{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('contextmenu',function(e){var t=e.target;if(!(t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault();});})();
-var toastT=null,NF=null,BUILD='2026-12-12T13:00-v2i';
+var toastT=null,NF=null,BUILD='2026-12-12T13:03-v2i';
 function buildDate(){var m=BUILD.match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);if(!m)return '';return 'Updated '+(+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1]+(m[4]?', '+m[4]+' UAE':'');}
 // Background sound, the same as the shrimp tanks game: water and music, each a loop that fades in and out over itself.
 // Same graph and numbers as there: master 0.82, ambient bus 0.5, water 0.4 (4.8 s fades), music 0.16 (2.2 s fades).
@@ -5704,12 +5704,12 @@ function initHelp(){document.querySelectorAll('main .card[id]').forEach(function
   });
  // Pass 180: help opens in one fixed sheet over the page, never inside the card, so nothing under it moves.
  var hs=document.createElement('div');hs.id='helpsheet';hs.className='helpsheet';hs.hidden=true;hs.setAttribute('role','dialog');hs.innerHTML='<div class="hs-in"><div class="hs-hd"><b id="hs-t"></b><button type="button" class="btn" id="hs-x">Close</button></div><div class="helpbox" id="hs-b"></div></div>';document.body.appendChild(hs);
- var hsFor=null,hsShut=function(){hs.hidden=true;if(hsFor)hsFor.setAttribute('aria-expanded','false');hsFor=null;};
+ var hsFor=null,hsShut=function(){hs.hidden=true;if(hsFor)hsFor.setAttribute('aria-expanded','false');hsFor=null;if(HS_HOLD!=null){var hh=HS_HOLD;HS_HOLD=null;setSpeed(hh);}};/* 12 Dec (issue 2): time stops while a ? is open and the speed comes back when it closes, like a card (a slow reader lost 14 shrimp to one ?) */
  hs.addEventListener('click',function(e){if(e.target===hs||e.target.id==='hs-x')hsShut();});
  document.addEventListener('click',function(e){var b=e.target.closest('.qhelp,[data-hs]');if(!b){if(!hs.hidden&&!e.target.closest('#helpsheet')&&!(e.target.closest&&e.target.closest('#hard-al input[data-al]')))hsShut();return;}/* Pass 307: a tap on a route slider keeps its help open */if(b.dataset.act)return;/* Pass 268 (item 30): a ? with its own action (the Wellbeing ?, wb-help) is left to that handler; this one swallowed it and opened nothing */e.preventDefault();e.stopPropagation();
   if(hsFor===b){hsShut();return;}var c=b.dataset.help&&$(b.dataset.help),h=b.dataset.ht?'<p>'+b.dataset.ht+'</p>':c?helpText(c):'';if(!h)return;
   if(c)psNote('help',c.id);var hd=c&&(c.querySelector(':scope>.hd h2,:scope>summary h2')||c.querySelector(':scope>.hd,:scope>summary'));$('hs-t').textContent=b.dataset.htitle||(hd?hd.textContent.replace(/\?$/,'').trim():'');$('hs-b').innerHTML=h;
-  if(hsFor)hsFor.setAttribute('aria-expanded','false');hsFor=b;b.setAttribute('aria-expanded','true');hs.hidden=false;hsPlace(b);hsTrack();},true);
+  if(hsFor)hsFor.setAttribute('aria-expanded','false');hsFor=b;b.setAttribute('aria-expanded','true');hs.hidden=false;if(HS_HOLD==null&&speed>0){HS_HOLD=speed;setSpeed(0);}hsPlace(b);hsTrack();},true);
  /* Pass 235: the page keeps changing while help is open (the game runs), so the sheet follows its ? every frame; if the ? is redrawn it finds the new one, if it's gone the help closes */
  var hsTrack=function(){var y0=null;(function f(){if(hs.hidden||!hsFor)return;var b=hsFor;if(!b.isConnected){var k=b.dataset.help,l=b.getAttribute('aria-label'),n=k?document.querySelector('.qhelp[data-help="'+k+'"]'):null;n=n||Array.from(document.querySelectorAll('.qhelp')).filter(function(q){return q.getAttribute('aria-label')===l;})[0];if(!n){hsShut();return;}hsFor=b=n;b.setAttribute('aria-expanded','true');}var r=b.getBoundingClientRect();if(!r.height){hsShut();return;}if(r.top!==y0){y0=r.top;hsPlace(b);}requestAnimationFrame(f);})();};
  // 1 Nov: the sheet sits right under its ?, or right above it when there's no room under. Scrolling closes it, so it never drifts off its ?.
@@ -8277,7 +8277,7 @@ function choiceFx(key,i,all){var ck=(all?'a':'c')+key+':'+i+':'+Math.round(G.mon
    if(PAINS[key]){var pa=PAINS[key].ch[i][2],pd1=painDayOf(G,pa);if(pa.d)nv('Orders','−'+Math.round((1-PAIN_FIX)*100)+'% for '+pa.d+' days',1);else nv('Orders','back to normal');if(pa.mat&&pa.mat>1)bad('Each kit costs '+Math.round((pa.mat-1)*100)+'% more to make');if(pa.mat&&pa.mat<1)good('Each kit costs '+Math.round((1-pa.mat)*100)+'% less to make');if(pa.q&&pa.q<0)bad('More kits die');if(pa.q&&pa.q>0)good('More kits survive');if(pa.shell)bad('Accounts can be frozen');if(pd1>0)nv(pa.refund?'Refunds':'Running cost','about '+aed(pd1)+'/day',2);}if(Math.abs(dM)>=1)nv('Cash',(dM>0?'+':'−')+aed(Math.abs(dM)),dM<0?2:0);if(Math.abs(dI)>=1)nv('Influence',(dI>0?'+':'−')+'✦ '+big(Math.abs(Math.round(dI))),dI<0);if(dS<=-1)nv('Kits','−'+big(-dS),1);if(dH>=1)nv('Owners','+'+big(Math.round(dH)));if(Math.abs(dMo)>=0.5)nv('Mood',(dMo>0?'+':'−')+Math.round(Math.abs(dMo))+' points',dMo<0);var dB=(C.emp.beta-E0.beta)*100,dQ=(C.emp.q-E0.q)*100;if(Math.abs(dB)>=0.05)nv('Referrals',(dB>0?'+':'−')+Math.abs(dB).toFixed(1)+'%',dB<0);if(Math.abs(dQ)>=0.5)nv('Kit survival',(dQ>0?'+':'−')+Math.round(Math.abs(dQ))+' points',dQ<0);/* Pass 298 */if(FX_NOTE[key+':'+i])q(FX_NOTE[key+':'+i]);}out=p.join(' · ');}}catch(e){out='';}
  FXC[ck]=out;return out;}
 // Cards pause the game and give the speed back when they close. Chapter pages and endings stay paused.
-var CARD_HOLD=null,SC_WC=false;
+var CARD_HOLD=null,SC_WC=false,HS_HOLD=null;
 
 // What a decision did, after it's made. A popup the player has to close, the game waits under it.
 var AFTER_HOLD=null;
@@ -8754,7 +8754,7 @@ function tankPace(){return false;}
 // land, at any company speed. It holds while a cleaning job is open (here or on the land), so the job isn't undone under you.
 // After a reload or a hidden page it catches up from G.tAt, at most TANK_CATCH tank days.
 var TANK_DAY_MS=2400,TANK_CATCH=30;var AWAY_GAP=5000;
-function ownHold(){return !!(TVLOCK||LAND.busy);}
+function ownHold(){return !!(TVLOCK||LAND.busy||HS_HOLD!=null);}
 function ownClock(G,now){if(!G)return;if(!tankClock(G)||G.tAt==null||!(now>=G.tAt)||ownHold()||(!AWAY_RUN&&now-G.tAt>AWAY_GAP)){G.tAt=now;return;}/* 11 Dec: a gap longer than AWAY_GAP means the page was not running (closed, hidden, asleep): Tank 1 waited too */
  var ms=Math.min(now-G.tAt,TANK_CATCH*TANK_DAY_MS);G.tAt=now;if(G.tday==null){G.tday=G.day;G.tstep=G.step||0;}G.tq=(G.tq||0)+ms/(TANK_DAY_MS/4);
  var k=0,d0=G.tday;G.catchUp=ms>TANK_DAY_MS*1.5;try{while(G.tq>=1&&k++<TANK_CATCH*4+8){G.tq-=1;ownStep(G);}}finally{G.catchUp=0;}
@@ -8770,7 +8770,7 @@ function setSpeed(v){
 // ----- loop and save -----
 var lastInput=0;document.addEventListener('pointerdown',function(){lastInput=performance.now();},true);document.addEventListener('keydown',function(){lastInput=performance.now();},true);
 // Paused for a while with something alive (or a tank cycling): say so, pulse 1x, dim the tank.
-function pauseCue(){if(!G||!G.opt)return;var busy=!$('milestone-card').hidden||(SPOT&&SPOT.on)||!$('hcheck').hidden||!$('tsheet').hidden||!$('finsheet').hidden||TVLOCK||!$('settings').hidden||G.progress.queue.length||afterOpen();
+function pauseCue(){if(!G||!G.opt)return;var busy=HS_HOLD!=null||!$('milestone-card').hidden||(SPOT&&SPOT.on)||!$('hcheck').hidden||!$('tsheet').hidden||!$('finsheet').hidden||TVLOCK||!$('settings').hidden||G.progress.queue.length||afterOpen();
  var live=anyHad()||!!G.ob.bottle,show=speed===0&&live&&!busy&&PAUSE_T0!=null&&Date.now()-PAUSE_T0>8000&&!(G.emp.won&&!G.voyage);
  var pp=$('pause-pill');pp.hidden=!show;document.body.classList.toggle('pill-on',!!show);var p1=document.querySelector('#speed [data-speed="1"]');if(p1)p1.classList.toggle('nudge',show||!!(G.opt.nudge&&speed===0));document.body.classList.toggle('paused-view',speed===0&&live&&!TVLOCK);}
 function tick(now){

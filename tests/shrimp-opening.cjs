@@ -124,6 +124,14 @@ let fails=0,n=0;function ok(c,m,d){n++;if(c)console.log('PASS '+m);else{fails++;
  ok(!s.before&&s.ill&&/look off/.test(s.after||'')&&s.ill2,'before the first taught check the sign is as it was, after it the sim hands the page a note',s);
  ok(s1.on&&/look off\. Tap the tank and check them/.test(s1.head)&&s1.mast==='Tank 1'&&!/look off/.test(s1.toast)&&s1.alert===0,'it shows as one note, no toast, no alert',{s,s1});
  ok(s2.on&&s2.sign&&!s3.on&&!s3.sign&&s3.ill&&s3.tab==='tank','it is still there 9.5 s later and goes with a tap, nothing else happens',{s2,s3});
+ // 5. time stops while a ? is open, the speed comes back when it closes; Tank 1's own clock holds too
+ await drain();s=await p.evaluate(()=>{G.sign=null;setSpeed(2);render();var d0=G.day,q=Array.from(document.querySelectorAll('#p-tank .card .qhelp')).filter(function(x){return x.checkVisibility();})[0];q.click();return {d0:d0,open:!$('helpsheet').hidden,speed:speed,hold:HS_HOLD,own:ownHold()};});
+ await p.waitForTimeout(1500);s1=await p.evaluate(()=>({d:G.day,pill:!!document.querySelector('.pause-pill:not([hidden])')&&document.querySelector('.pause-pill').checkVisibility()}));
+ await p.evaluate(()=>{$('hs-x').click();});await p.waitForTimeout(2500);s2=await p.evaluate(()=>({speed:speed,hold:HS_HOLD,d:G.day,own:ownHold(),blk:progressionBlocked(G),hid:document.hidden}));
+ ok(s.open&&s.speed===0&&s.hold===2&&s1.d===s.d0&&!s1.pill,'a ? stops time, no day passes while it is open and no pause pill shows',{s,s1});
+ ok(s2.speed===2&&s2.hold===null&&s2.d>s.d0&&s.own&&!s2.own,'closing it puts the speed back, and Tank 1’s own clock held with it',{s,s2});
+ s=await p.evaluate(()=>{setSpeed(0);render();var q=Array.from(document.querySelectorAll('#p-tank .card .qhelp')).filter(function(x){return x.checkVisibility();})[0];q.click();var a={hold:HS_HOLD};$('hs-x').click();a.speed=speed;setSpeed(1);return a;});
+ ok(s.hold===null&&s.speed===0,'a ? opened while paused leaves the game paused',s);
  ok(!errs.length,'no page errors',errs);
  await b.close();srv.close();console.log(fails?fails+' of '+n+' opening checks FAILED':'all '+n+' opening checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
