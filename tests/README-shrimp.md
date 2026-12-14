@@ -5385,3 +5385,49 @@ Before is the table of "12 Dec, afternoon" (45ba126). The careless player's taps
 `m-health` (fixed in the test, `tests/moments/health.cjs`): with the neighbor cards the strong bot gets no health card, so the check loads the average bot's, which comes after kits. A bot never sees spotlights, so the cash spotlight from kits was still waiting in that save and came before Show me's. The test now marks it seen. In the game a section spotlight that is already waiting can still come before Show me's spotlight; a player past kits has seen the cash one.
 
 `layout` warn: 3 things overflow, the same 3 as before today.
+
+## 14 Dec, The line piles and the cash reason (v2k)
+
+Puti: what do 4 boxes mean, why is packing waiting when orders are higher; 0 packed with 418 shrimp bred a day.
+
+- The line: the breeders pile (a log count of breeding stock, a different scale from the other two) is gone. Two piles, each before the station it waits for, in days of that station's work on one scale: 1 box under half a day, 2 under 1 d, 3 under 3 d, 4 under 7 d, 5 more. The ? says so.
+- Packing pays kit materials up front (`packRaw`, `packDay`), so below `productionCashFloor` it packs nothing and nothing sells. New `packNoCash(G)`: cash, not shrimp or a full warehouse, held packing under capacity. Packed on The line then reads "No cash for materials", the Making kits header "Not enough cash for kit materials". No sim change.
+- Checks in `tests/moments/v2.cjs` (m2): no breeders pile; the two cash lines at -AED 19k with shrimp to pack; none with cash.
+- `shrimp-prelaunch-fixes` (4c8cb24, 10 Nov) has no commits that are not on main.
+
+Tests (changed, 2a6a598, 2026-12-14 19:32 UTC, 12.7 min, 2 at once): 28 suites, 0 failed, 1 warn, 0 skipped.
+
+changed vs 2a6a598: cardlag, m-cards, bot-cards, projtabs, m-you, tight, tapall, greyreason, layout, m-kits, kitpack, tank1, yourtank, m-tank, opening, m-v2 (all tabs)
+
+| suite | result | s | note |
+|---|---|---|---|
+| avg | ok | 46 | earth 7084 |
+| kind | ok | 86 | WIN 4389 question_lucky |
+| strong | ok | 36 | WIN 2888 empire_dictator |
+| balance | ok | 8 | 186 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 9 | 3242 gate checks on 330 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| cardlag | ok | 1 |  avg: true but never shown by day 7084: party1 (day 411, dropped), party2 (day 2576, dropp |
+| m-cards | ok | 41 | PASS 39 cards moment checks |
+| bot-cards | ok | 0 |  |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| m-you | ok | 4 | PASS 9 you moment checks |
+| tight | ok | 149 | 0 findings |
+| tapall | ok | 502 | PASS 133 taps 100 ms after a render all changed the save (200 repeats skipped) (38 stages: |
+| greyreason | ok | 175 | PASS (174 s) 498 grey buttons all say why, 150 dotted titles all open, 289 snapshots |
+| layout | warn | 97 | 3 things overflow |
+| m-kits | ok | 53 | PASS 308 kits moment checks |
+| kitpack | ok | 5 | kit packing checks passed |
+| tank1 | ok | 30 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| m-tank | ok | 13 | PASS 10 tank moment checks |
+| opening | ok | 67 | all 56 opening checks passed |
+| m-v2 | ok | 109 | PASS 252 v2 moment checks |
+
+`layout` warn: 3 things overflow, the same 3 as before.

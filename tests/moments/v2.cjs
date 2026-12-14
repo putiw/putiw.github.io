@@ -35,6 +35,11 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
   const t0=await g.js(()=>LN.t);await g.page.waitForTimeout(500);const t1=await g.js(()=>LN.t);await g.js(()=>{speed=1;});await g.page.waitForTimeout(600);const t2=await g.js(()=>{speed=0;return LN.t;});
   M.check('M2 dots stand still while paused',t1===t0,{t0,t1});M.check('M2 dots move while the clock runs',t2>t1,{t1,t2});
   {const h0=(await g.rect('#c-line')).h;await g.page.click('#c-line .hd h2');await g.page.waitForTimeout(250);const h1=(await g.rect('#c-line')).h;M.check('M2 the card collapses',h1<h0-60,{h0,h1});await g.page.click('#c-line .hd h2');await g.page.waitForTimeout(250);}
+  {const r=await g.js(()=>{var v0=lineView(G);G.emp.rawShrimp=(G.emp.rawShrimp||0)+packCap(G)*KIT_SHRIMP*2;G.emp.packed=0;G.kits.stock=0;G.money=-19000;cache={};render();var v=lineView(G),pk=document.querySelectorAll('#ln-nums .ln-b')[1];return {c0:v0.crates[0],c1:v.crates[0],nc:v.noCash,pk:pk.innerText.replace(/\s+/g,' '),hd:$('e-staffsum').innerText.replace(/\s+/g,' ')};});
+   M.check('14 Dec the line: no breeders pile, both piles are days of work',r.c0===0&&r.c1===0,r);
+   M.check('14 Dec below the cash floor with shrimp to pack: Packed and Making kits say there is no cash for materials',r.nc&&/No cash for materials/.test(r.pk)&&/Not enough cash for kit materials/.test(r.hd),r);
+   const r2=await g.js(()=>{G.money=1e9;cache={};render();var pk=document.querySelectorAll('#ln-nums .ln-b')[1];return {nc:packNoCash(G),pk:pk.innerText,hd:$('e-staffsum').innerText};});
+   M.check('14 Dec with cash: no cash line',!r2.nc&&!/cash/i.test(r2.pk+r2.hd),r2);}
   {const r=await g.js(()=>{var out=[];[0,0.37,1.9,7.3].forEach(function(t){var cv=document.createElement('canvas');cv.width=119;cv.height=28;var c=cv.getContext('2d');drawLine(c,{bred:9,packed:1,sold:1,crates:[2,1,3]},t);var gy=28-5,d=c.getImageData(0,gy+1,119,1).data,xs=[],x;
       for(x=0;x<119;x++){var on=d[x*4]===0xa9&&d[x*4+1]===0x82&&d[x*4+2]===0x4f,prev=x>0&&d[(x-1)*4]===0xa9&&d[(x-1)*4+1]===0x82;if(on&&!prev)xs.push(x);}
       var below=c.getImageData(0,gy+1,119,4).data,red=0;for(var i=0;i<below.length;i+=4)if(below[i]===0xbf&&below[i+1]===0x3a)red++;
