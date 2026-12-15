@@ -5431,3 +5431,54 @@ changed vs 2a6a598: cardlag, m-cards, bot-cards, projtabs, m-you, tight, tapall,
 | m-v2 | ok | 109 | PASS 252 v2 moment checks |
 
 `layout` warn: 3 things overflow, the same 3 as before.
+
+## 15 Dec, selling shrimp loose when stuck (v2l)
+
+Puti: when the farms are stuck, turn on selling shrimp loose, and the player turns it off.
+
+- `looseStuck(G)`: farms built, kits open, no stock, not enough cash for one kit (breeding + materials) above the floor. On the first stuck day `E.loose` turns on, and a news line says so and where to stop it. Once per stuck spell, so a Stop holds.
+- `looseDay(G)` runs after packing. With `E.loose` on, breeding ignores the cash limit (the pet shops pay for it), and all raw shrimp left after packing sell at `priceAt(fleetGrade)` × market × `LOOSE_CUT` (0.3). No homes, no owners, no weekly buyers cap.
+- Making kits: a "Selling shrimp loose" row, sold today and AED, Stop/Start.
+- `packNoCash` moved next to it (the balance suite loads the sim part only).
+- Year 4 avg save at -AED 19k, no stock: on day 1, cash above 0 by day 25, kits sell by day 43 (packing takes the shrimp first, loose sells 0 after that). Year 7: the same pattern. Bots unchanged (2888, 4389, 7084).
+- Checks in `tests/moments/v2.cjs`.
+
+Tests (changed, 8a072cf, 2026-12-15 04:50 UTC, 12.7 min, 2 at once): 31 suites, 0 failed, 1 warn, 0 skipped.
+
+changed vs 8a072cf: m-kits, kitpack, tapall, cardlag, m-cards, bot-cards, projtabs, tank1, yourtank, m-tank, opening, tight, greyreason, m-you, space, endcards, fresh, layout, strong, kind, avg, m-v2 (all tabs)
+
+| suite | result | s | note |
+|---|---|---|---|
+| strong | ok | 38 | WIN 2888 (prev 2888) empire_dictator |
+| kind | ok | 78 | WIN 4389 (prev 4389) question_lucky |
+| avg | ok | 41 | earth 7084 (prev 7084) |
+| balance | ok | 8 | 186 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 2 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 2 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 8 | 3242 gate checks on 330 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| m-kits | ok | 55 | PASS 308 kits moment checks |
+| kitpack | ok | 6 | kit packing checks passed |
+| tapall | ok | 509 | PASS 133 taps 100 ms after a render all changed the save (200 repeats skipped) (38 stages: |
+| cardlag | ok | 2 |  avg: true but never shown by day 7084: party1 (day 411, dropped), party2 (day 2576, dropp |
+| m-cards | ok | 42 | PASS 39 cards moment checks |
+| bot-cards | ok | 0 |  |
+| projtabs | ok | 12 | 4 project tab checks passed |
+| tank1 | ok | 30 | all tank 1 checks passed |
+| yourtank | ok | 23 | all passed |
+| m-tank | ok | 13 | PASS 10 tank moment checks |
+| opening | ok | 66 | all 56 opening checks passed |
+| tight | ok | 144 | 0 findings |
+| greyreason | ok | 174 | PASS (173 s) 496 grey buttons all say why, 151 dotted titles all open, 289 snapshots |
+| m-you | ok | 4 | PASS 9 you moment checks |
+| space | ok | 15 | PASS Leave Earth, launch, search and land after Earth |
+| endcards | ok | 21 | 50 ending card checks passed |
+| fresh | ok | 4 | all ok |
+| layout | warn | 94 | 3 things overflow |
+| m-v2 | ok | 109 | PASS 255 v2 moment checks |
+
+`layout` warn: the same 3 as before. Not deployed to main yet.
