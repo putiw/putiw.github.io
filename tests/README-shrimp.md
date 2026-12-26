@@ -5482,3 +5482,27 @@ changed vs 8a072cf: m-kits, kitpack, tapall, cardlag, m-cards, bot-cards, projta
 | m-v2 | ok | 109 | PASS 255 v2 moment checks |
 
 `layout` warn: the same 3 as before. Not deployed to main yet.
+
+## 26 Dec, review build (v2m), branch `shrimp-review-26dec`
+
+Full review in project doc `claude/shrimp-full-review-26dec.md`. Built on `shrimp-v2` c45f55e, not on main.
+
+- Settings: Save to a file, Load from a file (two taps), Copy a bug report (`saveOut`, `saveIn`, `saveRead`, `bakPut`, `bugText`, `bugCopy`, `ERRS`, `errNote`, `NOSAVE`). The file holds the game and the land. One `-bak-` copy at most. `save()` says once when the browser refuses. Script errors are recorded for the report. `navigator.storage.persist()` is asked for outside Firefox.
+- Update check: `checkBuild` reads `shrimp/build.txt` (one line, BUILD), the page is the fallback. `sw.js` never answers `build.txt` from the kept copy. Before: the whole page, 634 KB gzipped, every 15 minutes.
+- Dev saves (`devStart`): the play clock starts at 1 and `lastAck` at now, the news backlog is marked shown. Before: 21 headlines in a row with no gap on `?dev=mid`.
+- News banner: the story's own date (`newsFlash(t,d)`), none while the Board game day card is up (`newsCanShow`).
+- Text: the Ads tab spotlight said its line twice; "1 salespeople move on"; "organiser" (2); the split cards' button reads "Keep it all in the company" at 0% and 0%; the birthday field takes the game's font.
+- `KIT_UNLOCK` 120, was 200 (own commit 508e934).
+- `tests/shrimp-average-playthrough.cjs`: under zero is not the end, the bot answers the broke card on the next step; broke is the game ending it or a year under zero. `UNDERZERO n time(s)` is printed, the `under zero` event is in the list.
+- Tried and taken out: materials on account (packing under the cash floor while orders wait). The shipped game already recovers through the broke card and the shrimp bank owner's loan once the card is answered; my first sim closed the card without answering it.
+
+Average bot, 10 seeds each (seeds 1 to 10):
+
+| | finish Earth | Earth day | first kit day | seeds under zero | endings |
+|---|---|---|---|---|---|
+| kits at 200 | 10 of 10 | 6,888 to 7,420 | 287 to 309 | 3 | 5 question_prof, 5 network_life |
+| kits at 120 | 10 of 10 | 6,972 to 7,336 | 253 to 282 | 4 | 3 question_prof, 7 network_life |
+
+Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (was 2,888), kind 4,373 (was 4,389).
+
+Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.

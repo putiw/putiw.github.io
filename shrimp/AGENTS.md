@@ -649,6 +649,13 @@ Do not report a feature as finished just because its new path works once. Check 
 
 Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished pass, is `git show e64de1c:shrimp/AGENTS.md` from line 591, and the changelog.
 
+**26 Dec review (branch `shrimp-review-26dec`, BUILD v2m, not on main; project doc `claude/shrimp-full-review-26dec.md`, changelog "26 Dec, review build (v2m)")**
+- Waiting on Puti: she tests the branch. Kits at 120 is its own commit (508e934), revert that one if she says no. On her iPhone, not checked here (no WebKit): Save to a file (share sheet or download), Load from a file (the file picker from a second tap), Copy a bug report.
+- BUILD has a twin now: `shrimp/build.txt` holds the same string and the update check reads it. Bump both (`shrimp-balance` fails when they differ).
+- The average bot answers the broke card. It used to stop on the first day under zero, before the card came. "The bot went broke" in older notes (kits sooner, the goldfish bowl, tank 2, the third floor) was that, not the game: on 10 seeds the shipped build and kits at 120 both finish Earth every time, and the ending flips between question_prof and network_life seed to seed on the shipped build too. Judge an early change on 8 to 10 seeds (`REVIEW_SEED`), never on one ending.
+- Not built, in the review doc: kit price is no decision while orders are 4 to 50 times production (B4), the new feed's "Test it first" costs more than any other answer (B3), a 2x nudge and a price by color before kits (B1), `run.cjs seeds`, AGENTS.md is 196 KB and should be cut to rules and a code map.
+- Tests that pin source text or a number broke on this build and were updated: `save(`, the `-bak-` line, `KIT_UNLOCK===200` (balance and m-v2), "Send it" on c_vet, the made-up C8 save with 120 sold, the M3 card order with the one-line strip above The line, m-health with the !! spotlight waiting.
+
 **v2 build (`shrimp-v2`, 14 Nov, after v2b): waiting on Puti**
 - Whether v2 stays: it is live on main since 10 Dec (Puti: deploy, to test a full game on her phone), not merged into `shrimp-prelaunch-fixes`. Rolling back is a new main commit with the tree of a224ce0. What to test and what is not done: project doc `claude/shrimp-v2b-report.md` (and `claude/shrimp-v2-report.md` for the night build).
 - Every line in `claude/shrimp-v2-new-text.md` is a draft for her to rewrite: the (mine) lines of the night build, and from v2b the 25 letter senders, the 29 `since` phrases, "Price AED 450", "Rethink the goal" on the ten-year card.
@@ -731,5 +738,5 @@ Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished p
 - Tanks seeded from Tank 1 (`T.seeded`) keep bacteria at their load for their first 30 days with shrimp (`tankRoll`).
 - From the first farm, Gear is called Farm (`TAB_NAME.up`) and Trade is hidden; the owntank card says so.
 - Police year (Pass 189): while `E.nosale` runs after the first farm (`banSale`), Trade comes back and the business strip has a Sell button for the farms' loose shrimp (`E.rawShrimp`, `banSell`).
-- Kits open after 200 home-bred sales (`KIT_UNLOCK`), nothing else (10 Dec A2, Puti: no second tank, no tank 2 baby; `KIT_ROOM` is 0, with 60 L kept the average bot's first kit stayed on day 365). `G.stats.t2Born` is still written, nothing reads it.
+- Kits open after 120 home-bred sales (`KIT_UNLOCK`, 26 Dec on the review branch; 200 on main), nothing else (10 Dec A2, Puti: no second tank, no tank 2 baby; `KIT_ROOM` is 0, with 60 L kept the average bot's first kit stayed on day 365). `G.stats.t2Born` is still written, nothing reads it.
 - Old saves keep their old lab stories on the Shrimp Times front page; only new ones go to Science.

@@ -295,7 +295,7 @@ var k=newGame(),v=k.tanks[0];k.emp.healed=1;v.had=1;v.pop=[{age:60,n:300,g:50}];
 check('10 Dec A2 (Puti): kits open at 200 home-bred sold, no second tank, no tank 2 baby and no room rule (was Pass 190, 60 L)',`
 var g=readyGame();g.stats.sold=KIT_UNLOCK;var t=g.tanks[0];t.had=1;t.pop=[{age:100,n:20,g:60}];if(g.tanks.length!==1||t.vol!==20||g.stats.t2Born)throw Error('setup');if(!kitsOpen(g))throw Error('One stocked 20 L tank and 200 sold opens kits');
 g.stats.sold=KIT_UNLOCK-1;if(kitsOpen(g))throw Error('Kits still need 200 sold');
-if(KIT_UNLOCK!==200||KIT_ROOM!==0)throw Error('gates '+KIT_UNLOCK+' '+KIT_ROOM);
+if(KIT_UNLOCK!==120||KIT_ROOM!==0)/* 26 Dec: 120, was 200 */throw Error('gates '+KIT_UNLOCK+' '+KIT_ROOM);
 `);
 check('hired salespeople sell surplus without an extra toggle',`
 var g=readyGame();g.stats.sold=5;g.money=5000;var t=g.tanks[0];t.had=1;t.pop=[{age:120,n:60,g:60},{age:30,n:20,g:60}];t.set.keepL=20/t.vol;
