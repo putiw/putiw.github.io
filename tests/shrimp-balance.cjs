@@ -416,7 +416,7 @@ for(var i=0;i<12;i++){g.progress.queue=[];g.money=5;stepGame(g);}
 if(totalN(T)<1||!g.log.some(function(l){return /these are on me/.test(l.t);}))throw Error('Grandma should drop off shrimp once the water is ready and money is short');
 `);
 if(!html.includes(".opsrow select{font:500 16px")||!html.includes("#speed button,.tabs button,#guidebar,.top button{touch-action:manipulation}.newsflash{touch-action:none}"))throw Error('iPhone should not zoom on the Operating dropdowns or on fast taps');
-if(!html.includes("localStorage.setItem(saveKey+'-bak-'+Date.now(),r)")||!html.includes("function checkBuild(){if(!/^https?:/.test(location.protocol)||document.hidden)return;"))throw Error('A save that fails to load is kept, and a hidden tab skips update checks');
+if(!html.includes("bakPut(r);")||!html.includes("localStorage.setItem(saveKey+'-bak-'+Date.now(),raw)")||!html.includes("function checkBuild(){if(!/^https?:/.test(location.protocol)||document.hidden)return;"))throw Error('A save that fails to load is kept, and a hidden tab skips update checks');
 if(!html.includes("renderMilestone.last==='tenyears'&&$('milestone-card')"))throw Error('Nothing pops over the ten-year ending');
 check('late game: 40x with the hard part, dark projects can be turned down, farms keep the best bloodline, one card jumps the line',`
 var g=readyGame();g.emp.hard={open:1,goal:'home',picks:{}};if(maxSpeed(g)!==40)throw Error('40x opens with the hard part');
@@ -1532,4 +1532,6 @@ var ev=QUIET.filter(function(q){return q.id==='sick';})[0],all=QUIET.slice();QUI
 g.opt.hcDone=0;g.emp.healed=0;g.flash=null;g.sign=null;quietDay(g);if(!T.ill||!/look off/.test(g.flash||'')||g.sign)throw Error('before the first check the sign is the toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
 T.ill=null;g.flash=null;g.opt.hcDone=1;quietDay(g);if(!T.ill||g.flash||!g.sign||g.sign.i!==0||!/look off. Tap the tank and check them/.test(g.sign.t))throw Error('after it the sign is a note and no toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
 `);
+// 26 Dec review: the update check reads shrimp/build.txt, so it has to say what the page says
+{const b=(html.match(/BUILD='([^']+)'/)||[])[1],f=fs.readFileSync(path.join(__dirname,'../shrimp/build.txt'),'utf8').trim();if(b!==f)throw Error('shrimp/build.txt ('+f+') is not BUILD ('+b+'): write BUILD into build.txt when you bump it');count++;console.log('PASS build.txt matches BUILD');}
 console.log(count+' focused balance and migration checks passed');

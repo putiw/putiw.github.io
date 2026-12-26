@@ -17,6 +17,7 @@ self.addEventListener('fetch',function(e){var req=e.request;if(req.method!=='GET
  if(u.origin!==location.origin&&!font)return;
  if(u.origin===location.origin&&u.pathname.indexOf(location.pathname.replace(/sw\.js$/,''))!==0)return;
  if(req.headers.get('range'))return;
+ if(/\/build\.txt$/.test(u.pathname))return;/* 26 Dec: the update check always asks the network */
  var page=req.mode==='navigate'||/\.html$|\.js$|\/$/.test(u.pathname);/* Pass 284: scripts network first too, a phone kept an old boardgames.js */
  if(page){e.respondWith(new Promise(function(ok){var done=false,t=setTimeout(function(){kept(req).then(function(r){if(r&&!done){done=true;ok(r);}});},3000);
    fetch(req).then(function(res){keep(req,res);if(!done){done=true;clearTimeout(t);ok(res);}}).catch(function(){kept(req).then(function(r){if(!done){done=true;clearTimeout(t);ok(r||Response.error());}});});}));return;}
