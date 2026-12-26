@@ -3,6 +3,9 @@ const html=fs.readFileSync(process.env.SHRIMP_GAME_PATH||path.join(__dirname,'..
 const c=vm.createContext({console,Math:math});vm.runInContext(html.split('// ==SIM-START==')[1].split('// ==SIM-END==')[0],c);
 /* Pass 279: BOT_HEART=evil is the dictator profile, every dark option, Every home, no five-year stop */const EVIL=process.env.BOT_HEART==='evil';if(EVIL&&!process.env.PROFILE)process.env.PROFILE='dictator';
 vm.runInContext(require('./shrimp-bot-cards.cjs')(process.env.BOT_HEART==='kind'),c);
+/* 26 Dec B4: the strong bot's price. The market price (what earns the most a day), except when the open regions are nearly sold out and another region is still to open:
+   then the homes are what is scarce, not the kits, so it holds the highest price that still has homes to sell to for 20 days and comes down as they fill. Was a flat AED 600. */
+vm.runInContext("function botPrice(G){var b=bestKitPrice(G),sup=Math.max(1,kitSupply(G))*HH_AVG;if(!nextRegion(G)||kitWant(G)-G.humans>sup*180)return b;for(var p=600;p>b;p-=10)if(kitCapAt(G,p)-G.humans>sup*20)return p;return b;}",c);
 vm.runInContext(require('./lib/moments.cjs'),c);/* Pass 289: MOMENTS snapshots */vm.runInContext(require('./lib/cardlag.cjs'),c);/* Pass 288: card lag recorder */
 vm.runInContext('var document={addEventListener:function(){},querySelector:function(){return null;},getElementById:function(){return null;}};var cache={},lastChips="",lastColSig="",lastChartKey="",lastAlerts="";function toast(){};function anyHad(){return G.tanks.some(t=>t.had||totalN(t)>=1);}'+html.split('function updateReveal(){')[1].split('function applyReveal(){')[0].replace(/^/, 'function updateReveal(){'),c);
 vm.runInContext('var MTR='+(process.env.MEDIA_TRACE==='1')+',NOMEDIA='+(process.env.NOMEDIA==='1')+';',c);
@@ -77,7 +80,7 @@ if(kitsOpen(G)){
   HARD.forEach(function(g){g.ops.slice().sort(function(a,b){return BOTKIND?0:(b.k==='dark')-(a.k==='dark');}).forEach(function(o){if(o.old||(!o.f&&o.id!=='deliver'&&!o.incP)||(BOTKIND&&o.k==='dark')||o.dues)return;if(g.id==='war'&&o.ends&&o.id!==(BOTKIND?'out':'fund'))return;if(afford(hardCost(G,o)))hardBuy(G,g.id,o.id);});});}
  var r=nextRegion(G);if(G.ob.ereg&&r&&afford(r.m)&&G.humans>100)buyRegion(G);
  if(!NOMEDIA&&farmCap(G)&&E.inf<1000&&G.money>galaCost(G)*10)buyProj(G,'gala',BOTKIND?'kids':'own');
- G.kitPrice=farmCap(G)?${process.env.REVIEW_KIT_PRICE==='market'?'bestKitPrice(G)':Number(process.env.REVIEW_KIT_PRICE||600)}:250;
+ G.kitPrice=farmCap(G)?${!process.env.REVIEW_KIT_PRICE||process.env.REVIEW_KIT_PRICE==='market'?'botPrice(G)':Number(process.env.REVIEW_KIT_PRICE)}:250;
  if(G.humans>=100)note('100 owners');if(G.humans>=10000)note('10k owners');if(G.humans>=1e6)note('million owners');if(pd(G,'ministry'))note('ministry');if(pd(G,'last'))note('last holdouts');
  if(${process.env.REVIEW_ACADEMY==='1'?'true':'false'}&&academyOpen(G)){
   var A=G.academy;if(G.money>10000000+capitalReserve(G,1)&&!rlStaff(G))rlHire(G,'auto','pd');

@@ -5506,3 +5506,28 @@ Average bot, 10 seeds each (seeds 1 to 10):
 Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (was 2,888), kind 4,373 (was 4,389).
 
 Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.
+
+## 26 Dec, B4 (v2n), branch `shrimp-review-26dec`: the kit price decides who can pay
+
+Review B4: orders were 4 to 50 times what the farms make, so AED 600 gave 3.7 times the cash and cost no owners. Puti picked "price decides who can afford a kit, per region".
+
+- Sim: `PAY_FREE` 300, `PAY_HALF` per region, `payOf`, `payShare`, `kitCapAt`, `kitWant`. Up to AED 300 every home can pay. Above it the share of a region's homes that can pay is 1/(1+((p-300)/(half-300))^2), half = auh/dxb 700, uae/gcc/eu 620, am 540, ea/rest 480, mena 420, sea 400, sa 360, af 340 (game numbers, only the order follows income per person). `payShare` (open regions by population) multiplies orders in `kitDemand` and the ceiling in `kitCap`. Nobody loses a tank over a price.
+- `bestKitPrice` (the consultant's Market price) now tries every price in steps of 10 and takes the one that earns the most a day; it was price x sqrt(orders/supply).
+- Page: one line under the slider in The line when not every home can pay ("18% of homes can pay AED 600."), the same on the Regions sub line, "· 14% can pay AED 600" per region in the map sheet, the orders reason "Every home that can pay AED 600 has a tank, 18% of homes", one sentence more in the Kit price tip. "x% of them want a tank" reads `kitWant` (before price).
+- Strong bot: no flat AED 600 any more. `botPrice` in `tests/shrimp-playthrough.cjs`: the market price, or, when the open regions are nearly sold out and another is still to open, the highest price that still has homes for 20 days.
+
+Year 7 save (`dev-mid`, 5 regions), same farms: orders a day at AED 250 143.8k (as before), at 400 26.1k (was 55.4k), at 600 3.8k to 4.2k (was 23.4k to 25.0k) against 3.9k kits made. At 600 the line is about level, so more farms sell nothing more without a lower price or more Market.
+
+Bots (old build → this one):
+
+| bot | seed 7 | seed 11 | seed 23 |
+|---|---|---|---|
+| average | 7,112 → 7,112, the RESULT line is identical (it never prices above 300) | not run | not run |
+| strong cold | 2,708 → 2,386 | 3,573 → 2,465, one bank loan on day 547 | 2,777 → 2,348 (run before `botPrice`) |
+| strong kind | 4,373 → 3,720 | 4,339 → the game ends on day 810 (`fall_fast`) | 4,291 → not run |
+
+- Strong cold at a flat AED 600 on this build (seed 7): does not finish. That is the point of the change.
+- Kind seed 11: the company is ahead on the day it ends (742 orders at AED 480, 731 kits made), the bot has spent its cash on 84 farms and the AED 5,000 bank loan does not cover AED 17.6k a day of upkeep. Not traced further. It is the bot's spending against lower early prices, to look at before this goes to main.
+- Endings unchanged on every run that finished.
+
+Tests: `changed` against 97898c2, 43 suites, 12 minutes: kind failed (before `botPrice`), layout warned 3 as before. After `botPrice`: `fast kind`, 10 suites, 0 failed, kind WIN 3,720. Browser at 390 and 360 on `?dev=mid`: the line is one row, no sideways scroll, no script errors. Not run: `feature`, `stable`, `human`, `monkey`, `spotlights`, `tabshots`, WebKit. The map sheet's line was checked as a string, not tapped open.

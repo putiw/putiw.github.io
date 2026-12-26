@@ -720,7 +720,7 @@ var k=readyGame();if(breedersAll(k)!==k.tanks.reduce(function(t,x){return t+keep
 if(!html.includes("big(breedersAll(G))+' kept to breed'"))throw Error('Puti: Kits shows the same kept number as Trade');
 if(html.includes("['Change water',big(waterUse(G))"))throw Error('Puti: no Change water row in Owners tanks');
 if(!html.includes("gb[bandOf(k.g)]+=k.n;if(k.age>=75)"))throw Error('Puti: colony grade rows count every shrimp');
-if(!html.includes("Math.round(kitCap(G)/Math.max(1,popOpen(G))*100)+'% of them want a tank"))throw Error('Regions percent matches the people figure');
+if(!html.includes("Math.round(kitWant(G)/Math.max(1,popOpen(G))*100)+'% of them want a tank"))throw Error('Regions percent matches the people figure');
 count++;console.log('PASS 30 Oct requests');
 // Pass 161: Tank 1's own clock, one shared tank with the land, monthly jobs, leaving after Space
 const OWN_SETUP=`function ownGame(){var g=readyGame(),T=g.tanks[0];T.had=1;T.cycledAt=0;T.feeder=1;T.autoWC=1;T.pop=[{n:30,age:120,g:60},{n:10,age:20,g:40}];g.me=g.me||newMe();g.me.on=1;g.me.keep='self';g.emp.farms.rack=1;g.money=1e6;g.me.gplace={balcony:1,house:1,land:1};g.tday=g.day;return g;}
@@ -1531,6 +1531,19 @@ var g=readyGame(),T=g.tanks[0];g.progress.queue=[];T.had=1;T.cycledAt=1;T.pop=[{
 var ev=QUIET.filter(function(q){return q.id==='sick';})[0],all=QUIET.slice();QUIET.length=0;QUIET.push(ev);quietFor=function(){return {ms:1e9,days:1e9};};justCleaned=function(){return false;};
 g.opt.hcDone=0;g.emp.healed=0;g.flash=null;g.sign=null;quietDay(g);if(!T.ill||!/look off/.test(g.flash||'')||g.sign)throw Error('before the first check the sign is the toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
 T.ill=null;g.flash=null;g.opt.hcDone=1;quietDay(g);if(!T.ill||g.flash||!g.sign||g.sign.i!==0||!/look off. Tap the tank and check them/.test(g.sign.t))throw Error('after it the sign is a note and no toast: '+JSON.stringify([!!T.ill,g.flash,g.sign]));
+`);
+check('26 Dec B4: the kit price decides who can pay, per region',`
+var g=readyGame();g.kits.sold=5000;g.emp.kitsOpened=1;g.humans=20000;g.emp.regions=['auh','dxb','uae','gcc','mena'];
+g.kitPrice=280;if(payShare(g)!==1||kitCap(g)!==kitWant(g))throw Error('at the starting price every home can pay');
+g.kitPrice=300;var d300=kitDemand(g);if(payShare(g)!==1)throw Error('AED 300 is still free');
+g.kitPrice=600;var s=payShare(g),d600=kitDemand(g);if(!(s>0.1&&s<0.3))throw Error('five regions at AED 600: '+s);
+if(!(payOf('auh',600)>payOf('eu',600)-1e-9&&payOf('eu',600)>payOf('ea',600)&&payOf('ea',600)>payOf('sa',600)&&payOf('sa',600)>payOf('af',600)))throw Error('richer regions pay more');
+if(Math.abs(kitCap(g)-kitWant(g)*s)>1)throw Error('the ceiling follows the share');
+if(Math.abs(d600/d300-0.25*s)>0.01)throw Error('orders follow the share on top of the square rule: '+d600/d300);
+g.humans=kitCap(g);if(kitDemand(g)!==0)throw Error('no orders once every home that can pay has one');if(!/can pay AED 600/.test(payLine(g)))throw Error('the line under the slider');
+var h=g.humans;for(var i=0;i<40;i++)stepGame(g);if(g.humans<h-1)throw Error('nobody loses a tank over a price');
+g.kitPrice=250;if(!(kitDemand(g)>0)||payLine(g)!=='')throw Error('a lower price sells again and the line goes');
+var b=newGame();b.kits.sold=5000;b.emp.kitsOpened=1;b.humans=20000;b.emp.regions=['auh','dxb','uae','gcc','mena'];b.emp.farms.barn=3;var p=bestKitPrice(b);if(!(p>=100&&p<=600&&p%10===0))throw Error('market price '+p);
 `);
 // 26 Dec review: the update check reads shrimp/build.txt, so it has to say what the page says
 {const b=(html.match(/BUILD='([^']+)'/)||[])[1],f=fs.readFileSync(path.join(__dirname,'../shrimp/build.txt'),'utf8').trim();if(b!==f)throw Error('shrimp/build.txt ('+f+') is not BUILD ('+b+'): write BUILD into build.txt when you bump it');count++;console.log('PASS build.txt matches BUILD');}
