@@ -553,6 +553,8 @@ Do not report a feature as finished just because its new path works once. Check 
 
 ## Mistakes already made
 
+- Bump BUILD by replacing the old stamp string itself, never with a pattern like `BUILD='[^']*'`: the update check has `"BUILD='"+t+"'"` in it and a pattern rewrites that line too (26 Dec, caught by reading the diff). (Box)
+
 - **A sheet with two modes and one render guard** (10 Dec C8): the Money sheet opens before kits as the Excel course offer (`pre`), and `renderFin` closed any sheet when `finOpen` was false, so the offer shut on its first render and a tap on the cash showed nothing. A guard that closes a sheet has to know every mode the sheet opens in.
 - **Reading a number back after the cash landed** (10 Dec C10, Box): the market loan's owed amount was worked out from the debt after `earn` had already cleared it. Work out everything that depends on a state before changing that state.
 - **`checkVisibility()` on an SVG child of a `display:none` group says true** (10 Dec E16, Box): read the group's computed `display`.
@@ -655,6 +657,7 @@ Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished p
 - BUILD has a twin now: `shrimp/build.txt` holds the same string and the update check reads it. Bump both (`shrimp-balance` fails when they differ).
 - The average bot answers the broke card. It used to stop on the first day under zero, before the card came. "The bot went broke" in older notes (kits sooner, the goldfish bowl, tank 2, the third floor) was that, not the game: on 10 seeds the shipped build and kits at 120 both finish Earth every time, and the ending flips between question_prof and network_life seed to seed on the shipped build too. Judge an early change on 8 to 10 seeds (`REVIEW_SEED`), never on one ending.
 - B4 built 26 Dec (v2n, changelog "26 Dec, B4"), waiting on Puti: the `PAY_HALF` numbers are game numbers, only their order is real; the three new lines are drafts ("18% of homes can pay AED 600.", "Every home that can pay AED 600 has a tank, 18% of homes", the slider tip); a save left at AED 600 gets fewer orders the day it loads and nothing tells the player why except the line under the slider; the map tint does not show who can pay, only the region sheet does; the average bot never prices above 300 so no bot covers a middling price.
+- B4, open before main: the strong kind bot on seed 11 ends on day 810 (`fall_fast`) with a company that is ahead that day (cash spent on 84 farms, the AED 5,000 bank loan against AED 17.6k a day of upkeep); it won on day 4,339 before. Kind seed 7 and cold seeds 7, 11, 23 finish, sooner than before. Run more kind seeds and read a per-day trace.
 - Not built, in the review doc: the new feed's "Test it first" costs more than any other answer (B3), a 2x nudge and a price by color before kits (B1), `run.cjs seeds`, AGENTS.md is 196 KB and should be cut to rules and a code map.
 - Tests that pin source text or a number broke on this build and were updated: `save(`, the `-bak-` line, `KIT_UNLOCK===200` (balance and m-v2), "Send it" on c_vet, the made-up C8 save with 120 sold, the M3 card order with the one-line strip above The line, m-health with the !! spotlight waiting.
 
