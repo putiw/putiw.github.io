@@ -5507,6 +5507,32 @@ Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (
 
 Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.
 
+## 28 Dec, v2o: a cure lasts, speed comes back, You rings once
+
+- **Cure.** A full cure (`treatIll` returns 'cured') keeps that tank out of `illRisk` for 4 min of play, plus a minute per full cure so far, 12 at most. Hidden. Play clock `G.ps.t`, and a 365 game day cap so a sim that never ticks the play clock is not immune for good. A partial cure gives nothing.
+- **Speed.** The danger alert that drops the game to 1× remembers the speed. When no bad alert is left and the player has not touched the speed, it goes back, log "Back to N×".
+- **You.** The ring stops once the You page has been opened for the current call and invites, and starts again on a new one.
+- Checked in a browser: risk 2.5 → cured → 0 for 11 min (8th cure) → 2.5 after; partial: no window; 30 cures: 12 min. Ring: on a call yes, after opening no, new call yes. Slow player replayed from its year-4 save for 25 min of play: old build 12 health checks to day 1,777 and 587 sold, v2o 7 checks to day 1,932 and 843 sold.
+- `changed` was cut at this session's 10 minute limit; m-kits 299, m-you 9, m-tank 9, m-hard 197 had passed.
+
+Tests (fast, f65abf8, 2026-12-28 06:29 UTC, 0.1 min, 2 at once): 9 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| balance | ok | 6 | 188 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 0 | 0 gate checks |
+
+## 27 Dec, human playthrough (no game change, a probe script)
+
+`tests/shrimp-human-full.cjs`: one of three people (`HP_PLAYER=slow|average|impatient`) plays on the screen from the first tap, taps and holds only. Page clock `HP_RATE` (4) times the wall clock. Out: taps.log, timeline.md, beats.md, stretches.md, cards.md, words.md, quiet.md, saves/, shots/. `HP_LOAD` a save of its own, `HP_DEV=mid|hard`, `HP_PRICE` and `HP_DAYS` for a one-year price branch, `HP_PACK=1`, `HP_ME_S`, `HP_EVENTS=1`, `HP_ROOT` another copy of the game. Not in `run.cjs`. The card tap guard runs on real time and the cure games cap their frame time: on a fast clock, tap late and watch the game's own timer. Report: project doc `claude/shrimp-human-playthrough-27dec.md`.
+
 ## 26 Dec, B4 (v2n), branch `shrimp-review-26dec`: the kit price decides who can pay
 
 Review B4: orders were 4 to 50 times what the farms make, so AED 600 gave 3.7 times the cash and cost no owners. Puti picked "price decides who can afford a kit, per region".

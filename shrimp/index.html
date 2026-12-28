@@ -1957,7 +1957,8 @@ function glassGrow(G,T){if(T.cycledAt==null&&!T.had)return;if(T===G.tanks[0]&&cl
  var rate=T===G.tanks[0]&&careOn(G)?1/OWN_FULL/(0.35*1.4*1.6)*GLASS_K*ownGk(T):0.007*(1+Math.min(2,P.no3/25))*(T.plants?0.6:1)*(T.moss?0.9:1);
  for(var j=0;j<n;j++){var v=T.glass[j];if(Math.random()<0.35)v=Math.min(1,v+rate*(0.4+2*Math.random())*(v>0.05?1.6:1));T.glass[j]=Math.round(v*100)/100;}T.glassV=(T.glassV||0)+1;}
 // How likely a tank is to get sick: water, crowding, dirty glass and new stock raise it, almond leaves and plants lower it.
-function illRisk(G,T){if(!T.had||totalN(T)<10||T.ill||justCleaned(T))return 0;var c=T.chem,P=ppm(T),N=totalN(T);
+function wellNow(G,T){return !!(T&&T.wellPs&&G.ps&&G.ps.t<T.wellPs&&G.day-(T.wellDay||0)<365);}
+function illRisk(G,T){if(!T.had||totalN(T)<10||T.ill||justCleaned(T)||wellNow(G,T))return 0;var c=T.chem,P=ppm(T),N=totalN(T);
  var r=1+(c.gh<5?1:0)+(P.no3>35?1:0)+(P.no3>50?1:0)+(N/T.vol>5?1:0)+glassMean(T)*1.5+(T.newStock!=null&&td(G,T)-T.newStock<20?1:0);
  return r*(T.leaves?0.7:1)*(T.plants?0.85:1);}
 function illRandom(G){if(G.tanks.some(function(t){return t.ill;}))return false;var w=G.tanks.map(function(t){return illRisk(G,t);}),tot=w.reduce(function(a,b){return a+b;},0);if(!tot)return false;
@@ -1992,7 +1993,7 @@ function treatIll(G,i,cure,found,bath){var T=G.tanks[i];if(!T||!T.ill)return fal
  var ill=illById(T.ill.type);if(ill.cure!==cure){T.ill.tried=(T.ill.tried||0)+1;log(G,cu.name+' did not help',T);return 'wrong';}
  if(bath&&bath.loss>0){var lost=0;T.pop.forEach(function(k){var d=k.n*bath.loss;k.n-=d;lost+=d;});G.stats.died+=lost;}
  if(bath&&!bath.ok){T.ill.frac=Math.max(0.02,illFrac(T)*0.6);log(G,'The salt dip was too short. Some flatworms are still there',T);return 'partial';}
- if(found>=0.7){log(G,'Treated '+ill.name.toLowerCase()+'. The colony recovers',T);T.ill=null;G.emp.healed=(G.emp.healed||0)+1;return 'cured';}
+ if(found>=0.7){log(G,'Treated '+ill.name.toLowerCase()+'. The colony recovers',T);T.ill=null;G.emp.healed=(G.emp.healed||0)+1;/* 28 Dec: a full cure keeps this tank well for 4 min of play, a minute more per cure, 12 at most */if(G.ps){T.wellPs=G.ps.t+Math.min(12,3+G.emp.healed)*60000;T.wellDay=Math.floor(G.day);}return 'cured';}
  T.ill.frac=Math.max(0.02,illFrac(T)*(0.25+0.5*(1-found)));log(G,'Treated, but some sick shrimp were missed. It will spread again',T);return 'partial';}
 function treatOn(T,id){return !!(T&&T.treats&&T.treats[id]>0);}
 function giveTreat(G,i,id){var T=G.tanks[i],tr=TREATS.filter(function(x){return x.id===id;})[0];if(!T||!tr||!T.had||totalN(T)<1||treatOn(T,id)||G.money<tr.cost)return false;
@@ -4976,7 +4977,7 @@ function trim(n,d){return String(+Number(n).toFixed(d));}
 (function(){var vv=window.visualViewport,fix=function(){var a=document.activeElement,typing=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(range|checkbox|radio|button)$/.test(a.type||''));document.body.classList.toggle('kbd',typing&&!!vv&&vv.height<window.innerHeight*0.8);var t=document.querySelector('.tabs');if(t&&t.style.transform)t.style.transform='';};if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);}document.addEventListener('focusin',function(){setTimeout(fix,300);});document.addEventListener('focusout',function(){setTimeout(fix,50);setTimeout(fix,400);});})();
 // No browser feel: no pinch or double-tap zoom, no long-press menu outside text fields.
 (function(){var stop=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(k){document.addEventListener(k,stop,{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('contextmenu',function(e){var t=e.target;if(!(t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault();});})();
-var toastT=null,NF=null,BUILD='2026-12-26T23:56-v2n';
+var toastT=null,NF=null,BUILD='2026-12-28T10:29-v2o';
 function buildDate(){var m=BUILD.match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);if(!m)return '';return 'Updated '+(+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1]+(m[4]?', '+m[4]+' UAE':'');}
 // Background sound, the same as the shrimp tanks game: water and music, each a loop that fades in and out over itself.
 // Same graph and numbers as there: master 0.82, ambient bus 0.5, water 0.4 (4.8 s fades), music 0.16 (2.2 s fades).
@@ -5232,7 +5233,7 @@ function tips(T){
   out.sort(function(a,b){return rank[a.sev]-rank[b.sev];});
   return out;
 }
-var lastAlerts='',lastBadSig='',lastChips='';
+var lastAlerts='',lastBadSig='',lastChips='',slowFrom=0;
 // What kind of trouble: sickness red, water blue, food yellow, temperature orange, money green, anything else dark.
 var CAT_ORDER=['sick','water','food','heat','money','other'];
 function alertCat(list){var best='other';list.forEach(function(x){var t=(x.t||'').replace(/<[^>]+>/g,''),c=x.cat||(/sick|dying|tank crashed|illness|flatworm|molts|died|health check/i.test(t)?'sick':/°C|too hot|too cold|warm|chill/i.test(t)?'heat':/ammonia|nitrite|nitrate|\bKH\b|\bGH\b|pH|water/i.test(t)?'water':/nutrition|starv|hungr|food|feed/i.test(t)?'food':/AED|owe|money|cash|bank|loan|frozen|debt|pay|tax/i.test(t)?'money':'other');if(CAT_ORDER.indexOf(c)<CAT_ORDER.indexOf(best))best=c;});return best;}
@@ -5249,7 +5250,8 @@ function updateAlerts(){
   if(RV()){var seen={};T._a=ea.concat(allA).filter(function(x){if(seen[x.t])return false;seen[x.t]=1;return true;});T._a.sort(function(x,y){return rank[x.sev]-rank[y.sev];});T._cov=techCount(G)===G.tanks.length;}
   var bad=T._a.filter(function(x){return x.sev==='bad'&&!(T._cov&&!/^(Cash|You are)/.test(x.t));}).map(function(x){return x.t.replace(/[\d.,]+/g,'#').slice(0,24);}).join('|');
   var slowed=G.opt.slowed||(G.opt.slowed={}),fresh=bad.split('|').filter(function(k){return k&&!(slowed[k]!=null&&G.day-slowed[k]<30);});
-  if(bad&&bad!==lastBadSig&&fresh.length&&speed>1&&G.opt.slow&&rv('shrimp')){fresh.forEach(function(k){slowed[k]=Math.floor(G.day);});setSpeed(1);log(G,'Slowed to 1× because of a danger alert');}
+  if(bad&&bad!==lastBadSig&&fresh.length&&speed>1&&G.opt.slow&&rv('shrimp')){fresh.forEach(function(k){slowed[k]=Math.floor(G.day);});slowFrom=speed;setSpeed(1);log(G,'Slowed to 1× because of a danger alert');}
+  else if(slowFrom){if(speed>1)slowFrom=0;else if(!bad&&speed===1){var sb=Math.min(slowFrom,maxSpeed(G));slowFrom=0;if(sb>1){setSpeed(sb);log(G,'Back to '+sb+'×');}}}
   lastBadSig=bad;
   var all=T._a.slice(0,8),sig2=JSON.stringify(all);
   if(sig2!==lastAlerts){
@@ -7936,7 +7938,8 @@ function renderGames(){var c=$('me-game');if(!c||!G.me)return;var qa=function(x)
  if(cache.megm!==o){cache.megm=o;$('me-gmb').mhtml=o;}}
 var GM_H=0;/* Pass 269 (item 1): a tap on the games card keeps its height until the next scroll or tab change, then it is only as tall as what it shows */
 function gmHold(){}/* Puti 7 Nov: no held height, it left blank space under Keep working; the tap anchor keeps the view */
-function renderMe(){var M=G.me,b=$('tb-me');if(!M)return;var pq=G.progress||{},mi=['queue','soon','wait'].some(function(l){return (pq[l]||[]).indexOf('me_intro')>=0;})&&(pq.queue||[])[0]!=='me_intro';b.hidden=!M.on||mi;b.classList.toggle('fresh',!!M.on&&!G.opt.meSeen);renderInv();b.classList.toggle('ring',!!(M.on&&(M.call||inviteList(G).length))&&activeTab!=='me'&&!gpAway(G)&&!G.voyage);/* Pass 286: no ring while Grandma can't be reached */
+function meRingSig(G){return ((G.me&&G.me.call)||'')+'|'+inviteList(G).join(',');}
+function renderMe(){var M=G.me,b=$('tb-me');if(!M)return;var pq=G.progress||{},mi=['queue','soon','wait'].some(function(l){return (pq[l]||[]).indexOf('me_intro')>=0;})&&(pq.queue||[])[0]!=='me_intro';b.hidden=!M.on||mi;b.classList.toggle('fresh',!!M.on&&!G.opt.meSeen);renderInv();if(activeTab==='me'&&M.on)G.opt.meRing=meRingSig(G);b.classList.toggle('ring',!!(M.on&&(M.call||inviteList(G).length))&&G.opt.meRing!==meRingSig(G)&&activeTab!=='me'&&!gpAway(G)&&!G.voyage);/* Pass 286: no ring while Grandma can't be reached */
  $('tab-tank').hidden=tankGone(G)||!!G.voyage;if(tankGone(G)&&!G.voyage&&activeTab==='tank')selectTab('emp');
  if(ownTank(G)){G.sel=0;$('tankchips').hidden=true;$('ovcard').hidden=true;$('charts').hidden=true;}
  renderTrees();
@@ -8588,7 +8591,7 @@ function initControls(){
   initHelp();$('b-inf').addEventListener('click',function(){toast('✦ is influence: people who owe you a favor. Some things cost ✦ instead of money.');});$('b-inf').style.cursor='pointer';$('spot').addEventListener('click',function(e){e.stopPropagation();e.preventDefault();if(!(SPOT&&SPOT.ready))return;var el=SPOT.el,r=el&&el.getBoundingClientRect(),hit=r&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6&&(el.tagName==='BUTTON'||el.id==='tankview');spotClose();var cx=e.clientX,cy=e.clientY;setTimeout(function(){if(hit){if(el.id==='tankview')tvActs(true);else el.click();return;}
    // A tap on a button inside the spotlit card presses that button.
    var at=document.elementFromPoint(cx,cy),bt=at&&at.closest&&at.closest('button,.btn');if(bt&&el.contains(bt)&&!bt.disabled)bt.click();},30);});['touchmove','wheel'].forEach(function(ev){$('spot').addEventListener(ev,function(e){if(SPOT&&!SPOT.ready){if(e.cancelable)e.preventDefault();return;}if(SPOT&&SPOT.y!=null)spotClose();},{passive:false});});
-  $('tb-me').addEventListener('click',function(e){e.stopPropagation();$('apop').hidden=true;$('tb-info').setAttribute('aria-expanded','false');if(activeTab==='me'){selectTab(meBack||'tank');}else{meBack=activeTab;G.opt.meSeen=1;G.ps.me++;selectTab('me');scrollTo(0,0);}render();});
+  $('tb-me').addEventListener('click',function(e){e.stopPropagation();$('apop').hidden=true;$('tb-info').setAttribute('aria-expanded','false');if(activeTab==='me'){selectTab(meBack||'tank');}else{meBack=activeTab;G.opt.meSeen=1;G.opt.meRing=meRingSig(G);G.ps.me++;selectTab('me');scrollTo(0,0);}render();});
   (function(){var p=$('apop'),d=$('apop-dim');document.body.appendChild(p);var sync=function(){d.hidden=p.hidden;if(!p.hidden){var tb=document.querySelector('.top'),y=tb?Math.max(8,tb.getBoundingClientRect().top+12):12;p.style.top=y+'px';p.style.maxHeight='calc(100vh - '+(y+90)+'px)';}};new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']});sync();d.addEventListener('click',function(){p.hidden=true;$('tb-info').setAttribute('aria-expanded','false');});$('apop-x').addEventListener('click',function(e){e.stopPropagation();p.hidden=true;$('tb-info').setAttribute('aria-expanded','false');});})();
   $('tb-info').addEventListener('click',function(e){e.stopPropagation();var p=$('apop');p.hidden=!p.hidden;if(!p.hidden)G.ps.help++;$('tb-info').setAttribute('aria-expanded',String(!p.hidden));});
   document.addEventListener('click',function(e){var p=$('apop');if(!p.hidden&&!e.target.closest('#apop,#tb-info'))

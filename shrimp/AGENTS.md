@@ -652,6 +652,11 @@ Do not report a feature as finished just because its new path works once. Check 
 
 Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished pass, is `git show e64de1c:shrimp/AGENTS.md` from line 591, and the changelog.
 
+**27 Dec human playthrough + 28 Dec v2o (branch `shrimp-review-26dec`, not on main):** report in project doc `claude/shrimp-human-playthrough-27dec.md` (read its 28 Dec correction first), script `tests/shrimp-human-full.cjs`.
+- v2o: a full cure keeps that tank well for 4 min of play, a minute more per full cure, 12 at most (`wellNow`, `T.wellPs`, `T.wellDay`, never shown; a partial cure gives nothing). Speed goes back when the danger alert that slowed it is gone (`slowFrom`, log "Back to N×"), not if the player touched the speed. You rings once per call or invite set, until the page is opened (`meRingSig`, `G.opt.meRing`).
+- Open: Puti tests v2o. A player that taps Box every time from a new game. A script that can tap every row on the Hard part tab. The dim screen on the `excel500` spotlight (seen once). The laundering card stays as it is (Puti, 28 Dec), its "fight club" first line was not touched.
+- Lesson: cure minigames cap their own frame time, so a script on a fast page clock must watch the game's own timer (`SB.inT`), not its own. 53 "too short" salt dips in the 27 Dec slow run were the script.
+
 **26 Dec review (branch `shrimp-review-26dec`, BUILD v2m, not on main; project doc `claude/shrimp-full-review-26dec.md`, changelog "26 Dec, review build (v2m)")**
 - Waiting on Puti: she tests the branch. Kits at 120 is its own commit (508e934), revert that one if she says no. On her iPhone, not checked here (no WebKit): Save to a file (share sheet or download), Load from a file (the file picker from a second tap), Copy a bug report.
 - BUILD has a twin now: `shrimp/build.txt` holds the same string and the update check reads it. Bump both (`shrimp-balance` fails when they differ).
