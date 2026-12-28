@@ -1,4 +1,4 @@
-import { WORKS_BY_ID } from '../project-data.js?v=20260810-defense-teleport1';
+import { WORKS_BY_ID } from '../project-data.js?v=20261217-resume';
 
 const PANORAMA_SPEC = Object.freeze({
   version: '20260810-defense-first-frame1',

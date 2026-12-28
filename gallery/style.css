@@ -385,6 +385,11 @@ button {
   font-weight: 700;
 }
 
+.guided-mode-hint.pointer-lock-blocked {
+  color: var(--ink);
+  font-size: 14px;
+}
+
 .movement-guide {
   display: flex;
   align-items: center;
