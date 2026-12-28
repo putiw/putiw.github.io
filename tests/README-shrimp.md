@@ -5507,6 +5507,59 @@ Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (
 
 Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.
 
+## 28 Dec, v2q: options 8a, 9a, 10a, 10b, 10c, and the average player again on v2p
+
+Game (`shrimp/index.html`, BUILD v2q):
+- 8a `payLine`: when every home that can pay has a tank the line adds it. "69% of homes can pay AED 400. All of them have a tank."
+- 9a `bgShowCard`: the Board game day card waits while What happened is open and while the ear tank page is open. The main loop does not step while `EAR.on`, the same way as the board game (the ear tank has its own clock in `ear.html`).
+- 10a `endText`, `fall_shark`: one sentence each when they happened, from `emp.dirty.day` and `emp.turned`. "In January you washed money for a man from the Shrimp fight club. In April you went to the police and they kept most of your cash."
+- 10b `styleTop`: "You knew when something was enough" only with one of its three facts (goal none, under half the malls, under 40% of projects). With none of them that style is dropped, the next one shows or none.
+- 10c: "cash" in the spend list was not spending. `chartDay` summed every negative number in the day record, and `cash` there is the closing bank balance, so days below zero were counted as a row. `chartDay` and `endSpend` skip `cash` and `d` now (old saves too). `deals` got a name, "Deals".
+
+Checked by hand (Playwright, 390 x 844): price line at 220 / 400 / 400 with the cap reached; the spend list with a `cash` row in the data; the fall text with a wash day and a police day; days passed in 2.5 s with the ear page open 0, before and after 1; the board game card hidden under What happened and under the ear page, back after.
+
+Tests (endcards boardgames ear m-kits, 255b663, 2026-12-28 12:55 UTC, 2.8 min, 1 at once): 6 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| avg | ok | 36 | earth 7112 |
+| strong | ok | 28 | WIN 2386 empire_dictator |
+| endcards | ok | 20 | 50 ending card checks passed |
+| boardgames | ok | 23 | board game checks passed |
+| ear | ok | 10 | 22 ear tank checks passed |
+| m-kits | ok | 51 | PASS 299 kits moment checks |
+
+Not run: `changed` (it falls back to `feature` for `build.txt` and `SPEND_NAMES`), `feature`, `stable`, `human`, `monkey`. Not on a real iPhone.
+
+Average player on v2p, new game, `HP_PLAYER=average`, seed 7, one run, no restart, no STUCK, stopped at 120 min of play. `fast` and four browser suites ran beside it from minute 17 to 30 of play.
+
+| beat | v2o, 28 Dec | v2p |
+|---|---|---|
+| first kit sold | 8:31, day 302 | 8:16, day 287 |
+| tank 2 stocked | 54:55 | 20:59 |
+| tank 3 stocked | 67:36 | 26:12 |
+| farm license | 78:27, day 3,179 | 34:02, day 1,165 |
+| first farm | 82:31, day 3,355 | 41:43, day 1,490 |
+| first kit to first farm | 74 min | 33.5 min |
+| 1,000 owners | 65:11 | 43:17 |
+| Dubai | 95:52 | 51:19 |
+| 100k owners | 95:02 | 62:34 |
+| Rest of the UAE | 120:52 | 63:27 |
+| a million, 12x | 108:04 | 73:50 |
+| ten years | 87:54 | 74:59 |
+| open regions full, orders 0 | 126:25 to 140:22 | 86:50 to 93:56, 6.45M homes, day 5,673 to 7,623 |
+| The Gulf | 140:22 | 93:56 |
+| 100M owners | 143:19 | 98:15 |
+| a billion | 151:44 | 105:00 |
+| the hard part | 159:01, day 14,169 | 108:01, day 10,050 |
+| first farm to the hard part | 76.5 min | 66.3 min |
+| farm to a million | 25.6 min | 32.1 min (the farm came at 860 homes, not 3,000) |
+| a million to the hard part | 51.0 min | 34.2 min |
+
+Kit to farm on v2p: 11.3 taps a minute, 66 decisions, longest stretch with nothing new 202 s.
+
+What the run does not show: that the v2p guide steps did it. `guideTarget` gives the right line on this run's saves ("Farm license: 3 tanks that run themselves, 2 of 3 ready. Next: add a tank in Gear." at year 2, "A new region can open in Ads." at year 17). But the Next bar is hidden on every tab by the 28 Oct rule, the line lives in the ? popup, and the player saw a glow in 29 of 432 looks before the farm and 3 of 92 in the plateau. It tapped the guide 0 times. Tanks 2 and 3 came early because the random row pick landed on them early. The plateau before The Gulf was still 7 minutes with AED 20M to 41M in the bank and The Gulf at AED 8M.
+
 ## 28 Dec, v2p: the optional quality check hint no longer hides the next step
 
 Puti, after the playthrough 2 report: fix the two things it put first (nothing says where farms come from, full regions are not explained). Both had one cause.
