@@ -5507,6 +5507,17 @@ Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (
 
 Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.
 
+## 28 Dec, v2p: the optional quality check hint no longer hides the next step
+
+Puti, after the playthrough 2 report: fix the two things it put first (nothing says where farms come from, full regions are not explained). Both had one cause.
+- `guideTarget`: the first quality check hint ("Quality checks in Kits are optional…", soft) was returned before every later step for as long as the player had never run a round. So the farm license step and the region step never showed. It is now `qc0()` and comes after them: last before "Kits sell as orders arrive." without a farm, and after the frozen line with one.
+- Checked on the playthrough's own saves. Year 6, one tank, AED 17k: the guide was `qc0`, now "Farm license: 3 tanks that run themselves, 1 of 3 ready. Next: add a tank in Gear." Year 9 of the first start, 7 tanks: now "Tank 2 is ready. Move some shrimp into it from Tank 1, or buy a few in Trade." Year 27, UAE full, AED 51.8M: was `qc0`, now "A new region can open in Ads."
+- The region step now comes before the idle cash line (which points at the paid consultants). A closed region is the reason the cash is idle.
+- `salesWhy`: with every open region full and a region still closed, the line names it: "Everyone who wants a tank has one, 69% of people. The Gulf is not open yet". With all regions open it still says "Projects that say more want one raise it".
+- `tests/shrimp-balance.cjs`: the cap line check takes both forms.
+- `fast`: 9 suites, 0 failed. `changed`: cut at 9.5 min by the session, every suite it reached passed (the last ones seen: m-cards, m-health, m-games, m-kits 299 checks, m-you, m-tank).
+- BUILD v2p. Not played again by the human script. Not checked: that the Gear tab and "Another tank" glow on a phone (the guide bar itself has been hidden since 28 Oct, the line is in the ? popup).
+
 ## 28 Dec, human playthrough 2 (no game change, the probe script can play a whole game)
 
 Report: project doc `claude/shrimp-human-playthrough-2-28dec.md`. Build v2o (61f3b4e). Only `tests/shrimp-human-full.cjs` changed.
