@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>PW</title>
+  <rect width="32" height="32" rx="6" fill="#176789"/>
+  <g fill="none" stroke="#f8f8f5" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 24V9h4.2a4.3 4.3 0 0 1 0 8.6H6"/>
+    <path d="M16 9l2.6 15L21.5 13l2.9 11L27 9"/>
+  </g>
+</svg>

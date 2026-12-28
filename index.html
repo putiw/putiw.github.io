@@ -12,14 +12,24 @@
   <link rel="canonical" href="https://putiw.github.io/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Machine-readable portfolio summary">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" title="Sitemap">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Puti Wen — Interactive 3D Portfolio">
   <meta property="og:description" content="An interactive 3D research gallery of Puti Wen's neuroimaging, clinical tools, MRI work, scientific software, posters, figures, films, games, and artwork.">
   <meta property="og:url" content="https://putiw.github.io/">
   <meta property="og:site_name" content="Puti Wen — Interactive 3D Portfolio">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://putiw.github.io/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Overhead view of Puti Wen's interactive 3D research gallery, with rooms for science, brain imaging, apps, video, and art.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Puti Wen — Interactive 3D Portfolio">
   <meta name="twitter:description" content="An interactive 3D research gallery of neuroimaging, clinical tools, MRI work, scientific software, posters, figures, films, games, and artwork.">
+  <meta name="twitter:image" content="https://putiw.github.io/og-image.jpg">
+  <meta name="twitter:image:alt" content="Overhead view of Puti Wen's interactive 3D research gallery, with rooms for science, brain imaging, apps, video, and art.">
   <script>
     {
       const galleryParams = new URLSearchParams(window.location.search);
@@ -104,17 +114,21 @@
         "url": "https://putiw.github.io/",
         "name": "Puti Wen — Interactive 3D Portfolio",
         "description": "An immersive, explorable research gallery presenting Puti Wen's clinical application demonstrations, neuroimaging projects, research posters, scientific figures, films, games, and artwork.",
-        "dateModified": "2026-07-24",
+        "dateModified": "2026-12-28",
         "inLanguage": "en",
         "isPartOf": { "@id": "https://putiw.github.io/#website" },
         "mainEntity": { "@id": "https://putiw.github.io/#puti-wen" },
         "about": { "@id": "https://putiw.github.io/#puti-wen" },
         "hasPart": [
           { "@id": "https://putiw.github.io/#xnat-biobank" },
+          { "@id": "https://putiw.github.io/#scanner-upgrade-qc" },
           { "@id": "https://putiw.github.io/#lesionview" },
           { "@id": "https://putiw.github.io/#cvsview" },
+          { "@id": "https://putiw.github.io/#presurgical-mapping" },
+          { "@id": "https://putiw.github.io/#epilepsy-imaging" },
           { "@id": "https://putiw.github.io/#myphysio" },
           { "@id": "https://putiw.github.io/#afqview" },
+          { "@id": "https://putiw.github.io/#shrimp-inc" },
           { "@id": "https://putiw.github.io/#shrimp-tanks" },
           { "@id": "https://putiw.github.io/#paper-motion-decoding" },
           { "@id": "https://putiw.github.io/#paper-fst" },
@@ -129,7 +143,7 @@
         "alternateName": "温菩提",
         "url": "https://putiw.github.io/",
         "email": "pw1246@nyu.edu",
-        "jobTitle": "Postdoctoral Researcher",
+        "jobTitle": "Postdoctoral Fellow",
         "description": "Puti Wen is a neuroimaging scientist and clinical tool builder who engineers AI-assisted medical imaging tools, MRI and neuroimaging pipelines, research automation systems, data infrastructure, and scientific visualizations. She is open to relevant opportunities across research software, medical imaging, imaging informatics, healthcare data, and applied AI.",
         "worksFor": {
           "@type": "Organization",
@@ -162,6 +176,9 @@
           "Scientific visualization",
           "Research automation",
           "Multiple sclerosis imaging",
+          "Presurgical fMRI and diffusion mapping",
+          "Epilepsy imaging",
+          "MRI scanner quality control",
           "XNAT",
           "High-performance computing",
           "Python",
@@ -173,8 +190,17 @@
         "@id": "https://putiw.github.io/#xnat-biobank",
         "url": "https://putiw.github.io/resume/#project-xnat-biobank",
         "name": "XNAT Platform and Brain Imaging Biobank",
-        "description": "Puti built and containerized six HPC processing pipelines for functional MRI preprocessing, structural segmentation, diffusion tractography, MRI quality control, cortical visual-area mapping, and BIDS-compliant validation. She automated nightly validation and daily backup workflows, conducted cross-site MRI quality control, and processed 9,000+ HCP and ADNI subjects for a normative dashboard.",
+        "description": "Puti deployed fMRIPrep, MRIQC, TractoFlow, HCP, and dcm2bids as containerized XNAT/HPC pipelines that researchers run themselves, and built a BIDS-to-HCP converter and the ARI validator in-house. She automated a nightly validation dashboard and XNAT-to-Box backup, and processed 9,000+ HCP and ADNI subjects for an age- and sex-referenced normative brain dashboard.",
         "keywords": ["XNAT", "MRI", "HPC", "Docker", "Singularity", "BIDS", "Research automation"],
+        "creator": { "@id": "https://putiw.github.io/#puti-wen" }
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": "https://putiw.github.io/#scanner-upgrade-qc",
+        "url": "https://putiw.github.io/resume/",
+        "name": "Prisma-to-Cima.X scanner evaluation",
+        "description": "Puti led the MRI scanner-upgrade evaluation at NYU Abu Dhabi from pre-purchase comparison to post-install validation, covering phantom, structural, diffusion, and fMRI data with 215–263 historical participants per modality. The findings are under review with the vendor's R&D team.",
+        "keywords": ["MRI", "Scanner quality control", "MRIQC", "Phantom", "Diffusion MRI", "fMRI"],
         "creator": { "@id": "https://putiw.github.io/#puti-wen" }
       },
       {
@@ -198,12 +224,30 @@
         "creator": { "@id": "https://putiw.github.io/#puti-wen" }
       },
       {
+        "@type": "CreativeWork",
+        "@id": "https://putiw.github.io/#presurgical-mapping",
+        "url": "https://putiw.github.io/resume/",
+        "name": "Presurgical fMRI and diffusion mapping",
+        "description": "At Cleveland Clinic Abu Dhabi, Puti assists with MRI acquisition and analyzes task fMRI and diffusion tractography for language and motor mapping in tumor, AVM, and epilepsy patients. Activation maps, tracts, tumor outline, and cortical surfaces are combined into one registered, interactive report for the clinical team.",
+        "keywords": ["Presurgical mapping", "Task fMRI", "Diffusion tractography", "fMRIPrep", "DSI Studio", "ANTs"],
+        "creator": { "@id": "https://putiw.github.io/#puti-wen" }
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": "https://putiw.github.io/#epilepsy-imaging",
+        "url": "https://putiw.github.io/resume/",
+        "name": "Epilepsy imaging and MRI/PET/SPECT viewer",
+        "description": "Puti processed epilepsy MRI with MELD and an in-house MAP18/VBM workflow using a 1,618-subject reference model, and built an interactive browser viewer that integrates MRI, FDG PET and regional PET asymmetry, SPECT subtraction (SISCOM), and brain segmentation with adjustable thresholds and synchronized three-plane navigation.",
+        "keywords": ["Epilepsy", "MELD", "MAP18", "VBM", "PET", "SPECT", "SISCOM"],
+        "creator": { "@id": "https://putiw.github.io/#puti-wen" }
+      },
+      {
         "@type": "SoftwareApplication",
         "@id": "https://putiw.github.io/#myphysio",
         "url": "https://putiw.github.io/resume/#project-myphysio",
         "name": "MyPhysio",
         "applicationCategory": "MedicalApplication",
-        "description": "A full-stack physiotherapy practice-management application conceived and led by Puti with two colleagues. It includes admin dashboards, patient portals, exercise prescription, and pain and range-of-motion tracking.",
+        "description": "A full-stack physiotherapy practice-management application co-built by Puti. It includes admin dashboards, patient portals, exercise prescription, and pain and range-of-motion tracking.",
         "keywords": ["React Native", "Expo", "Next.js", "Supabase", "Docker", "GitHub Actions"],
         "creator": { "@id": "https://putiw.github.io/#puti-wen" }
       },
@@ -219,10 +263,19 @@
       },
       {
         "@type": "VideoGame",
+        "@id": "https://putiw.github.io/#shrimp-inc",
+        "url": "https://putiw.github.io/shrimp/",
+        "name": "Shrimp, Inc.",
+        "description": "A shrimp-keeping simulation game created by Puti that runs in the browser and is playable on a phone: the player inherits a grandmother's shrimp tank, cycles it (ammonia, nitrite, KH, pH), breeds for color, sells starter kits, and tries to put a tank in every home within ten years.",
+        "gamePlatform": "Web browser",
+        "creator": { "@id": "https://putiw.github.io/#puti-wen" }
+      },
+      {
+        "@type": "VideoGame",
         "@id": "https://putiw.github.io/#shrimp-tanks",
         "url": "https://putiw.github.io/shrimp-tanks/",
         "name": "Shrimp Tanks",
-        "description": "A browser-based shrimp simulation game created by Puti and included in the portfolio's game room.",
+        "description": "An earlier browser-based shrimp simulation build created by Puti, still linked from the portfolio's game room. The current game is Shrimp, Inc.",
         "gamePlatform": "Web browser",
         "creator": { "@id": "https://putiw.github.io/#puti-wen" }
       },
@@ -492,10 +545,11 @@
       <section aria-labelledby="capabilities-heading">
         <h2 id="capabilities-heading">Core technical capabilities</h2>
         <ul>
-          <li><strong>MRI and neuroimaging:</strong> fMRIPrep, FreeSurfer, TractoFlow, MRIQC, BIDS, dcm2bids, DICOM, HCP, ANTs, and Nextflow.</li>
+          <li><strong>MRI and neuroimaging:</strong> fMRIPrep, FreeSurfer, TractoFlow, MRIQC, BIDS, dcm2bids, DICOM, HCP, ANTs, SPM12, MELD, MAP18/VBM, DSI Studio, and Nextflow.</li>
           <li><strong>Research infrastructure and automation:</strong> XNAT, Slurm/HPC, Docker, Singularity, GitHub Actions, Supabase, and the Box API.</li>
-          <li><strong>Application development and analysis:</strong> React Native, Expo, Next.js, TypeScript, Godot, Python, and MATLAB.</li>
+          <li><strong>Application development and analysis:</strong> React Native, Expo, Next.js, Node.js/Express, Three.js, TypeScript, Godot, Python, and MATLAB.</li>
           <li><strong>MRI research hardware:</strong> Siemens scanners, Psychtoolbox, EyeLink eye-tracking, and VPixx/ProPixx.</li>
+          <li><strong>Additional training:</strong> Siemens Healthineers IDEA Workshop (five-day, sequence and reconstruction programming, 2026), OFFIS DICOM Intensive Course (2025), and Cold Spring Harbor Laboratory Computational Neuroscience: Vision Workshop (2022).</li>
         </ul>
       </section>
 
@@ -507,6 +561,10 @@
             <p><strong>Problem:</strong> Large neuroimaging datasets required repeatable processing, validation, backup, and cross-site quality control. <strong>Contribution:</strong> Puti integrated leading open-source neuroimaging tools as containerized XNAT/HPC pipelines, built two in-house pipelines, automated nightly validation and XNAT-to-Box backups, conducted scanner comparisons, and processed 9,000+ HCP and ADNI subjects for a normative brain dashboard. <strong>Methods:</strong> XNAT, Slurm/HPC, Docker, Singularity, BIDS, fMRIPrep, TractoFlow, MRIQC, HCP, and dcm2bids. <strong>Impact:</strong> Puti trained 10+ researchers and resolved 25+ reported data-validation and pipeline issues.</p>
           </li>
           <li>
+            <h3><a href="/resume/">Prisma-to-Cima.X scanner evaluation</a></h3>
+            <p><strong>Problem:</strong> An MRI scanner upgrade has to be checked against the data already collected on the old system. <strong>Contribution:</strong> Puti led the Prisma-to-Cima.X evaluation from pre-purchase comparison to post-install validation, covering phantom, structural, diffusion, and fMRI data with 215–263 historical participants per modality. <strong>Status:</strong> The findings are under review with the vendor's R&amp;D team.</p>
+          </li>
+          <li>
             <h3><a href="/resume/#project-lesionview">LesionView and Longitudinal Report</a></h3>
             <p><strong>Problem:</strong> Clinicians need to compare multiple sclerosis lesions across timepoints and verify new or enlarging lesions. <strong>Contribution:</strong> Puti built the lesion-tracking application and an automated longitudinal report, then migrated the MATLAB prototype to a browser-based React Native and Expo application. <strong>Clinical relevance:</strong> Features were iterated with Yas Clinic neurologists. Puti is named on the LesionView innovation disclosure (NYU Ref. ABD01-03). <a href="/gallery/media/lesionview-longitudinal-comparison-native.mp4">View a longitudinal-comparison demonstration</a>.</p>
           </li>
@@ -515,8 +573,16 @@
             <p><strong>Problem:</strong> Clinicians need an efficient way to verify the central vein sign and paramagnetic rim lesions in multiple-sclerosis imaging. <strong>Contribution:</strong> Puti built a web review tool, identified SWI-FLAIR registration artifacts, relabeled affected data, developed a classical-ML classification workflow, and containerized it for internal research evaluation, using clinical MRI data shared by Harley Street Medical Centre. <strong>Methods:</strong> Medical image registration, classification, web application development, and Docker. <a href="/gallery/media/cvsview-cvs-prl-review-web-720.mp4">View the CVS/PRL review demonstration</a>.</p>
           </li>
           <li>
+            <h3><a href="/resume/">Presurgical fMRI and diffusion mapping</a></h3>
+            <p><strong>Problem:</strong> Surgical teams need to know where language and motor function and their white-matter tracts sit relative to a lesion. <strong>Contribution:</strong> At Cleveland Clinic Abu Dhabi, Puti assists with MRI acquisition and analyzes task fMRI and diffusion tractography for language and motor mapping in tumor, AVM, and epilepsy patients, then delivers one registered, interactive report to the clinical team. <strong>Methods:</strong> fMRIPrep, run-level GLMs, motion QC, DSI Studio tractography, and ANTs registration.</p>
+          </li>
+          <li>
+            <h3><a href="/resume/">Epilepsy imaging and MRI/PET/SPECT viewer</a></h3>
+            <p><strong>Problem:</strong> Epilepsy cases come with MRI, PET, and SPECT that need to be reviewed together. <strong>Contribution:</strong> Puti ran MELD and an in-house MAP18/VBM workflow with a 1,618-subject reference model, and built an interactive browser viewer integrating MRI, FDG PET and regional PET asymmetry, SPECT subtraction (SISCOM), and brain segmentation. <strong>Methods:</strong> Adjustable thresholds and synchronized three-plane navigation.</p>
+          </li>
+          <li>
             <h3><a href="/resume/#project-myphysio">MyPhysio</a></h3>
-            <p><strong>Problem:</strong> Physiotherapy practices need connected tools for exercise prescription, patient tracking, and administrative work. <strong>Contribution:</strong> Puti conceived the application, led development with two colleagues, and built admin dashboards, patient portals, exercise prescription, pain diaries, and range-of-motion tracking. <strong>Methods:</strong> React Native, Expo, Next.js, Supabase, Hostinger, GitHub Actions, and Docker. <a href="/gallery/media/myphysio-01-app-welcome.mp4?v=20260720-balanced1">View an application demonstration</a>.</p>
+            <p><strong>Problem:</strong> Physiotherapy practices need connected tools for exercise prescription, patient tracking, and administrative work. <strong>Contribution:</strong> Puti co-built the full-stack application, with admin dashboards, patient portals, exercise prescription, pain diaries, and range-of-motion tracking. <strong>Methods:</strong> React Native, Expo, Next.js, Supabase, Hostinger, GitHub Actions, and Docker. <a href="/gallery/media/myphysio-01-app-welcome.mp4?v=20260720-balanced1">View an application demonstration</a>.</p>
           </li>
           <li>
             <h3><a href="/resume/#project-afqview">afqView</a></h3>
@@ -527,8 +593,8 @@
             <p>Puti created this full-screen, explorable portfolio to present clinical application demonstrations, MRI and neuroimaging work, research posters, scientific figures, films, games, and artwork as a spatial gallery intended for human review.</p>
           </li>
           <li>
-            <h3><a href="/shrimp-tanks/">Shrimp Tanks</a></h3>
-            <p>A browser-based shrimp simulation game created by Puti and presented in the portfolio's game room.</p>
+            <h3><a href="/shrimp/">Shrimp, Inc.</a></h3>
+            <p>A shrimp-keeping simulation game created by Puti that runs in the browser and is playable on a phone: the player inherits a grandmother's shrimp tank, cycles it (ammonia, nitrite, KH, pH), breeds for color, sells starter kits, and tries to put a tank in every home within ten years. The portfolio's game room still links the earlier <a href="/shrimp-tanks/">Shrimp Tanks</a> build.</p>
           </li>
         </ul>
       </section>
@@ -549,7 +615,7 @@
       </section>
 
       <footer>
-        <p><strong>Contact:</strong> <a href="mailto:pw1246@nyu.edu">pw1246@nyu.edu</a> · Abu Dhabi, UAE · <a href="/resume/">View the complete résumé</a></p>
+        <p><strong>Contact:</strong> <a href="mailto:pw1246@nyu.edu">pw1246@nyu.edu</a> · Abu Dhabi, UAE · <a href="/resume/">View the complete résumé</a> · <a href="/Puti_Wen_CV_2026.pdf">Full CV (PDF)</a></p>
       </footer>
     </article>
   </noscript>
