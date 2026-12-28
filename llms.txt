@@ -62,7 +62,7 @@ Puti builds AI-assisted clinical tools, MRI and neuroimaging pipelines, scientif
 - Methods: React Native, Expo, Next.js, Supabase, Hostinger, GitHub Actions, and Docker.
 - Demo: [application welcome](https://putiw.github.io/gallery/media/myphysio-01-app-welcome.mp4).
 
-### [afqView](https://putiw.github.io/resume/#project-afqview)
+### [afqView](https://putiw.github.io/resume/)
 
 - Problem: tractography quality control for 100+ subjects, 20+ tracts, and 10 iterated versions per subject was being completed file by file.
 - Contribution: Puti built an interactive 3D web application with side-by-side comparisons, per-subject navigation, and color-coded availability indicators.
