@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://putiw.github.io/resume/">
   <meta property="profile:first_name" content="Puti">
   <meta property="profile:last_name" content="Wen">
-  <link rel="stylesheet" href="style.css?v=20260724-cv-link1">
+  <link rel="stylesheet" href="style.css?v=20261217-resume">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,8 +74,8 @@
       <main class="cv-document">
         <article class="paper page-one" aria-label="Résumé page 1">
           <nav class="resume-download-links" aria-label="Résumé and CV documents">
-            <a class="resume-download-button" href="Puti_Wen_Resume_2026.pdf?v=20261007-resume-cv2" target="_blank" rel="noopener">View Résumé <span aria-hidden="true">↗</span></a>
-            <a class="resume-download-button" href="Puti_Wen_CV_2026.pdf?v=20261007-resume-cv2" target="_blank" rel="noopener">View CV <span aria-hidden="true">↗</span></a>
+            <a class="resume-download-button" href="Puti_Wen_Resume_2026.pdf?v=20261217-resume" target="_blank" rel="noopener">View Résumé <span aria-hidden="true">↗</span></a>
+            <a class="resume-download-button" href="Puti_Wen_CV_2026.pdf?v=20261217-resume" target="_blank" rel="noopener">View CV <span aria-hidden="true">↗</span></a>
           </nav>
           <header class="cv-header">
             <h1>Puti Wen <span class="chinese-name">温菩提</span></h1>
@@ -85,11 +85,11 @@
               <span aria-hidden="true">|</span>
               <a href="mailto:pw1246@nyu.edu">pw1246@nyu.edu</a>
               <span aria-hidden="true">|</span>
-              <a href="https://www.linkedin.com/in/puti-wen" target="_blank" rel="noopener">LinkedIn</a>
+              <a href="https://linkedin.com/in/puti-wen" target="_blank" rel="noopener">LinkedIn</a>
               <span aria-hidden="true">|</span>
-              <a href="https://putiw.github.io/" target="_blank" rel="noopener">Interactive Portfolio</a>
+              <a href="https://putiw.github.io/" target="_blank" rel="noopener">putiw.github.io (Interactive Portfolio)</a>
             </p>
-            <p class="summary">A somewhat unconventional neuroscientist. My Ph.D. was in visual neuroscience, but these days I spend most of my time building the infrastructure, pipelines, and practical software that keep brain-imaging projects moving: large MRI datasets, multiple-sclerosis research, and clinician-facing tools. I work comfortably across psychology, radiology, engineering, and clinical neurology, especially when a useful problem doesn’t fit neatly inside one field.</p>
+            <p class="summary">A somewhat unconventional neuroscientist: Ph.D. in visual neuroscience, now building the infrastructure, pipelines and software that keep brain-imaging projects moving, from scanner QC to clinician-facing tools.</p>
           </header>
 
           <section class="cv-section skills-section" aria-labelledby="strengths-heading">
@@ -103,7 +103,7 @@
 
           <section class="cv-section" aria-labelledby="experience-heading">
             <h2 id="experience-heading">Experience</h2>
-            <article class="role-entry" id="project-xnat-biobank">
+            <article class="role-entry">
               <div class="role-heading">
                 <h3><span>Postdoctoral Fellow</span><i aria-hidden="true">|</i><em>NYU Abu Dhabi, Center for Brain and Health</em></h3>
                 <span class="date-range"><time datetime="2024-09">Sep 2024</time> – Present</span>
@@ -111,34 +111,21 @@
 
               <h4>Research infrastructure &amp; analysis</h4>
               <ul>
-                <li><strong>Imaging data platform.</strong> Integrated and deployed leading open-source neuroimaging tools (fMRIPrep, MRIQC, TractoFlow, HCP, dcm2bids, deep-learning visual-area segmentation) as containerized XNAT/HPC pipelines, making them available for researchers to run on their own data directly on the platform; also built two in-house (a BIDS-to-HCP converter and the ARI validator), plus automated data-curation/QA, a nightly validation dashboard, XNAT-to-Box backup, and the documentation the imaging team relies on.</li>
-                <li><strong>Scanner-upgrade QC.</strong> Prepared Germany CIMA.X&ndash;NYUAD Prisma cross-scanner QC (SNR/tSNR/CNR) and a comparison report that supported the scanner-upgrade decision; also compared NYUAD’s Prisma with UAEU and am conducting pre/post-upgrade QC between the Prisma and newly installed on-site CIMA.X.</li>
+                <li><strong>Scanner-upgrade QC.</strong> Led the Prisma-to-Cima.X evaluation from pre-purchase comparison to post-install validation (phantom, structural, diffusion, fMRI; 215–263 historical participants per modality). Findings now under review with the vendor’s R&amp;D team.</li>
+                <li id="project-xnat-biobank"><strong>Imaging data platform.</strong> Deployed fMRIPrep, MRIQC, TractoFlow, HCP and dcm2bids as containerized XNAT/HPC pipelines researchers run themselves; built a BIDS-to-HCP converter, the ARI validator, a nightly validation dashboard and XNAT-to-Box backup.</li>
+                <li><strong>Training &amp; support.</strong> Trained 10+ researchers across fMRI, diffusion, MS and biobank projects; resolved 25+ data and pipeline issues; wrote the documentation the imaging team relies on.</li>
                 <li><strong>Normative brain dashboard.</strong> Processed 9,000+ HCP and ADNI subjects into an age- and sex-referenced dashboard with an upload-and-compare interface.</li>
-                <li><strong>Stimulus-computer migration.</strong> Rebuilt the CBH MRI stimulus setup from Intel to Apple Silicon: ported and tested all active experiments, built reusable experiment templates for future studies, and restored EyeLink eye-tracking and VPixx/ProPixx integration.</li>
-                <li><strong>MS imaging analysis.</strong> Co-led tract-based quantitative MRI analysis across 27 white-matter pathways, testing whether lesion location and tissue composition predict MS disability beyond total lesion load.</li>
-                <li><strong>Cross-department fMRI support.</strong> Co-author on an in-progress Engineering EEG-fMRI manuscript, provisionally titled “Longitudinal Motor Imagery Training for a Supernumerary Thumb Induces Distinct and Durable Cortical Plasticity,” which examines pre/post-training cortical reorganization during motor-imagery control of a supernumerary thumb.</li>
-                <li id="project-afqview"><strong>Training &amp; support.</strong> Trained 10+ researchers across fMRI, diffusion, vision, biobank, genetics, and MS projects; resolved 25+ reported data-validation and pipeline issues; built afqView, a BIDS-aware browser app for reviewing tractography across 116 subjects.</li>
+                <li><strong>Stimulus-computer migration.</strong> Moved the MRI stimulus setup from Intel to Apple Silicon: ported all active experiments, restored EyeLink and VPixx/ProPixx integration.</li>
+                <li><strong>MS imaging analysis.</strong> Co-led tract-based quantitative MRI across 27 white-matter pathways, testing whether lesion location and composition predict MS disability beyond lesion load.</li>
               </ul>
 
               <h4>Clinical imaging tools &amp; support</h4>
               <ul>
-                <li><strong>Presurgical functional mapping.</strong> Assist with MRI acquisition at Cleveland Clinic Abu Dhabi and analyze task fMRI, T1w, and diffusion MRI (white-matter tractography) for language and motor mapping in tumor, AVM, and epilepsy patients; combine them into one registered, interactive report for the clinical team.</li>
-                <li id="project-lesionview"><strong>LesionView.</strong> Built longitudinal lesion review and clinician-facing HTML/PDF report generation for new and enlarging MS lesions; migrated the original MATLAB prototype to a browser-based app and iterated weekly with Yas Clinic neurologists. Named on the LesionView innovation disclosure (NYU Ref. ABD01-03).</li>
-                <li id="project-cvsview"><strong>CvsView.</strong> Central-vein-sign and paramagnetic-rim-lesion review; fixed SWI-FLAIR registration artifacts by relabeling data, built a classical-ML classification workflow, and containerized it for internal research evaluation, using clinical MRI data shared by Harley Street Medical Centre.</li>
-                <li><strong>Brain-atrophy pipeline.</strong> Built for internal research review and reporting in collaboration with Yas Clinic clinicians; also ran FLAIR* central-vein-sign processing for Harley Street Medical Centre and Cleveland Clinic Abu Dhabi.</li>
-                <li><strong>Epilepsy MRI.</strong> Processed epilepsy MRI at Cleveland Clinic Abu Dhabi using MELD and an in-house MAP18/VBM workflow; built a 1,618-subject reference model, prepared technical reports, and joined an epilepsy multidisciplinary meeting.</li>
+                <li><strong>Presurgical mapping.</strong> Acquire and analyze task fMRI and diffusion tractography for language and motor mapping in tumor, AVM and epilepsy patients at Cleveland Clinic Abu Dhabi; deliver one registered, interactive report to the clinical team.</li>
+                <li id="project-lesionview"><strong>MS lesion tools.</strong> Built LesionView (new and enlarging lesion review with clinician reports; NYU disclosure ABD01-03) and <span id="project-cvsview">CvsView</span> (central-vein-sign and rim-lesion review), iterating weekly with Yas Clinic neurologists.</li>
+                <li><strong>Epilepsy imaging.</strong> Ran MELD and an in-house MAP18/VBM workflow with a 1,618-subject reference model; built a viewer combining MRI, PET asymmetry and SPECT subtraction.</li>
               </ul>
             </article>
-          </section>
-
-          <footer class="paper-footer">
-            <span>Puti Wen</span><i aria-hidden="true">|</i><a href="mailto:pw1246@nyu.edu">pw1246@nyu.edu</a><i aria-hidden="true">|</i><span>Page 1</span>
-          </footer>
-        </article>
-
-        <article class="paper page-two" aria-label="Résumé page 2">
-          <section class="cv-section" aria-labelledby="earlier-experience-heading">
-            <h2 id="earlier-experience-heading">Earlier Research Experience</h2>
             <article class="role-entry">
               <div class="role-heading">
                 <h3><span>Ph.D. Researcher</span><i aria-hidden="true">|</i><em>New York University, Psychology &amp; Center for Neural Science</em></h3>
@@ -163,11 +150,21 @@
             <div class="education-list">
               <div><p><strong>Ph.D., Cognition and Perception</strong><i aria-hidden="true">|</i><span>New York University</span></p><span class="date-range"><time datetime="2019">2019</time> – <time datetime="2024">2024</time></span></div>
               <div><p><strong>B.S., Psychology; Minor in Mathematics</strong><i aria-hidden="true">|</i><span>Belmont University</span></p><span class="date-range"><time datetime="2015">2015</time> – <time datetime="2018">2018</time></span></div>
+            </div>
+            <h4>Additional training</h4>
+            <div class="education-list">
+              <div><p><strong>IDEA Workshop (five-day): sequence and reconstruction programming</strong><i aria-hidden="true">|</i><span>Siemens Healthineers</span></p><span class="date-range"><time datetime="2026">2026</time></span></div>
               <div><p><strong>DICOM Intensive Course</strong><i aria-hidden="true">|</i><span>OFFIS e.V., Germany</span></p><span class="date-range"><time datetime="2025">2025</time></span></div>
               <div><p><strong>Computational Neuroscience: Vision Workshop</strong><i aria-hidden="true">|</i><span>Cold Spring Harbor Laboratory</span></p><span class="date-range"><time datetime="2022">2022</time></span></div>
             </div>
           </section>
 
+          <footer class="paper-footer">
+            <span>Puti Wen</span><i aria-hidden="true">|</i><a href="mailto:pw1246@nyu.edu">pw1246@nyu.edu</a><i aria-hidden="true">|</i><span>Page 1</span>
+          </footer>
+        </article>
+
+        <article class="paper page-two" aria-label="Résumé page 2">
           <section class="cv-section publications-section" aria-labelledby="publications-heading">
             <h2 id="publications-heading">Selected Publications &amp; Preprint</h2>
             <div class="publication-list">
@@ -205,10 +202,10 @@
               <ul><li>Co-built a full-stack React Native / Next.js / Supabase app with admin dashboards, patient portals, exercise prescription, and pain and range-of-motion tracking.</li></ul>
             </article>
             <article class="project-entry">
-              <h3><span>Shrimp:</span> <em>aquarium simulation game (live) · 2026</em></h3>
-              <ul><li>Browser-based Phaser game with shrimp genetics/DNA testing, multi-tank management, aquascaping, save slots, custom animation, and offline/PWA support.</li></ul>
+              <h3><span>Shrimp, Inc.:</span> <em>shrimp-keeping simulation game (<a href="https://putiw.github.io/shrimp/" target="_blank" rel="noopener">play online</a>) · 2026</em></h3>
+              <ul><li>Browser game, playable on a phone: you inherit your grandma’s shrimp tank, cycle it (ammonia, nitrite, KH, pH), breed for color, sell starter kits, and try to put a tank in every home within ten years.</li></ul>
             </article>
-            <p>Languages: English and Chinese; basic Turkish. I design shirts and scientific illustrations for Cold Spring Harbor Laboratory and NYUAD's Center for Brain and Health, make science videos through <a href="https://www.youtube.com/@NARThings" target="_blank" rel="noopener">N.A.R. Things</a>, and keep a self-sustaining aquarium with no filter or routine cleaning. My artwork has appeared in fashion shows in China, and I once reached Grandmaster in Teamfight Tactics.</p>
+            <p>Languages: English and Chinese; basic Turkish. I design shirts and scientific illustrations for Cold Spring Harbor Laboratory and NYUAD’s Center for Brain and Health, make science videos through <a href="https://www.youtube.com/@N.A.R.Things" target="_blank" rel="noopener">N.A.R. Things</a>, and keep a self-sustaining aquarium with no filter or routine cleaning. My artwork has appeared in fashion shows in China, and I once reached Grandmaster in Teamfight Tactics.</p>
           </section>
 
           <footer class="paper-footer">
@@ -259,8 +256,8 @@
         ['gallery/vendor/loaders/GLTFLoader.js', 'script'],
         ['gallery/style.css?v=20260724-benchmark1', 'style'],
         ['gallery/fonts/inter-regular.ttf', 'font'],
-        ['gallery/resume/resume-page-1.jpg?v=20261007-resume-cv2', 'image'],
-        ['gallery/resume/resume-page-2.jpg?v=20261007-resume-cv2', 'image'],
+        ['gallery/resume/resume-page-1.jpg?v=20261217-resume', 'image'],
+        ['gallery/resume/resume-page-2.jpg?v=20261217-resume', 'image'],
         ['gallery/posters/fst-wall.webp', 'image'],
         ['gallery/posters/decoding-wall.webp', 'image'],
         ['gallery/posters/cbh-wall.webp', 'image'],

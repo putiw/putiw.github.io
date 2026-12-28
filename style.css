@@ -417,7 +417,8 @@ h2 {
   font-weight: 400;
 }
 
-.role-entry h4 {
+.role-entry h4,
+.education-list + h4 {
   margin: 10px 0 4px;
   color: var(--blue);
   font-size: 15px;
