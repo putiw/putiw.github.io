@@ -5507,6 +5507,45 @@ Bots on seed 7 with kits at 120: average Earth 7,112 (was 7,084), strong 2,708 (
 
 Tests: `changed` against c45f55e, 43 suites, 14 minutes: 3 failed (balance, m-v2, m-health) and layout warned 3 as before. Every failure was a check that pins a number or a string this build changes on purpose (list in AGENTS.md Open work). After updating them: `fast m-v2 m-health`, 14 suites, 0 failed. `human`, `monkey`, `spotlights`, `stable`, `tabshots` not run. Nothing run in WebKit.
 
+## 28 Dec, human playthrough 2 (no game change, the probe script can play a whole game)
+
+Report: project doc `claude/shrimp-human-playthrough-2-28dec.md`. Build v2o (61f3b4e). Only `tests/shrimp-human-full.cjs` changed.
+
+What the script does now that it did not on 27 Dec, each checked on a short run with the taps read:
+- Packs at the packing table every time the button is live while on Kits, five taps, then one turn for a glowing Feed or Water. Stops at 3 kits in stock.
+- Feed and Water in the header come before everything else. Tab walking is no longer starved by them (it was: on 27 Dec the player almost never reached Gear).
+- Buys the auto feeder and the auto water changer first when it can pay. Hires a packer only when "N of M packed today" is over 80%. No weekly or daily cost while income is at or under zero. Opens a region first when one is for sale and it can pay. No farm or packing row while The line says Ordered 0.
+- Decision buttons wait out the game's tap guard (500 ms of real time after the button shows or moves).
+- Red !!: opens What needs you, reads it, presses its button if it has one, closes it. Logs every new alert text (`ALERT`).
+- Sickness cue from the words on screen ("look off", "look sick", "dying fast"), and it opens the tank the words name (chip or table row) before Check shrimp. Logs each check and the game's own verdict (`CHECK`, `VERDICT cured|partial|wrong`, the sheet text). `cures.md` has the table.
+- Salt dip watches `SB.inT` (4.0 to 5.2 s). Water change nets the milky shrimp (a reference to the game's own tank kept by wrapping `cgTank`, read only), not blind taps. Pellets wait for "Healed N of N".
+- Wipes the glass by dragging when it is over 30% green.
+- Stocks an empty tank: opens it, Buy shrimp, first pack.
+- You page: goes there when the button rings, answers Check on Grandma, the call's answers, Go on an invite, Collect.
+- Rows without a price: Keep this, groups on the Hard part tab, Fund on a letter, Go, me picks. `HP_GOAL=1` taps Change goal and the first Choose, `HP_GOAL=stop` the last.
+- Folded rows (`details`) opened once. A random place on the map every few minutes. A priced button inside a sheet.
+- Side pages: leaves the ear tank with its Back (it is an iframe), answers Board game day with "Not this year", a letter card with sliders by its bottom button.
+- Out of money: average takes the neighbors' loan, then Grandma, the man at the market last. Average and slow say no to washing money unless `HP_WASH=1`.
+- `HP_T0` continues the play clock from a save. The tables are written every 5 minutes of play, so a killed run keeps them.
+
+Lessons: a rule-based player needs chores first, then the tab walk, then buying, or one of them starves. `timeline.md` written only at the end loses the run when the session dies. Two starts of the same player gave a dead tank or a fine one from which Gear row came first, so read the taps before a number.
+
+Still not done by the script: the Aid and Science sliders on the Hard part tab, the kit price by choice, the land, the board game played, Settings, Leave Earth.
+
+Tests (fast, 61f3b4e, 2026-12-28 07:24 UTC, 0.1 min, 2 at once): 9 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| balance | ok | 6 | 188 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 3 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 0 | 0 gate checks |
+
 ## 28 Dec, v2o: a cure lasts, speed comes back, You rings once
 
 - **Cure.** A full cure (`treatIll` returns 'cured') keeps that tank out of `illRisk` for 4 min of play, plus a minute per full cure so far, 12 at most. Hidden. Play clock `G.ps.t`, and a 365 game day cap so a sim that never ticks the play clock is not immune for good. A partial cure gives nothing.
