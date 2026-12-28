@@ -58,7 +58,7 @@ Puti builds AI-assisted clinical tools, MRI and neuroimaging pipelines, scientif
 ### [MyPhysio](https://putiw.github.io/resume/#project-myphysio)
 
 - Problem: physiotherapy practices need connected tools for exercise prescription, patient tracking, and administrative work.
-- Contribution: Puti co-built the full-stack application, with admin dashboards, patient portals, exercise prescription, pain diaries, and range-of-motion tracking.
+- Contribution: Puti conceived the application, led development with two colleagues, and built admin dashboards, patient portals, exercise prescription, pain diaries, and range-of-motion tracking.
 - Methods: React Native, Expo, Next.js, Supabase, Hostinger, GitHub Actions, and Docker.
 - Demo: [application welcome](https://putiw.github.io/gallery/media/myphysio-01-app-welcome.mp4).
 

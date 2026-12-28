@@ -5785,8 +5785,8 @@ async function preloadRoomVideosInBackground(roomKey) {
 }
 
 async function startFullGalleryBackgroundPreload() {
-  // Begin as soon as the core scene is ready. When this happens before entry,
-  // the loading screen turns otherwise idle time into useful room preparation.
+  // Starts on first entry (or at once in benchmark/capture modes), so a visitor
+  // who only opens the résumé does not download every room and video.
   // The current-room checks below still take priority once the visitor enters.
   if (fullGalleryPreloadStarted || !sceneReady) return;
   fullGalleryPreloadStarted = true;
@@ -9870,7 +9870,7 @@ async function renderGalleryCaptureNode(node, size) {
 }
 
 async function prepareGalleryCapture() {
-  const manifest = await import('./mobile/tour-manifest.js?v=20260810-defense-teleport1');
+  const manifest = await import('./mobile/tour-manifest.js?v=20261217-resume');
   galleryCaptureNodes = new Map(manifest.TOUR_NODES.map((node) => [node.id, node]));
   await startFullGalleryBackgroundPreload();
   await (artGalleryLoadPromise || Promise.resolve());
@@ -9967,7 +9967,6 @@ function completeInitialLoading() {
       if (!galleryBenchmarkMode) {
         // GPU warm-ups and secondary-room media must not hold the loader at 99%.
         scheduleLowPriorityGalleryWork(warmInitialCamera, 250);
-        scheduleLowPriorityGalleryWork(() => startFullGalleryBackgroundPreload(), 700);
         scheduleLowPriorityGalleryWork(warmPreparedRoomCameras, 1400);
       }
     }, 220);
