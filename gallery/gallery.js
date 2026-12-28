@@ -1027,7 +1027,7 @@ const figureClusters = [
   {
     ...WORKS_BY_ID['paper-figures'],
     labelMeta: WORKS_BY_ID['paper-figures'].meta,
-    image: WORKS_BY_ID['paper-figures'].detailImage,
+    image: './figures/paper-figures-sheet-wall.webp',
     aspect: 3000 / 1649,
     width: 2.6,
     position: [7.95, 2.515, 6.9],
@@ -1050,6 +1050,8 @@ const galleryDestinationButton = document.getElementById('gallery-destination-bu
 const resumeButton = document.getElementById('resume-button');
 const controlSummary = document.getElementById('control-summary');
 const guidedModeHint = document.getElementById('guided-mode-hint');
+const guidedModeHintCopy = document.getElementById('guided-mode-hint-copy');
+const guidedModeHintLink = document.getElementById('guided-mode-hint-link');
 const reticle = document.getElementById('reticle');
 const brainFixationLabel = document.getElementById('brain-fixation-label');
 const focusCard = document.getElementById('focus-card');
@@ -1317,14 +1319,15 @@ const shrimpRoomMusic = galleryCaptureMode
   ? new Audio()
   : new Audio('./media/shrimp-game-music.mp3?v=20260717');
 shrimpRoomMusic.loop = true;
-shrimpRoomMusic.preload = galleryCaptureMode ? 'none' : 'auto';
+// The Game room is far from the entrance; fetch its audio on first play.
+shrimpRoomMusic.preload = 'none';
 shrimpRoomMusic.volume = 0;
 shrimpRoomMusic.setAttribute('aria-hidden', 'true');
 const shrimpRoomWater = galleryCaptureMode
   ? new Audio()
   : new Audio('./media/shrimp-game-water.mp3?v=20260717');
 shrimpRoomWater.loop = true;
-shrimpRoomWater.preload = galleryCaptureMode ? 'none' : 'auto';
+shrimpRoomWater.preload = 'none';
 shrimpRoomWater.volume = 0;
 shrimpRoomWater.setAttribute('aria-hidden', 'true');
 const shrimpRoomTracks = [shrimpRoomMusic, shrimpRoomWater];
@@ -1598,7 +1601,17 @@ function setWelcomeMode(mode) {
   teleportPanel.hidden = !teleportOpen;
   if (teleportOpen) updateTeleportCurrentRoom();
   galleryDestinationButton.hidden = !housePaused;
-  guidedModeHint.hidden = mode === 'initial';
+  const pointerLockBlocked = mode === 'pointer-lock-blocked';
+  const firstVisit = mode === 'initial';
+  guidedModeHint.hidden = false;
+  guidedModeHint.classList.toggle('pointer-lock-blocked', pointerLockBlocked);
+  if (pointerLockBlocked) {
+    guidedModeHintCopy.textContent = 'This browser blocked mouse look.';
+    guidedModeHintLink.textContent = 'Open guided view';
+  } else {
+    guidedModeHintCopy.textContent = firstVisit ? 'Prefer to click through?' : 'Too slow?';
+    guidedModeHintLink.textContent = firstVisit ? 'Guided view' : 'Try guided view';
+  }
   resumeButton.textContent = housePaused ? 'Resume' : 'View résumé';
 
   if (galleryBenchmarkMode) {
@@ -10019,7 +10032,8 @@ function teleportToGalleryRoom(roomKey) {
 function handlePointerLockFailure() {
   if (!pointerLockPending || document.pointerLockElement === document.body) return;
   pointerLockPending = false;
-  showWelcome(insideHouseWorld ? 'house-paused' : (enteredOnce ? 'paused' : 'initial'));
+  // A refused first entry would otherwise leave the same card with no explanation.
+  showWelcome(insideHouseWorld ? 'house-paused' : (enteredOnce ? 'paused' : 'pointer-lock-blocked'));
 }
 
 function enterGallery() {
