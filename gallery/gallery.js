@@ -1085,6 +1085,30 @@ const galleryBenchmarkMode = [
   'science-app-art',
   'mri-game-video-art'
 ].includes(galleryBenchmarkId);
+// Performance switches, for comparing options on a real machine.
+//   ?perf=baseline  behaviour before the frame-rate work
+//   ?perf=fixes     the frame-rate work only (no visible trade)
+//   ?perf=preset    the default: plus the options that trade a little
+//                   quality, each of which can also be set alone:
+//                   ?videos=web|native, ?video-cap=N (0 = no cap), ?aniso=N,
+//                   ?aa=0|1
+//   ?perf-hud=1     small on-screen readout
+// Capture mode (the guided-tour panoramas) keeps full quality.
+const perfMode = ['baseline', 'fixes', 'preset'].includes(previewParams.get('perf'))
+  ? previewParams.get('perf')
+  : (galleryCaptureMode ? 'fixes' : 'preset');
+const perfFixes = perfMode !== 'baseline';
+const perfPreset = perfMode === 'preset';
+const perfNumber = (name, fallback) => {
+  const value = Number(previewParams.get(name));
+  return previewParams.has(name) && Number.isFinite(value) && value >= 0 ? value : fallback;
+};
+const perfWebVideos = (previewParams.get('videos') || (perfPreset ? 'web' : 'native')) === 'web';
+const perfVideoCap = perfNumber('video-cap', perfPreset ? 2 : 0);
+const perfAnisotropy = perfNumber('aniso', perfPreset ? 8 : 16);
+const perfAntialias = previewParams.get('aa') !== '0';
+const perfHud = !galleryCaptureMode && !galleryBenchmarkMode
+  && previewParams.has('perf-hud');
 const forceFullGallery = window.__PUTI_FORCE_FULL_3D__ === true
   || previewParams.get('gallery') === 'full'
   || galleryCaptureMode
@@ -1095,6 +1119,72 @@ const isMobileDevice = !forceFullGallery && (
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 );
 const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+// Wall images that load after the visitor has entered used to reach WebGL as
+// <img> elements, which the browser decodes on the main thread inside the
+// upload call: one stalled frame per image, 100 ms or more for a full wall
+// sheet. Fetch the file and decode it off the main thread instead, then upload
+// that bitmap. Pixel size, mipmaps and filtering are unchanged. Once uploaded,
+// the texture is handed an <img> of the same file (as TextureLoader would have
+// given it) and the decoded bitmap is released.
+const GALLERY_BITMAP_DECODE_OPTIONS = {
+  imageOrientation: 'flipY',
+  premultiplyAlpha: 'none',
+  colorSpaceConversion: 'none'
+};
+const GALLERY_BITMAP_HOLD_MS = 30000;
+class GalleryTextureLoader extends THREE.TextureLoader {
+  load(url, onLoad, onProgress, onError) {
+    if (!onLoad || !perfFixes || galleryCaptureMode
+      || typeof window.createImageBitmap !== 'function') {
+      return super.load(url, onLoad, onProgress, onError);
+    }
+    const texture = new THREE.Texture();
+    window.fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Could not fetch ${url}`);
+        return response.blob();
+      })
+      .then((blob) => window.createImageBitmap(blob, GALLERY_BITMAP_DECODE_OPTIONS)
+        .then((bitmap) => ({ blob, bitmap })))
+      .then(({ blob, bitmap }) => {
+        let objectUrl = null;
+        let holdTimer = 0;
+        const handOver = () => {
+          window.clearTimeout(holdTimer);
+          if (texture.source.data !== bitmap) return;
+          objectUrl = URL.createObjectURL(blob);
+          const image = new Image();
+          image.src = objectUrl;
+          texture.source.data = image;
+          texture.flipY = true;
+          bitmap.close();
+        };
+        // The bitmap is already flipped, so the upload itself must not flip.
+        texture.image = bitmap;
+        texture.flipY = false;
+        texture.needsUpdate = true;
+        texture.onUpdate = () => {
+          texture.onUpdate = null;
+          handOver();
+        };
+        // A wall nobody has looked at yet is not uploaded. Do not hold its
+        // decoded pixels in memory meanwhile: after a while fall back to the
+        // <img>, which the browser decodes when the wall is first drawn.
+        holdTimer = window.setTimeout(handOver, GALLERY_BITMAP_HOLD_MS);
+        texture.addEventListener('dispose', () => {
+          window.clearTimeout(holdTimer);
+          bitmap.close();
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        });
+        onLoad(texture);
+      }, () => {
+        // Any failure falls back to the ordinary loader, which also reports
+        // a missing file to the caller exactly as before.
+        super.load(url, onLoad, onProgress, onError);
+      });
+    return texture;
+  }
+}
 let housePreviewActivationConsumed = false;
 
 let renderer;
@@ -1114,6 +1204,49 @@ let lastFocusTargetUpdateAt = -Infinity;
 let focusTargetUpdateRequested = false;
 let lastAmbientEffectUpdateAt = -Infinity;
 let lastFocusedVideoTimeUpdateAt = -Infinity;
+// Adaptive render resolution. A machine that holds its frame rate never leaves
+// level 0 and renders exactly as before. Only when a run of consecutive frames
+// is measurably slow does the canvas drop to a lower pixel ratio, and only
+// while the camera is moving (walking or looking around). As soon as the view
+// is still it is redrawn at full resolution, so a poster, résumé page or video
+// the visitor has stopped in front of is never shown below full sharpness.
+const ADAPTIVE_PIXEL_RATIO_SCALES = [1, 0.8, 0.65, 0.5];
+const ADAPTIVE_PIXEL_RATIO_WINDOW = 45;
+const ADAPTIVE_PIXEL_RATIO_WINDOW_MS = 1500;
+const ADAPTIVE_PIXEL_RATIO_SLOW_MS = 1000 / 40;
+const ADAPTIVE_PIXEL_RATIO_FAST_MS = 1000 / 55;
+const ADAPTIVE_PIXEL_RATIO_STILL_MS = 260;
+const adaptivePixelRatioGaps = [];
+const adaptivePixelRatioChanges = [];
+let basePixelRatio = 1;
+let appliedPixelRatio = 1;
+let adaptivePixelRatioEnabled = false;
+let adaptivePixelRatioLevel = 0;
+let adaptivePixelRatioGapTotalMs = 0;
+let adaptivePixelRatioFullGapMs = null;
+let adaptivePixelRatioRetryAt = 0;
+let adaptivePixelRatioRetryDelayMs = 4000;
+let adaptivePixelRatioPausedUntil = 0;
+let adaptivePixelRatioPauseMs = 30000;
+let previousFrameRendered = false;
+// Adaptive video load. Several wall screens can be in view at once and each
+// one that plays is decoded and uploaded every frame. A machine that keeps its
+// frame rate plays all of them, as before. If the frame rate stays below about
+// 25 fps for four seconds while two or more are playing, only the screen the
+// visitor is looking at keeps playing for the rest of the visit; the others
+// hold their last frame.
+const VIDEO_BUDGET_SLOW_MS = 1000 / 25;
+const VIDEO_BUDGET_WINDOW_MS = 2000;
+const VIDEO_BUDGET_SLOW_WINDOWS = 2;
+let videoPlaybackCap = perfVideoCap > 0 ? perfVideoCap : Infinity;
+let videoPlaybackLimited = false;
+let videoBudgetGapTotalMs = 0;
+let videoBudgetGapCount = 0;
+let videoBudgetSlowWindows = 0;
+let perfHudElement = null;
+let perfHudFrames = 0;
+let perfHudWorstGapMs = 0;
+let perfHudUpdatedAt = 0;
 let enteredOnce = false;
 let sceneReady = false;
 let webglAvailable = true;
@@ -1350,6 +1483,7 @@ const pointerCenter = new THREE.Vector2(0, 0);
 const videoWorldPosition = new THREE.Vector3();
 const cameraToVideo = new THREE.Vector3();
 const videoToCamera = new THREE.Vector3();
+const videoViewDirection = new THREE.Vector3();
 const videoScreenNormal = new THREE.Vector3();
 const videoScreenQuaternion = new THREE.Quaternion();
 const videoFrustum = new THREE.Frustum();
@@ -4121,7 +4255,7 @@ function getMiniatureStaticTexture(entry) {
   const placeholder = createVideoPlaceholderTexture();
   galleryMiniaturePosterTextures.set(entry, placeholder);
   galleryMiniaturePosterLoads.set(entry, true);
-  const loader = new THREE.TextureLoader();
+  const loader = new GalleryTextureLoader();
   loader.load(posterSource, (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.minFilter = THREE.LinearFilter;
@@ -4553,7 +4687,7 @@ function createStandingVideoDisplay(work, posterTexture) {
   const entry = {
     title: work.title,
     root: group,
-    source: work.source,
+    source: getGalleryVideoSource(work.source),
     posterImage: work.posterImage,
     activationBounds: work.activationBounds,
     autoplayInBounds: Boolean(work.autoplayInBounds),
@@ -4742,7 +4876,7 @@ function replaceVideoPosterTexture(entry, texture) {
 
 function startArtRoomMugLoads() {
   if (artRoomMugLoadPromise) return artRoomMugLoadPromise;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   artRoomMugLoadPromise = Promise.all(MUG_DISPLAYS.map((config) => new Promise((resolve) => {
     if (artRoomLoadedImages.has(config.texture)) {
       resolve();
@@ -4820,7 +4954,7 @@ function getArtWallTileViewScore({ sheet, tileIndex }) {
 function startArtRoomHdUpgrades() {
   if (artRoomHdUpgradePromise) return artRoomHdUpgradePromise;
   artRoomHdUpgradePromise = (async () => {
-    const textureLoader = new THREE.TextureLoader();
+    const textureLoader = new GalleryTextureLoader();
     const pendingTiles = ART_WALL_SHEETS.flatMap((sheet) => (
       sheet.images.map((image, tileIndex) => ({ sheet, image, tileIndex }))
     ));
@@ -4937,7 +5071,7 @@ function startArtRoomLoads() {
     return;
   }
   backgroundGalleryLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   const approachLoadPromises = [];
   const orderedArtWallSheets = ['far', 'left', 'right', 'near-left', 'near-right']
     .map((side) => ART_WALL_SHEETS.find((sheet) => sheet.side === side))
@@ -5039,7 +5173,7 @@ function startArtRoomLoads() {
 function startMainRoomBackgroundLoads() {
   if (mainRoomBackgroundLoadsStarted) return;
   mainRoomBackgroundLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   figureClusters.forEach((cluster) => {
     if (mainRoomLoadedImages.has(cluster.image)) return;
     mainRoomLoadedImages.add(cluster.image);
@@ -5058,7 +5192,7 @@ function startResearchRoomLoads() {
     return;
   }
   researchRoomLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   const videoWorks = [...appDemoWorks, ...myPhysioVideoWorks];
   let remainingVisuals = videoWorks.length + myPhysioImageWorks.length;
   const markVisualReady = () => {
@@ -5114,7 +5248,7 @@ function startScreeningRoomLoads() {
     return;
   }
   screeningRoomLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   const jobs = [() => {
     textureLoader.load(
       defenseScreeningWork.posterImage,
@@ -5148,7 +5282,7 @@ function startMriWallLoads() {
     return;
   }
   mriWallLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   let remainingWalls = MRI_WALL_SHEETS.length;
   const finishWall = () => {
     remainingWalls -= 1;
@@ -5179,7 +5313,7 @@ function startMriWallLoads() {
 
 function ensureMriVideoDisplays() {
   if (mriVideoDisplaysLoadPromise) return mriVideoDisplaysLoadPromise;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   mriVideoDisplaysLoadPromise = Promise.all(MRI_VIDEO_WORKS.map((work) => new Promise((resolve) => {
     textureLoader.load(
       work.previewImage,
@@ -5205,7 +5339,7 @@ function startBrainWallLoads() {
     return;
   }
   brainWallLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   let remainingWalls = BRAIN_WALL_SHEETS.length;
   const finishWall = () => {
     remainingWalls -= 1;
@@ -5238,7 +5372,7 @@ function startGameRoomLoads() {
     return;
   }
   gameRoomLoadsStarted = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   const shrimpKiosk = GAME_DISPLAY_WORKS.find((work) => work.id === 'game-shrimp');
   const otherKiosks = GAME_DISPLAY_WORKS.filter((work) => work !== shrimpKiosk);
   const kioskWorks = [shrimpKiosk, ...otherKiosks].filter(Boolean);
@@ -5404,6 +5538,15 @@ function updateRoomContentVisibility() {
   });
   updateGalleryMiniatureVisibility();
   if (!changed) return;
+  // Stop decoding screens in rooms that were just hidden. The regular sync
+  // waits for the camera to settle, so without this they keep playing for as
+  // long as the visitor keeps walking.
+  galleryVideos.forEach((entry) => {
+    if (!perfFixes) return;
+    if (entry.element.paused || !entry.root || isObjectVisibleInHierarchy(entry.root)) return;
+    cancelVideoFrame(entry);
+    entry.element.pause();
+  });
   requestFocusTargetUpdate();
   requestVideoSync();
   needsRender = true;
@@ -6908,7 +7051,7 @@ function createArtGallery() {
   artGalleryLoadPromise = new Promise((resolve) => {
     resolveArtGalleryLoad = resolve;
   });
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   let cursor = 0;
   let activeLoads = 0;
   let pendingTemplatePanels = templatePanels.length;
@@ -8021,7 +8164,7 @@ function startVideoRoomLoadIfReady() {
     return;
   }
   videoRoomDisplaysLoaded = true;
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new GalleryTextureLoader();
   let remaining = VIDEO_ROOM_WORKS.length;
   const finishDisplay = () => {
     remaining -= 1;
@@ -8142,13 +8285,64 @@ function updateSoundReminder() {
   if (soundReminder.hidden !== shouldHide) soundReminder.hidden = shouldHide;
 }
 
+function getLimitedPlaybackEntries() {
+  // The screens nearest the centre of the view win; one already playing gets
+  // a small head start so it does not swap while the visitor looks around.
+  const candidates = [];
+  camera.getWorldDirection(videoViewDirection);
+  galleryVideos.forEach((entry) => {
+    if (entry.manualOnly || entry.userPaused || !shouldPlayVideo(entry)) return;
+    entry.screen.getWorldPosition(videoWorldPosition);
+    cameraToVideo.copy(videoWorldPosition).sub(camera.position);
+    const distance = cameraToVideo.length() || 1;
+    candidates.push({
+      entry,
+      score: videoViewDirection.dot(cameraToVideo) / distance * 100
+        - distance
+        + (entry.element.paused ? 0 : 8)
+    });
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  return new Set(candidates.slice(0, videoPlaybackCap).map(({ entry }) => entry));
+}
+
+function updateVideoPlaybackBudget(frameGapMs) {
+  if (!perfFixes || videoPlaybackLimited || !galleryActive) return;
+  let playingCount = 0;
+  galleryVideos.forEach((entry) => {
+    if (!entry.element.paused && entry.element.readyState >= 2) playingCount += 1;
+  });
+  // A long gap is a tab switch, a throttled window or a one-off stall, not a
+  // frame rate.
+  if (playingCount < 2 || frameGapMs > 400) {
+    videoBudgetGapTotalMs = 0;
+    videoBudgetGapCount = 0;
+    videoBudgetSlowWindows = 0;
+    return;
+  }
+  videoBudgetGapTotalMs += frameGapMs;
+  videoBudgetGapCount += 1;
+  if (videoBudgetGapTotalMs < VIDEO_BUDGET_WINDOW_MS) return;
+  const typicalGapMs = videoBudgetGapTotalMs / videoBudgetGapCount;
+  videoBudgetGapTotalMs = 0;
+  videoBudgetGapCount = 0;
+  videoBudgetSlowWindows = typicalGapMs > VIDEO_BUDGET_SLOW_MS ? videoBudgetSlowWindows + 1 : 0;
+  if (videoBudgetSlowWindows < VIDEO_BUDGET_SLOW_WINDOWS) return;
+  videoPlaybackLimited = true;
+  videoPlaybackCap = 1;
+  syncGalleryVideos();
+  needsRender = true;
+}
+
 function syncGalleryVideos(entries = galleryVideos) {
   camera.updateMatrixWorld();
   videoFrustumMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   videoFrustum.setFromProjectionMatrix(videoFrustumMatrix);
+  const limitedEntries = Number.isFinite(videoPlaybackCap) ? getLimitedPlaybackEntries() : null;
 
   entries.forEach((entry) => {
-    const eligible = shouldPlayVideo(entry);
+    const eligible = shouldPlayVideo(entry)
+      && (!limitedEntries || entry.manualOnly || limitedEntries.has(entry));
     if (entry.manualOnly) {
       if (!eligible) {
         entry.manualActivated = false;
@@ -8395,7 +8589,7 @@ function addVideoWork(work, posterTexture) {
     position: new THREE.Vector3(...work.position),
     screen,
     focusOutline,
-    source: work.source,
+    source: getGalleryVideoSource(work.source),
     supportsFrameCallback: typeof video.requestVideoFrameCallback === 'function',
     texture: videoTexture,
     userPaused: false,
@@ -9211,6 +9405,24 @@ function buildGalleryBenchmarkResult(status, reason, endedAt) {
         geometries: state.rendererMax.geometries,
         textures: state.rendererMax.textures
       },
+      perf: {
+        mode: perfMode,
+        videos: perfWebVideos ? 'web' : 'native',
+        videoCap: perfVideoCap,
+        anisotropy: perfAnisotropy,
+        antialias: perfAntialias
+      },
+      videoPlaybackLimited,
+      adaptivePixelRatio: {
+        enabled: adaptivePixelRatioEnabled,
+        fullPixelRatio: basePixelRatio,
+        changes: adaptivePixelRatioChanges
+          .filter((change) => change.at >= state.startedAt && change.at <= endedAt)
+          .map((change) => ({
+            elapsedMs: roundBenchmarkValue(change.at - state.startedAt),
+            pixelRatio: roundBenchmarkValue(change.pixelRatio, 3)
+          }))
+      },
       cpuSubmissionMs: {
         p50: roundBenchmarkValue(benchmarkPercentile(renderCpuTimes, 0.5)),
         p95: roundBenchmarkValue(benchmarkPercentile(renderCpuTimes, 0.95)),
@@ -9668,9 +9880,117 @@ function updateMovement(delta) {
   return positionChanged;
 }
 
+function getGalleryVideoSource(source) {
+  // ?videos=web swaps the five 3456x2234 screen recordings for 1920-wide,
+  // 30 fps copies of the same footage.
+  return perfWebVideos ? source.replace(/-native\.mp4$/, '-native-1920.mp4') : source;
+}
+
+function updatePerfHud(now, frameGapMs) {
+  if (!perfHudElement) {
+    perfHudElement = document.createElement('div');
+    perfHudElement.style.cssText = 'position:fixed;left:8px;top:8px;z-index:50;padding:6px 8px;'
+      + 'font:11px/1.45 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.62);'
+      + 'border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.append(perfHudElement);
+  }
+  perfHudFrames += 1;
+  perfHudWorstGapMs = Math.max(perfHudWorstGapMs, frameGapMs);
+  if (now - perfHudUpdatedAt < 500) return;
+  const playing = galleryVideos
+    .filter((entry) => !entry.element.paused && entry.element.readyState >= 2);
+  const largest = playing.reduce((best, entry) => (
+    entry.element.videoWidth > best.videoWidth ? entry.element : best
+  ), { videoWidth: 0, videoHeight: 0 });
+  perfHudElement.textContent = [
+    `mode ${perfMode}  videos=${perfWebVideos ? 'web' : 'native'}  cap=${perfVideoCap || 'off'}`
+      + `  aniso=${perfAnisotropy}  aa=${perfAntialias ? 1 : 0}`,
+    `${Math.round(perfHudFrames * 1000 / (now - perfHudUpdatedAt))} fps`
+      + `  worst gap ${Math.round(perfHudWorstGapMs)} ms`,
+    `canvas ${canvas.width}x${canvas.height}  pixel ratio ${appliedPixelRatio.toFixed(2)}`
+      + ` of ${basePixelRatio.toFixed(2)}`,
+    `videos playing ${playing.length}`
+      + (playing.length ? `  largest ${largest.videoWidth}x${largest.videoHeight}` : '')
+      + (videoPlaybackLimited ? '  (limited: slow machine)' : '')
+  ].join('\n');
+  perfHudFrames = 0;
+  perfHudWorstGapMs = 0;
+  perfHudUpdatedAt = now;
+}
+
+function getAdaptivePixelRatio(level = adaptivePixelRatioLevel) {
+  if (level === 0) return basePixelRatio;
+  return Math.max(
+    basePixelRatio * ADAPTIVE_PIXEL_RATIO_SCALES[level],
+    Math.min(basePixelRatio, 0.75)
+  );
+}
+
+function applyRenderPixelRatio(pixelRatio) {
+  if (pixelRatio === appliedPixelRatio) return;
+  appliedPixelRatio = pixelRatio;
+  renderer.setPixelRatio(pixelRatio);
+}
+
+function setAdaptivePixelRatioLevel(level, now) {
+  adaptivePixelRatioLevel = level;
+  adaptivePixelRatioGaps.length = 0;
+  adaptivePixelRatioGapTotalMs = 0;
+  if (adaptivePixelRatioChanges.length < 200) {
+    adaptivePixelRatioChanges.push({ at: now, pixelRatio: getAdaptivePixelRatio(level) });
+  }
+}
+
+function recordAdaptivePixelRatioGap(gapMs, now) {
+  adaptivePixelRatioGaps.push(gapMs);
+  adaptivePixelRatioGapTotalMs += gapMs;
+  // Decide after a window of frames, or sooner on a machine so slow that the
+  // window would take seconds to fill.
+  if (adaptivePixelRatioGaps.length < ADAPTIVE_PIXEL_RATIO_WINDOW
+    && (adaptivePixelRatioGaps.length < 10
+      || adaptivePixelRatioGapTotalMs < ADAPTIVE_PIXEL_RATIO_WINDOW_MS)) return;
+  // Ignore the slowest tenth so a single loading hitch cannot trigger a change.
+  const sortedGaps = adaptivePixelRatioGaps.slice().sort((a, b) => a - b);
+  const keptCount = Math.ceil(sortedGaps.length * 0.9);
+  let total = 0;
+  for (let index = 0; index < keptCount; index += 1) total += sortedGaps[index];
+  const typicalGapMs = total / keptCount;
+  adaptivePixelRatioGaps.length = 0;
+  adaptivePixelRatioGapTotalMs = 0;
+
+  const lowestLevel = ADAPTIVE_PIXEL_RATIO_SCALES.length - 1;
+  if (typicalGapMs > ADAPTIVE_PIXEL_RATIO_SLOW_MS) {
+    if (adaptivePixelRatioLevel === 0) adaptivePixelRatioFullGapMs = typicalGapMs;
+    if (adaptivePixelRatioLevel < lowestLevel
+      && getAdaptivePixelRatio(adaptivePixelRatioLevel + 1) < getAdaptivePixelRatio()) {
+      // Below about 20 fps one step is not going to be enough: take two.
+      const step = typicalGapMs > ADAPTIVE_PIXEL_RATIO_SLOW_MS * 2 ? 2 : 1;
+      setAdaptivePixelRatioLevel(Math.min(adaptivePixelRatioLevel + step, lowestLevel), now);
+      adaptivePixelRatioRetryAt = now + adaptivePixelRatioRetryDelayMs;
+      adaptivePixelRatioRetryDelayMs = Math.min(adaptivePixelRatioRetryDelayMs * 2, 60000);
+    } else if (adaptivePixelRatioLevel > 0
+      && typicalGapMs > adaptivePixelRatioFullGapMs * 0.85) {
+      // Far fewer pixels did not help, so resolution is not what limits this
+      // machine right now (a browser capped at 30 fps, or several videos
+      // decoding). Return to full resolution and leave it alone for a while,
+      // waiting longer each time this happens.
+      setAdaptivePixelRatioLevel(0, now);
+      adaptivePixelRatioPausedUntil = now + adaptivePixelRatioPauseMs;
+      adaptivePixelRatioPauseMs = Math.min(adaptivePixelRatioPauseMs * 2, 600000);
+    }
+    return;
+  }
+  if (typicalGapMs < ADAPTIVE_PIXEL_RATIO_FAST_MS
+    && adaptivePixelRatioLevel > 0
+    && now >= adaptivePixelRatioRetryAt) {
+    setAdaptivePixelRatioLevel(adaptivePixelRatioLevel - 1, now);
+  }
+}
+
 function animate(now) {
   animationFrame = window.requestAnimationFrame(animate);
   if (document.hidden || !renderer) return;
+  const frameGapMs = now - lastFrame;
   const delta = Math.min((now - lastFrame) / 1000, 0.05);
   lastFrame = now;
   const finishingBenchmark = galleryBenchmarkState?.status === 'finishing';
@@ -9693,7 +10013,21 @@ function animate(now) {
   refreshFocusedVideoTime(now);
   const fallbackVideoPlaying = galleryVideos
     .some((entry) => !entry.supportsFrameCallback && !entry.element.paused && entry.element.readyState >= 2);
+  updateVideoPlaybackBudget(frameGapMs);
+  if (perfHud) updatePerfHud(now, frameGapMs);
+  const cameraSettled = now - lastCameraInputAt > ADAPTIVE_PIXEL_RATIO_STILL_MS;
+  if (cameraSettled && appliedPixelRatio !== basePixelRatio) {
+    // The view has settled: redraw it at full resolution and keep it there.
+    applyRenderPixelRatio(basePixelRatio);
+    needsRender = true;
+  }
   if (needsRender || moved || focusChanged || fallbackVideoPlaying || ambientAnimated) {
+    if (!cameraSettled && previousFrameRendered) {
+      if (adaptivePixelRatioEnabled && now >= adaptivePixelRatioPausedUntil) {
+        recordAdaptivePixelRatioGap(frameGapMs, now);
+      }
+      applyRenderPixelRatio(getAdaptivePixelRatio());
+    }
     if (galleryBenchmarkMode) {
       const renderStartedAt = performance.now();
       renderer.render(scene, camera);
@@ -9702,6 +10036,9 @@ function animate(now) {
       renderer.render(scene, camera);
     }
     needsRender = false;
+    previousFrameRendered = true;
+  } else {
+    previousFrameRendered = false;
   }
 }
 
@@ -9717,7 +10054,16 @@ function resize() {
   const pixelRatio = Number.isFinite(requestedPixelRatio) && requestedPixelRatio > 0
     ? Math.min(requestedPixelRatio, 2)
     : defaultPixelRatio;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatio));
+  basePixelRatio = Math.min(window.devicePixelRatio || 1, pixelRatio);
+  // An explicit ?dpr= request pins the resolution (useful for like-for-like
+  // benchmark runs); capture mode renders to its own target and never adapts.
+  adaptivePixelRatioEnabled = perfFixes && !galleryCaptureMode
+    && !(Number.isFinite(requestedPixelRatio) && requestedPixelRatio > 0);
+  adaptivePixelRatioLevel = 0;
+  adaptivePixelRatioGaps.length = 0;
+  adaptivePixelRatioGapTotalMs = 0;
+  appliedPixelRatio = basePixelRatio;
+  renderer.setPixelRatio(basePixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   needsRender = true;
 }
@@ -10082,7 +10428,7 @@ function initializeGallery() {
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !isCoarsePointer,
+      antialias: !isCoarsePointer && perfAntialias,
       powerPreference: 'high-performance',
       alpha: false
     });
@@ -10096,6 +10442,10 @@ function initializeGallery() {
   }
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  if (perfAnisotropy < 16) {
+    const getMaxAnisotropy = renderer.capabilities.getMaxAnisotropy;
+    renderer.capabilities.getMaxAnisotropy = () => Math.min(perfAnisotropy, getMaxAnisotropy());
+  }
   renderer.setClearColor(0xe5e4e0, 1);
 
   scene = new THREE.Scene();
