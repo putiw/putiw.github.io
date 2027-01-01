@@ -499,7 +499,8 @@ const only=process.env.V2_ONLY?process.env.V2_ONLY.split(','):null,on=k=>!only||
    M.check('v2b 12 the placeholder art functions are as 10 Dec B5 (street) and B6 (belt) left them',r.line===1869504942&&r.homes===745280486&&r.ph,r);}
  }
  // ---- v2b 13: late saves to test with, ?dev=hard and ?dev=mid ----
- if(on('b13')){
+ if(on('b13')&&!require('fs').existsSync(require('path').join(__dirname,'..','..','shrimp','dev-hard.json')))console.log('SKIP b13: dev-hard.json is off this branch (main), run it on shrimp-v2');
+ else if(on('b13')){
   const fs=require('fs'),path=require('path'),http=require('http'),dir=path.join(__dirname,'..','..','shrimp');
   const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8'),hard=JSON.parse(fs.readFileSync(path.join(dir,'dev-hard.json'),'utf8')),mid=JSON.parse(fs.readFileSync(path.join(dir,'dev-mid.json'),'utf8'));
   M.check('v2b 13 neither dev file is in sw.js',!/dev-hard|dev-mid/.test(sw));

@@ -68,6 +68,7 @@ const SUITES={
   opening:['shrimp-opening.cjs',{},[],'feature'],
   boardgames:['shrimp-boardgames.cjs',{},[],'feature'],
   'land-audio':['shrimp-land-audio.cjs',{},[],'feature'],
+  loadfile:['shrimp-loadfile.cjs',{},[],'feature'],/* 1 Jan: Load from a file and the land */
   'land-life':['shrimp-land-life.cjs',{},[],'feature'],
   taps:['shrimp-taps.cjs',{},[],'feature'],
   ear:['shrimp-ear.cjs',{},[],'feature'],

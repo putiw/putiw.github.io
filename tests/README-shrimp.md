@@ -5660,3 +5660,33 @@ Bots (old build → this one):
 - Endings unchanged on every run that finished.
 
 Tests: `changed` against 97898c2, 43 suites, 12 minutes: kind failed (before `botPrice`), layout warned 3 as before. After `botPrice`: `fast kind`, 10 suites, 0 failed, kind WIN 3,720. Browser at 390 and 360 on `?dev=mid`: the line is one row, no sideways scroll, no script errors. Not run: `feature`, `stable`, `human`, `monkey`, `spotlights`, `tabshots`, WebKit. The map sheet's line was checked as a string, not tapped open.
+
+
+## 1 Jan, v2r: Load from a file keeps the file's land, the GH alert is a water alert
+
+From a bug review of main (v2q): `fast`, `monkey`, `feature`, a lint of the script, and a save probe (133 bot saves: play 20 days, save, load, play 20 more, same as not loading; no NaN).
+
+- **Load from a file lost the file's land** when the land had been opened in that session. The land page (`#land-if`, stays loaded once opened) saves its own copy on `pagehide`, so the reload in `saveIn` wrote this session's land over the file's; a file with no land left the current land in storage. `saveIn` now does what Start over does: points the land page at `shrimp-land-gone`, takes it out, and 60 ms later writes the save and reloads. `NOSAVE` is set before that and cleared if the write fails.
+- The same load now clears `shrimp-land-keep` when the file has none, and keeps the land of the game before in `shrimp-land-bak` (one copy, beside the `-bak-` save; nothing reads it yet). `shrimp-land-old` is left alone.
+- The low GH tip ("too soft for good molts") was colored as sickness: `alertCat` tests `molts` first. The tip carries `cat:'water'`.
+- `.ctl.hard-give` at 340 px and under: 56 / 48+ / 136 px columns. "0% AED 0/yr" was 14 px over the card at 320.
+- Removed the `data-act="hr"` tap handler: it called `setHour`, which is gone, and no button draws it.
+- `tests/moments/v2.cjs` b13 prints SKIP when `shrimp/dev-hard.json` is not there (main), it failed `m-v2` on main.
+- New suite `loadfile` (`tests/shrimp-loadfile.cjs`, in `feature`, 3 s): the land open, a file with another land, a file with no land, a file that is not a save, the GH alert's color. 5 of its 12 checks fail on v2q.
+
+Not fixed: the world map's empty svg `text` 2 px over at 360/390 (nothing to see); `party1` and `party2` true and never shown on the average bot (cardlag). Not checked: WebKit, her iPhone, `changed`, `stable`.
+
+Tests (fast loadfile, 0c79f04, 2027-01-01 15:07 UTC, 0.2 min, 2 at once): 10 suites, 0 failed, 0 warn, 0 skipped.
+
+| suite | result | s | note |
+|---|---|---|---|
+| balance | ok | 5 | 188 focused balance and migration checks passed |
+| academy | ok | 0 | 10 academy and parallel chapter checks passed |
+| me | ok | 1 | 56 free time, Grandma and ending checks passed |
+| cardtap | ok | 2 | card tap checks passed |
+| space-search | ok | 0 | 6 space search checks passed |
+| tank1-sim | ok | 1 | all tank 1 sim checks passed |
+| sound | ok | 1 | all ok |
+| effects-sim | ok | 0 | 14 action checks passed |
+| gates | ok | 5 | 3426 gate checks on 334 saves passed, buyProj and deskRun agree with projAvail and deskCan |
+| loadfile | ok | 3 | all passed |
