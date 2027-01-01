@@ -653,7 +653,7 @@ Do not report a feature as finished just because its new path works once. Check 
 
 Trimmed 9 Nov (Pass 306) to open items only. The old list, with every finished pass, is `git show e64de1c:shrimp/AGENTS.md` from line 591, and the changelog.
 
-**1 Jan bug review (v2r, `shrimp-v2`, not on main):** changelog "1 Jan, v2r". Open: the world map's empty svg `text` 2 px over at 360/390 (layout warn 1); `party1`/`party2` true and never shown on the average bot; nothing reads `shrimp-land-bak` yet; Load from a file with the land open not tried in WebKit.
+**1 Jan bug review (v2r, `shrimp-v2`, not on main):** changelog "1 Jan, v2r". Open: the world map's empty svg `text` 2 px over at 360/390 (layout warn 1); nothing reads `shrimp-land-bak` yet; Load from a file with the land open not tried in WebKit.
 
 **28 Dec human playthrough 2 (no game change, branch `shrimp-review-26dec`):** report in project doc `claude/shrimp-human-playthrough-2-28dec.md`, pictures https://claude.ai/artifact/2FqpQGQ3SNXMJ8pgWFVxUv, what the script can do in the changelog ("28 Dec, human playthrough 2").
 - Played on v2o: average from a new game to "Every home that wanted one" (215 min of play, year 173, three starts, eight restarts from its own saves, all script faults), impatient on seeds 7, 11, 23 (bankrupt at 6:22, 8:10, 7:47), slow to minute 74 (year 4, no farm).

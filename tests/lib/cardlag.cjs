@@ -16,5 +16,5 @@ var CL={first:{},shown:[],drops:{},never:[]};
    CL.shown.push({k:k,kind:kind,first:CL.first[k]!=null?CL.first[k]:null,day:Math.floor(G0.day),clock:storyClock(G0),still:introStill(G0,k)});CL.first[k]=null;}
   return ack0.apply(this,arguments);};
 })();
-function cardlagEnd(G0){var p=G0.progress||{};Object.keys(CL.first).forEach(function(k){if(CL.first[k]!=null)CL.never.push({k:k,first:CL.first[k],where:['queue','wait','soon'].filter(function(q){return (p[q]||[]).indexOf(k)>=0;}).join('')||'dropped'});});CL.dropped=(p.dropped||[]).slice();CL.end=Math.floor(G0.day);return CL;}
+function cardlagEnd(G0){var p=G0.progress||{};Object.keys(CL.first).forEach(function(k){/* 1 Jan: an invitation (INVITES) is answered on the You page, never a card; seen means it came */if(typeof INVITES!=='undefined'&&INVITES[k]&&(p.seen||{})[k]){(CL.invited||(CL.invited=[])).push({k:k,first:CL.first[k]});return;}if(CL.first[k]!=null)CL.never.push({k:k,first:CL.first[k],where:['queue','wait','soon'].filter(function(q){return (p[q]||[]).indexOf(k)>=0;}).join('')||'dropped'});});CL.dropped=(p.dropped||[]).slice();CL.end=Math.floor(G0.day);return CL;}
 `;

@@ -5690,3 +5690,5 @@ Tests (fast loadfile, 0c79f04, 2027-01-01 15:07 UTC, 0.2 min, 2 at once): 10 sui
 | effects-sim | ok | 0 | 14 action checks passed |
 | gates | ok | 5 | 3426 gate checks on 334 saves passed, buyProj and deskRun agree with projAvail and deskCan |
 | loadfile | ok | 3 | all passed |
+
+**1 Jan, later: `party1` / `party2` "true but never shown" was the check, not the game.** Since v2 M8c the lab parties (and `gp_games`, `c_wedding`) are invitations on the You page, not cards, and the card-lag recorder only counts acknowledged cards. On the three bot runs both parties came and were answered (avg: went to both, days 407 and 2604 to 2632; strong: missed both; kind: went to both; the lines are in `G.me.hist`). `tests/lib/cardlag.cjs` now lists a seen invitation under `invited` and not under `never`. Bots unchanged: avg 7112, kind 3720, strong 2386. No game change, BUILD stays v2r.
